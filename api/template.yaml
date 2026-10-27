@@ -1,0 +1,43 @@
+﻿AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Recommendation engine API
+
+Parameters:
+  TmdbToken:
+    Type: String
+    NoEcho: true
+
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Architectures: [arm64]
+    MemorySize: 256
+    Timeout: 15
+    Environment:
+      Variables:
+        TMDB_TOKEN: !Ref TmdbToken
+
+Resources:
+  RecommendFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: handler.handler
+      CodeUri: .
+      FunctionUrlConfig:
+        AuthType: NONE
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Target: es2022
+        Sourcemap: false
+        EntryPoints:
+          - src/handler.ts
+        OutExtension:
+          - .js=.mjs
+
+Outputs:
+  ApiUrl:
+    Description: Function URL
+    Value: !GetAtt RecommendFunctionUrl.FunctionUrl
+
