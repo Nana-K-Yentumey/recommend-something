@@ -1,5 +1,10 @@
 ﻿import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda";
-import { recommendFromTmdb } from "./providers/tmdb";
+import { tmdb } from "./sources/tmdb";
+import type { MediaType, RequestType, Source } from "./sources/types";
+
+const SOURCES: Source[] = [tmdb];
+const ENABLED: MediaType[] = SOURCES.flatMap((s) => s.types);
+const REQUEST_TYPES: RequestType[] = ["movie", "series", "anime", "manga", "book", "any"];
 
 const json = (statusCode: number, body: unknown): APIGatewayProxyResultV2 => ({
   statusCode,
@@ -15,19 +20,34 @@ export const handler = async (
 
   if (method === "POST" && path === "/recommend") {
     let region = "US";
+    let requested: RequestType = "any";
     try {
       const body = event.body ? JSON.parse(event.body) : {};
       if (typeof body.region === "string" && /^[A-Za-z]{2}$/.test(body.region)) {
         region = body.region.toUpperCase();
       }
+      if (body.type !== undefined) {
+        if (!REQUEST_TYPES.includes(body.type)) {
+          return json(400, { error: "Invalid type" });
+        }
+        requested = body.type;
+      }
     } catch {
       return json(400, { error: "Invalid JSON body" });
     }
 
+    const type: MediaType =
+      requested === "any"
+        ? ENABLED[Math.floor(Math.random() * ENABLED.length)]!
+        : requested;
+    const source = SOURCES.find((s) => s.types.includes(type));
+    if (!source) return json(400, { error: "Type not available yet" });
+
     try {
-      const type = Math.random() < 0.5 ? "movie" : "tv";
-      const rec = await recommendFromTmdb(type, region);
-      return json(200, rec);
+      const pool = await source.fetchPool(type, [], region);
+      if (pool.length === 0) throw new Error("empty pool");
+      const pick = pool[Math.floor(Math.random() * pool.length)]!;
+      return json(200, await source.hydrate(pick, region));
     } catch (err) {
       console.error("recommend failed", err);
       return json(503, { error: "Couldn't find one right now. Tap to retry." });
