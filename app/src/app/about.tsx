@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { ScrollView, StyleSheet, Text } from "react-native";
 
 const CREDITS = [
@@ -8,6 +9,12 @@ const CREDITS = [
 export default function AboutScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Image
+        source={require("../../assets/images/tmdb-logo.svg")}
+        style={styles.logo}
+        contentFit="contain"
+        accessibilityLabel="TMDB logo"
+      />
       <Text style={styles.heading}>Credits</Text>
       {CREDITS.map((line) => (
         <Text key={line} style={styles.text}>
@@ -21,6 +28,7 @@ export default function AboutScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#0f1115" },
   content: { padding: 24 },
+  logo: { width: 96, height: 64, alignSelf: "flex-start", marginBottom: 20 },
   heading: { color: "#fff", fontSize: 24, fontWeight: "700", marginBottom: 16 },
   text: { color: "#dfe3ea", fontSize: 15, lineHeight: 22, marginBottom: 12 },
 });

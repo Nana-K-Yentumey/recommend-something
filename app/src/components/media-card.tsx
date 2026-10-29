@@ -4,11 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { MediaItem, MediaLink } from "@/lib/api";
 
-// Moves to the About screen in the next step.
-const TMDB_CREDITS = [
-  "This product uses the TMDB API but is not endorsed or certified by TMDB.",
-  "Streaming availability data provided by JustWatch.",
-];
+const JUSTWATCH_CREDIT = "Streaming availability data provided by JustWatch.";
 
 const GROUPS: { kind: MediaLink["kind"]; title: string }[] = [
   { kind: "stream", title: "Stream" },
@@ -83,12 +79,9 @@ export function MediaCard({ item }: { item: MediaItem }) {
         </Pressable>
       )}
 
-      {item.id.startsWith("tmdb:") &&
-        TMDB_CREDITS.map((line) => (
-          <Text key={line} style={styles.attribution}>
-            {line}
-          </Text>
-        ))}
+               {groups.length > 0 && (
+           <Text style={styles.attribution}>{JUSTWATCH_CREDIT}</Text>
+         )}
     </View>
   );
 }
