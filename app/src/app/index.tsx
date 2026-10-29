@@ -1,4 +1,5 @@
 ﻿import * as Localization from "expo-localization";
+import { Link } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -59,8 +60,11 @@ export default function HomeScreen() {
       {state.status === "error" && (
         <Text style={styles.error}>{state.message}</Text>
       )}
-
+      
       {state.status === "done" && <MediaCard item={state.item} />}
+        <Link href="/about" style={styles.aboutLink}>
+          About and credits
+        </Link>
     </ScrollView>
   );
 }
@@ -80,4 +84,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   buttonText: { color: "#fff", fontSize: 18, fontWeight: "600" },
   error: { color: "#ff7675", marginTop: 16, textAlign: "center" },
+  aboutLink: { color: "#74b9ff", fontSize: 14, marginTop: 32 },
 });
