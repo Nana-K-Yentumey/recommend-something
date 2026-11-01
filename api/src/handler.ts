@@ -1,9 +1,10 @@
 ﻿import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda";
 import { CANONICAL_GENRES } from "./genres";
+import { anilist } from "./sources/anilist";
 import { tmdb } from "./sources/tmdb";
 import type { MediaType, RequestType, Source } from "./sources/types";
 
-const SOURCES: Source[] = [tmdb];
+const SOURCES: Source[] = [tmdb, anilist];
 const ENABLED: MediaType[] = SOURCES.flatMap((s) => s.types);
 const REQUEST_TYPES: RequestType[] = ["movie", "series", "anime", "manga", "book", "any"];
 
