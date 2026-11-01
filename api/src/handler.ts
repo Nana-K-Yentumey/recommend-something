@@ -1,4 +1,5 @@
 ﻿import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda";
+import { CANONICAL_GENRES } from "./genres";
 import { tmdb } from "./sources/tmdb";
 import type { MediaType, RequestType, Source } from "./sources/types";
 
@@ -21,6 +22,7 @@ export const handler = async (
   if (method === "POST" && path === "/recommend") {
     let region = "US";
     let requested: RequestType = "any";
+    let genres: string[] = [];
     try {
       const body = event.body ? JSON.parse(event.body) : {};
       if (typeof body.region === "string" && /^[A-Za-z]{2}$/.test(body.region)) {
@@ -31,6 +33,14 @@ export const handler = async (
           return json(400, { error: "Invalid type" });
         }
         requested = body.type;
+      }
+      if (Array.isArray(body.genres)) {
+        genres = body.genres
+          .filter(
+            (x: unknown): x is string =>
+              typeof x === "string" && CANONICAL_GENRES.includes(x)
+          )
+          .slice(0, 5);
       }
     } catch {
       return json(400, { error: "Invalid JSON body" });
@@ -44,7 +54,7 @@ export const handler = async (
     if (!source) return json(400, { error: "Type not available yet" });
 
     try {
-      const pool = await source.fetchPool(type, [], region);
+      const pool = await source.fetchPool(type, genres, region);
       if (pool.length === 0) throw new Error("empty pool");
       const pick = pool[Math.floor(Math.random() * pool.length)]!;
       return json(200, await source.hydrate(pick, region));

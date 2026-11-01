@@ -1,4 +1,5 @@
-import { fetchJson } from "../http";
+﻿import { fetchJson } from "../http";
+import { sourceNames, toCanonical } from "../genres";
 import type { MediaItem, MediaLink, MediaType, Source } from "./types";
 
 const BASE = "https://api.themoviedb.org/3";
@@ -64,10 +65,7 @@ function genreNames(kind: TmdbKind): Promise<Map<number, string>> {
   return p;
 }
 
-function formatLength(
-  kind: TmdbKind,
-  d: DetailsResponse
-): string | null {
+function formatLength(kind: TmdbKind, d: DetailsResponse): string | null {
   if (kind === "movie") {
     const m = d.runtime;
     if (!m) return null;
@@ -80,27 +78,46 @@ function formatLength(
 
 async function fetchPool(
   type: MediaType,
-  _genres: string[], // used once the genre map exists
+  genres: string[],
   _region: string
 ): Promise<MediaItem[]> {
   const kind = kindOf(type);
-  const page = 1 + Math.floor(Math.random() * 20);
+  const key = kind === "movie" ? "tmdbMovie" : "tmdbTv";
+  // Genres are a bonus: if the list fails, we just don't filter.
+  const genreMap = await genreNames(kind).catch(() => new Map<number, string>());
+
   const params = new URLSearchParams({
     sort_by: "popularity.desc",
     "vote_average.gte": "7",
     "vote_count.gte": "500",
     include_adult: "false",
     language: "en-US",
-    page: String(page),
   });
-  const [list, genreMap] = await Promise.all([
-    fetchJson<DiscoverResponse>(`${BASE}/discover/${kind}?${params}`, authInit()),
-    genreNames(kind).catch(() => new Map<number, string>()), // genres are a bonus
-  ]);
+  const wanted = new Set(sourceNames(genres, key));
+  const ids = [...genreMap]
+    .filter(([, name]) => wanted.has(name))
+    .map(([id]) => id);
+  if (ids.length > 0) params.set("with_genres", ids.join("|")); // "|" means OR
+
+  const get = (page: number) => {
+    params.set("page", String(page));
+    return fetchJson<DiscoverResponse>(
+      `${BASE}/discover/${kind}?${params}`,
+      authInit()
+    );
+  };
+  const page = 1 + Math.floor(Math.random() * 20);
+  let list = await get(page);
+  // A genre filter shrinks the result set, so a random page can be past the end.
+  if (list.results.length === 0 && page > 1) list = await get(1);
+
   return list.results
     .filter((r) => r.overview && r.poster_path)
     .map((r) => {
       const date = r.release_date ?? r.first_air_date ?? "";
+      const names = (r.genre_ids ?? [])
+        .map((id) => genreMap.get(id))
+        .filter((n): n is string => !!n);
       return {
         id: `tmdb:${type}:${r.id}`,
         type,
@@ -108,9 +125,7 @@ async function fetchPool(
         year: date ? Number(date.slice(0, 4)) : null,
         synopsis: r.overview,
         posterUrl: `https://image.tmdb.org/t/p/w500${r.poster_path}`,
-        genres: (r.genre_ids ?? [])
-          .map((id) => genreMap.get(id))
-          .filter((g): g is string => !!g),
+        genres: toCanonical(key, names),
         rating: Math.round(r.vote_average * 10) / 10,
         popularity: r.popularity,
         length: null,
