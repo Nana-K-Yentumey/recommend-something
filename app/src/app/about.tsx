@@ -1,9 +1,10 @@
-import { Image } from "expo-image";
+﻿import { Image } from "expo-image";
 import { ScrollView, StyleSheet, Text } from "react-native";
 
 const CREDITS = [
   "This product uses the TMDB API but is not endorsed or certified by TMDB.",
   "Streaming availability data provided by JustWatch.",
+  "Anime and manga data provided by AniList. This app is not affiliated with AniList.",
 ];
 
 export default function AboutScreen() {

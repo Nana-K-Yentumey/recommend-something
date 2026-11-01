@@ -1,4 +1,4 @@
-import { Image } from "expo-image";
+﻿import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -23,9 +23,10 @@ export function MediaCard({ item }: { item: MediaItem }) {
     item.length,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(" Â· ");
   const groups = GROUPS.map((g) => ({
     ...g,
+    title: g.kind === "stream" && item.type === "manga" ? "Read" : g.title,
     links: item.links.filter((l) => l.kind === g.kind),
   })).filter((g) => g.links.length > 0);
 
@@ -81,7 +82,7 @@ export function MediaCard({ item }: { item: MediaItem }) {
 
                {groups.length > 0 && (
            <Text style={styles.attribution}>{JUSTWATCH_CREDIT}</Text>
-         )}
+         )}~
     </View>
   );
 }
