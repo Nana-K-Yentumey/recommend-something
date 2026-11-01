@@ -138,7 +138,11 @@ async function fetchPool(
   genres: string[],
   _region: string
 ): Promise<MediaItem[]> {
-  const aniGenres = sourceNames(genres, "anilist");
+  // AniList's genre_in means ALL of the genres, but our contract is "any of",
+  // so ask for one of them at random.
+  const names = sourceNames(genres, "anilist");
+  const aniGenres =
+    names.length > 0 ? [names[Math.floor(Math.random() * names.length)]!] : [];
   const base = {
     perPage: PER_PAGE,
     type: aniType(type),

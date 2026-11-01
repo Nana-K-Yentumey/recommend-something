@@ -10,7 +10,7 @@ const REQUEST_TYPES: RequestType[] = ["movie", "series", "anime", "manga", "book
 
 const json = (statusCode: number, body: unknown): APIGatewayProxyResultV2 => ({
   statusCode,
-  headers: { "content-type": "application/json" },
+  headers: { "content-type": "application/json; charset=utf-8" },
   body: JSON.stringify(body),
 });
 
