@@ -82,7 +82,7 @@ export function MediaCard({ item }: { item: MediaItem }) {
 
                {groups.length > 0 && (
            <Text style={styles.attribution}>{JUSTWATCH_CREDIT}</Text>
-         )}~
+         )}
     </View>
   );
 }
