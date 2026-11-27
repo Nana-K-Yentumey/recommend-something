@@ -21,7 +21,8 @@ Globals:
     Runtime: nodejs24.x
     Architectures: [arm64]
     MemorySize: 256
-    # Below the app's 12s client timeout, so a stuck request fails here first.
+    # Below the app's 12s client timeout. The handler stops upstream calls
+    # 1s before this, so it can still answer with a clean 503.
     Timeout: 10
     Environment:
       Variables:

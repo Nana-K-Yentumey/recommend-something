@@ -1,4 +1,4 @@
-﻿import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda";
+import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2, Context } from "aws-lambda";
 import { CANONICAL_GENRES } from "./genres";
 import { anilist } from "./sources/anilist";
 import { tmdb } from "./sources/tmdb";
@@ -8,6 +8,11 @@ const SOURCES: Source[] = [tmdb, anilist];
 const ENABLED: MediaType[] = SOURCES.flatMap((s) => s.types);
 const REQUEST_TYPES: RequestType[] = ["movie", "series", "anime", "manga", "book", "any"];
 
+// Upstream calls stop this long before Lambda's own timeout, so there is
+// always time left to send our 503 instead of Lambda cutting us off.
+const RESPONSE_MARGIN_MS = 1000;
+// Used when there's no Lambda context (tests, local runs).
+const DEFAULT_BUDGET_MS = 9000;
 const json = (statusCode: number, body: unknown): APIGatewayProxyResultV2 => ({
   statusCode,
   headers: { "content-type": "application/json; charset=utf-8" },
@@ -15,8 +20,12 @@ const json = (statusCode: number, body: unknown): APIGatewayProxyResultV2 => ({
 });
 
 export const handler = async (
-  event: APIGatewayProxyEventV2
+  event: APIGatewayProxyEventV2,
+  context?: Context
 ): Promise<APIGatewayProxyResultV2> => {
+  const deadline =
+    Date.now() +
+    (context ? context.getRemainingTimeInMillis() - RESPONSE_MARGIN_MS : DEFAULT_BUDGET_MS);
   const method = event.requestContext.http.method;
   const path = event.rawPath;
 
@@ -55,10 +64,10 @@ export const handler = async (
     if (!source) return json(400, { error: "Type not available yet" });
 
     try {
-      const pool = await source.fetchPool(type, genres, region);
+      const pool = await source.fetchPool(type, genres, region, deadline);
       if (pool.length === 0) throw new Error("empty pool");
       const pick = pool[Math.floor(Math.random() * pool.length)]!;
-      return json(200, await source.hydrate(pick, region));
+      return json(200, await source.hydrate(pick, region, deadline));
     } catch (err) {
       console.error("recommend failed", err);
       return json(503, { error: "Couldn't find one right now. Tap to retry." });

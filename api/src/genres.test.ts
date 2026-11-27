@@ -21,11 +21,18 @@ describe("sourceNames", () => {
 
 describe("toCanonical", () => {
   test("maps source names back to canonical genres", () => {
-    expect(toCanonical("anilist", ["Sci-Fi", "Comedy"])).toEqual(["Comedy", "Science Fiction"]);
+    // Order isn't part of the contract, so compare sorted.
+    expect(toCanonical("anilist", ["Sci-Fi", "Comedy"]).sort()).toEqual([
+      "Comedy",
+      "Science Fiction",
+    ]);
   });
 
   test("a shared source name maps to every canonical genre that uses it", () => {
-    expect(toCanonical("tmdbTv", ["Sci-Fi & Fantasy"])).toEqual(["Fantasy", "Science Fiction"]);
+    expect(toCanonical("tmdbTv", ["Sci-Fi & Fantasy"]).sort()).toEqual([
+      "Fantasy",
+      "Science Fiction",
+    ]);
   });
 
   test("drops unmapped names", () => {

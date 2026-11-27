@@ -24,12 +24,17 @@ export interface MediaItem {
 
 export interface Source {
   types: MediaType[];
-  /** Cheap candidates: length is null and links is empty. */
+  /**
+   * Cheap candidates: length is null and links is empty.
+   * deadline (epoch ms) is when the whole request must be done; pass it to
+   * every fetchJson call.
+   */
   fetchPool(
     type: MediaType,
     genres: string[],
-    region: string
+    region: string,
+    deadline: number
   ): Promise<MediaItem[]>;
   /** Fills in length and links for the one item that was picked. */
-  hydrate(item: MediaItem, region: string): Promise<MediaItem>;
+  hydrate(item: MediaItem, region: string, deadline: number): Promise<MediaItem>;
 }

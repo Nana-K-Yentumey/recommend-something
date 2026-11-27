@@ -85,12 +85,19 @@ export function formatLength(type: MediaType, m: AniMedia): string | null {
   return m.status === "RELEASING" ? "Ongoing" : null;
 }
 
-async function post(variables: Record<string, unknown>): Promise<AniMedia[]> {
-  const res = await fetchJson<AniResponse>(ENDPOINT, {
-    method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ query: QUERY, variables }),
-  });
+async function post(
+  variables: Record<string, unknown>,
+  deadline: number
+): Promise<AniMedia[]> {
+  const res = await fetchJson<AniResponse>(
+    ENDPOINT,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ query: QUERY, variables }),
+    },
+    { deadline }
+  );
   const media = res.data?.Page?.media;
   if (!media && res.errors?.length) {
     throw new Error(`AniList: ${res.errors[0]?.message}`);
@@ -136,7 +143,8 @@ export function toItem(m: AniMedia, type: MediaType): MediaItem | null {
 async function fetchPool(
   type: MediaType,
   genres: string[],
-  _region: string
+  _region: string,
+  deadline: number
 ): Promise<MediaItem[]> {
   // AniList's genre_in means ALL of the genres, but our contract is "any of",
   // so ask for one of them at random.
@@ -152,9 +160,9 @@ async function fetchPool(
     minPop: MIN_POPULARITY,
   };
   const page = 1 + Math.floor(Math.random() * MAX_PAGE);
-  let media = await post({ ...base, page });
+  let media = await post({ ...base, page }, deadline);
   // A genre filter shrinks the result set, so a random page can be past the end.
-  if (media.length === 0 && page > 1) media = await post({ ...base, page: 1 });
+  if (media.length === 0 && page > 1) media = await post({ ...base, page: 1 }, deadline);
   return media.flatMap((m) => {
     const item = toItem(m, type);
     return item ? [item] : [];
@@ -162,7 +170,11 @@ async function fetchPool(
 }
 
 // AniList returns everything (length, links) in the pool query already.
-async function hydrate(item: MediaItem, _region: string): Promise<MediaItem> {
+async function hydrate(
+  item: MediaItem,
+  _region: string,
+  _deadline: number
+): Promise<MediaItem> {
   return item;
 }
 

@@ -52,13 +52,13 @@ function kindOf(type: MediaType): TmdbKind {
 
 // TMDB genre id -> name, fetched once per warm Lambda.
 const genreCache = new Map<TmdbKind, Promise<Map<number, string>>>();
-function genreNames(kind: TmdbKind): Promise<Map<number, string>> {
+function genreNames(kind: TmdbKind, deadline: number): Promise<Map<number, string>> {
   let p = genreCache.get(kind);
   if (!p) {
     p = fetchJson<GenreListResponse>(
       `${BASE}/genre/${kind}/list?language=en`,
       authInit(),
-      { retries: 0 } // optional data: don't spend the time budget on it
+      { retries: 0, deadline } // optional data: don't spend the time budget on it
     ).then((r) => new Map(r.genres.map((g) => [g.id, g.name] as const)));
     p.catch(() => genreCache.delete(kind)); // failed: retry on the next call
     genreCache.set(kind, p);
@@ -80,12 +80,13 @@ export function formatLength(kind: TmdbKind, d: DetailsResponse): string | null 
 async function fetchPool(
   type: MediaType,
   genres: string[],
-  _region: string
+  _region: string,
+  deadline: number
 ): Promise<MediaItem[]> {
   const kind = kindOf(type);
   const key = kind === "movie" ? "tmdbMovie" : "tmdbTv";
   // Genres are a bonus: if the list fails, we just don't filter.
-  const genreMap = await genreNames(kind).catch(() => new Map<number, string>());
+  const genreMap = await genreNames(kind, deadline).catch(() => new Map<number, string>());
 
   const params = new URLSearchParams({
     sort_by: "popularity.desc",
@@ -104,7 +105,8 @@ async function fetchPool(
     params.set("page", String(page));
     return fetchJson<DiscoverResponse>(
       `${BASE}/discover/${kind}?${params}`,
-      authInit()
+      authInit(),
+      { deadline }
     );
   };
   const page = 1 + Math.floor(Math.random() * 20);
@@ -135,7 +137,11 @@ async function fetchPool(
     });
 }
 
-async function hydrate(item: MediaItem, region: string): Promise<MediaItem> {
+async function hydrate(
+  item: MediaItem,
+  region: string,
+  deadline: number
+): Promise<MediaItem> {
   const kind = kindOf(item.type);
   const tmdbId = item.id.slice(item.id.lastIndexOf(":") + 1);
 
@@ -145,7 +151,7 @@ async function hydrate(item: MediaItem, region: string): Promise<MediaItem> {
     details = await fetchJson<DetailsResponse>(
       `${BASE}/${kind}/${tmdbId}?language=en-US&append_to_response=watch/providers`,
       authInit(),
-      { retries: 0 } // optional data: don't spend the time budget on it
+      { retries: 0, deadline } // optional data: don't spend the time budget on it
     );
   } catch {
     details = {};
