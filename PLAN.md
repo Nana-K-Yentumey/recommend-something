@@ -19,7 +19,12 @@ manga; ~30 req/min), Google Books (~1,000 req/day).
 
 - [x] Review fixes: card separator, JustWatch credit only for TMDB types,
       CORS, concurrency cap, Lambda timeout, dark-only UI, API URL check.
-- [ ] Deploy (`sam build`, `sam deploy`) and test on the phone in Expo Go.
+- [x] Deploy (`sam build`, `sam deploy`) and test on the phone in Expo Go.
+      Concurrency cap is off: the account's Lambda quota is 10. Request a
+      higher quota in Service Quotas, then deploy with `MaxConcurrency=5`.
+- [x] Upgrade to SDK 58 (pulled forward from Phase 5). Expo Go for SDK 58
+      is installed from expo.dev/go, because the Play Store version was
+      still on 57.
 - [ ] Delete unused Expo starter files and dependencies (clears the last lint
       error).
 - [ ] Add Vitest to `api/` with tests for genre mapping, `cleanText`,
@@ -65,8 +70,7 @@ genres.
 
 ## Phase 5: Release readiness
 
-- [ ] Upgrade to SDK 58 (check Expo Go availability first); move to a
-      development build.
+- [ ] Move to a development build.
 - [ ] Real app name, slug, scheme, icon and splash.
 - [ ] Privacy policy and Play Data safety form (app collects nothing).
 - [ ] Clearer error states, loading skeletons, accessibility labels.
