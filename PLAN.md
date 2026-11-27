@@ -25,9 +25,9 @@ manga; ~30 req/min), Google Books (~1,000 req/day).
 - [x] Upgrade to SDK 58 (pulled forward from Phase 5). Expo Go for SDK 58
       is installed from expo.dev/go, because the Play Store version was
       still on 57.
-- [ ] Delete unused Expo starter files and dependencies (clears the last lint
+- [x] Delete unused Expo starter files and dependencies (clears the last lint
       error).
-- [ ] Add Vitest to `api/` with tests for genre mapping, `cleanText`,
+- [x] Add Vitest to `api/` with tests for genre mapping, `cleanText`,
       `formatLength`.
 
 Done when: lint, typecheck and tests pass, and the deployed API returns a card

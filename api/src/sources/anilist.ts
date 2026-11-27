@@ -32,7 +32,7 @@ query ($page: Int, $perPage: Int, $type: MediaType, $genres: [String], $blocked:
   }
 }`;
 
-interface AniMedia {
+export interface AniMedia {
   id: number;
   title: { romaji: string | null; english: string | null };
   description: string | null;
@@ -69,7 +69,7 @@ const ENTITIES: Record<string, string> = {
   "&gt;": ">",
   "&nbsp;": " ",
 };
-function cleanText(s: string): string {
+export function cleanText(s: string): string {
   return s
     .replace(/<[^>]*>/g, " ")
     .replace(/&(?:amp|quot|#039|lt|gt|nbsp);/g, (m) => ENTITIES[m] ?? m)
@@ -77,7 +77,7 @@ function cleanText(s: string): string {
     .trim();
 }
 
-function formatLength(type: MediaType, m: AniMedia): string | null {
+export function formatLength(type: MediaType, m: AniMedia): string | null {
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
   if (type === "anime") return m.episodes ? plural(m.episodes, "episode") : null;
   if (m.chapters) return plural(m.chapters, "chapter");
@@ -98,7 +98,7 @@ async function post(variables: Record<string, unknown>): Promise<AniMedia[]> {
   return media ?? [];
 }
 
-function toItem(m: AniMedia, type: MediaType): MediaItem | null {
+export function toItem(m: AniMedia, type: MediaType): MediaItem | null {
   const genres = m.genres ?? [];
   if (genres.some((x) => ANILIST_BLOCKED.includes(x))) return null;
   const synopsis = cleanText(m.description ?? "");

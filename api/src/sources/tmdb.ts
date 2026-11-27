@@ -66,7 +66,7 @@ function genreNames(kind: TmdbKind): Promise<Map<number, string>> {
   return p;
 }
 
-function formatLength(kind: TmdbKind, d: DetailsResponse): string | null {
+export function formatLength(kind: TmdbKind, d: DetailsResponse): string | null {
   if (kind === "movie") {
     const m = d.runtime;
     if (!m) return null;
