@@ -1,4 +1,4 @@
-﻿import { Image } from "expo-image";
+import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -23,7 +23,10 @@ export function MediaCard({ item }: { item: MediaItem }) {
     item.length,
   ]
     .filter(Boolean)
-    .join(" Â· ");
+    .join(" · ");
+  // TMDB's provider data comes from JustWatch; AniList links do not, and
+  // are not region-specific.
+  const fromJustWatch = item.type === "movie" || item.type === "series";
   const groups = GROUPS.map((g) => ({
     ...g,
     title: g.kind === "stream" && item.type === "manga" ? "Read" : g.title,
@@ -72,17 +75,20 @@ export function MediaCard({ item }: { item: MediaItem }) {
           </View>
         ))
       ) : (
-        <Text style={styles.meta}>No streaming info for your region.</Text>
+        <Text style={styles.meta}>
+          {fromJustWatch
+            ? "No streaming info for your region."
+            : "No streaming links listed."}
+        </Text>
       )}
       {info && (
         <Pressable onPress={() => open(info.url)} accessibilityRole="link">
           <Text style={styles.link}>{info.label}</Text>
         </Pressable>
       )}
-
-               {groups.length > 0 && (
-           <Text style={styles.attribution}>{JUSTWATCH_CREDIT}</Text>
-         )}
+      {fromJustWatch && groups.length > 0 && (
+        <Text style={styles.attribution}>{JUSTWATCH_CREDIT}</Text>
+      )}
     </View>
   );
 }

@@ -1,4 +1,4 @@
-﻿import * as Localization from "expo-localization";
+import * as Localization from "expo-localization";
 import { Link } from "expo-router";
 import { useState } from "react";
 import {
@@ -62,9 +62,9 @@ export default function HomeScreen() {
       )}
       
       {state.status === "done" && <MediaCard item={state.item} />}
-        <Link href="/about" style={styles.aboutLink}>
-          About and credits
-        </Link>
+      <Link href="/about" style={styles.aboutLink}>
+        About and credits
+      </Link>
     </ScrollView>
   );
 }

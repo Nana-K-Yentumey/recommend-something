@@ -1,3 +1,4 @@
+// Mirrors api/src/sources/types.ts. Keep the two in sync.
 export type MediaType = "movie" | "series" | "anime" | "manga" | "book";
 export type RequestType = MediaType | "any";
 
@@ -36,6 +37,11 @@ export async function recommend(
   type: RequestType,
   region: string
 ): Promise<MediaItem> {
+  if (!API_URL) {
+    // Without this, the failed fetch would be reported as "offline".
+    if (__DEV__) console.error("EXPO_PUBLIC_API_URL is not set");
+    throw apiError("server");
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let res: Response;

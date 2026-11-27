@@ -1,4 +1,4 @@
-﻿import { Image } from "expo-image";
+import { Image } from "expo-image";
 import { ScrollView, StyleSheet, Text } from "react-native";
 
 const CREDITS = [

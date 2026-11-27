@@ -1,3 +1,4 @@
+// Mirrored by app/src/lib/api.ts. Keep the two in sync.
 export type MediaType = "movie" | "series" | "anime" | "manga" | "book";
 export type RequestType = MediaType | "any";
 

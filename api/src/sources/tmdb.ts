@@ -57,7 +57,8 @@ function genreNames(kind: TmdbKind): Promise<Map<number, string>> {
   if (!p) {
     p = fetchJson<GenreListResponse>(
       `${BASE}/genre/${kind}/list?language=en`,
-      authInit()
+      authInit(),
+      { retries: 0 } // optional data: don't spend the time budget on it
     ).then((r) => new Map(r.genres.map((g) => [g.id, g.name] as const)));
     p.catch(() => genreCache.delete(kind)); // failed: retry on the next call
     genreCache.set(kind, p);
@@ -143,7 +144,8 @@ async function hydrate(item: MediaItem, region: string): Promise<MediaItem> {
   try {
     details = await fetchJson<DetailsResponse>(
       `${BASE}/${kind}/${tmdbId}?language=en-US&append_to_response=watch/providers`,
-      authInit()
+      authInit(),
+      { retries: 0 } // optional data: don't spend the time budget on it
     );
   } catch {
     details = {};
