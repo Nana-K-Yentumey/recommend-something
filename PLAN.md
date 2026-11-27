@@ -30,6 +30,11 @@ manga; ~30 req/min), Google Books (~1,000 req/day).
 - [x] Add Vitest to `api/` with tests for genre mapping, `cleanText`,
       `formatLength`.
 
+- [x] Live smoke test (`npm run smoke` in `api/`); run it after every
+      deploy.
+- [x] GitHub Actions CI: typecheck, test and build the API; typecheck and
+      lint the app, on every push to main and every pull request.
+
 Done when: lint, typecheck and tests pass, and the deployed API returns a card
 on the phone.
 
