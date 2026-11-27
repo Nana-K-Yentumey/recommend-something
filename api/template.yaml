@@ -7,12 +7,13 @@ Parameters:
     NoEcho: true
   MaxConcurrency:
     Type: Number
-    Default: 5
+    # 0 because this account's total concurrency quota is 10, and Lambda
+    # refuses to reserve any below that. Raise once the quota is increased.
+    Default: 0
     MinValue: 0
     Description: >-
       Reserved concurrency cap, so a flood of requests can't run up the bill or
-      burn the upstream rate limits. 0 disables the cap (needed on accounts
-      whose total concurrency quota is 10).
+      burn the upstream rate limits. 0 disables the cap.
 Conditions:
   HasConcurrencyCap: !Not [!Equals [!Ref MaxConcurrency, 0]]
 Globals:
