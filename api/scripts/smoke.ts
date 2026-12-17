@@ -1,10 +1,14 @@
 // Smoke test for the deployed API: real Lambda, real TMDB and AniList.
 // Run after each deploy: npm run smoke
 // URL: API_URL env var, else the stack's ApiUrl output (needs the AWS CLI).
+// STACK_NAME and AWS_REGION override the stack defaults below.
+// Results go to stdout, one line per check; the exit code is 1 if any failed.
 import { execFileSync } from "node:child_process";
 
 const TIMEOUT_MS = 12000; // same as the app
 const TYPES = ["movie", "series", "anime", "manga", "any"] as const;
+const STACK_NAME = process.env.STACK_NAME ?? "recommender-api";
+const REGION = process.env.AWS_REGION ?? "eu-west-1";
 
 function apiUrl(): string {
   const fromEnv = process.env.API_URL;
@@ -13,8 +17,8 @@ function apiUrl(): string {
     "aws",
     [
       "cloudformation", "describe-stacks",
-      "--stack-name", "recommender-api",
-      "--region", "eu-west-1",
+      "--stack-name", STACK_NAME,
+      "--region", REGION,
       "--query", "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue",
       "--output", "text",
     ],
