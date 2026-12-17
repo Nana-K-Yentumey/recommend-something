@@ -1,17 +1,15 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "",
+  "description": "Recommend Something API: one Lambda that picks a movie, series, anime or manga from TMDB and AniList",
+  "private": true,
   "main": "dist/handler.mjs",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc",
-    "build": "esbuild src/handler.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/handler.mjs",
+    "build": "esbuild src/handler.ts --bundle --platform=node --target=es2022 --format=esm --outfile=dist/handler.mjs",
     "smoke": "node scripts/smoke.ts"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "type": "module",
   "devDependencies": {
     "@types/aws-lambda": "^8.10.164",
