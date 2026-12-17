@@ -142,6 +142,7 @@ narrow the pick, so bad values fall back instead of failing the request.
 ```
 .github/workflows/ci.yml     CI: typecheck, test, build, lint
 PLAN.md                      MVP roadmap, phase by phase
+design/DIRECTION.md          target look for the UI redesign (PLAN.md, Phase 3)
 api/
   template.yaml              SAM: function, Function URL, CORS, timeout
   package.json               scripts: test, typecheck, build, smoke

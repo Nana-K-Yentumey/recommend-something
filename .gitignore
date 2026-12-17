@@ -13,6 +13,9 @@ coverage/
 # Logs
 npm-debug.log*
 
+# Design reference screenshots (third-party apps; not ours to publish)
+design/references/
+
 # OS and editor files
 .DS_Store
 Thumbs.db

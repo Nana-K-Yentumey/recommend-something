@@ -3,8 +3,8 @@
 Goal: tap one button, get ONE movie, series, anime, manga, comic or book
 matched to your taste, plus where to find it. Android on Google Play first.
 
-Stack: Expo SDK 58 + Expo Router on the phone (Zustand + AsyncStorage join in
-Phase 4), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
+Stack: Expo SDK 58 + Expo Router on the phone (AsyncStorage joins in Phase 3
+for saved titles, Zustand in Phase 4), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
 API keys. Sources: TMDB (movies, series; JustWatch credit), AniList (anime,
 manga, manhwa, manhua; ~30 req/min), Google Books (books, and comic details;
 ~1,000 req/day reported, not documented).
@@ -90,21 +90,38 @@ Can start while Phase 2's API work is under way; must be finished before
 Phase 4 builds new screens, so those screens use the new components from
 the start. Store-facing polish (icon, splash, skeletons) stays in Phase 6.
 
-- [ ] Collect reference images for the target look (supplied when this
-      phase starts) and write down the visual direction they share.
+Target look: [design/DIRECTION.md](design/DIRECTION.md), from a reference
+screenshot kept locally in `design/references/` (git-ignored). One
+full-height card over a blurred poster, a type pill, a large title, and
+three round buttons: `details`, `trailer` (only when there is one) and
+`save`.
+
+- [x] Collect reference images and write down the visual direction.
 - [ ] Design tokens in `app/src/lib/theme.ts`: colour palette, type scale,
-      spacing, corner radius.
+      spacing, corner radius, translucent surfaces.
 - [ ] Decide on a component library or stay with React Native primitives.
       Any library must work in Expo Go until the development build in
-      Phase 6.
-- [ ] Shared components: button, chip, card, section header.
-- [ ] Redesign the home screen and the recommendation card with them,
-      including the book, comic and manhwa variants from Phase 2.
+      Phase 6. Check the SDK 58 docs for poster blur (`expo-image`) first.
+- [ ] Shared components: type pill, round icon button with label, floating
+      action button, full-height card.
+- [ ] API: optional `trailer` on `MediaItem` (site, video id, thumbnail),
+      from TMDB `videos` in the existing details call and AniList's
+      `trailer` field. Prefer an official trailer, then a teaser; none for
+      manga, comics and books. Tests for the choice.
+- [ ] Home screen: the card and the floating "another one" button; "I'm
+      bored" prompt before the first pick.
+- [ ] Details screen: full synopsis, genres, rating, length, every link
+      grouped by stream, rent, buy or read, the source link and its
+      attribution.
+- [ ] Trailer: plays in YouTube's own player (embedded, not downloaded).
+- [ ] Save: bookmark button stores the item on the phone (AsyncStorage);
+      Saved screen lists and removes them. Pulled forward from Phase 5.
 - [ ] Restyle the About screen to match.
 
-Done when: every existing screen uses the tokens and shared components,
-with no one-off colours or sizes left in screen files, and the card renders
-correctly for all six types on the phone.
+Done when: every screen uses the tokens and shared components, with no
+one-off colours or sizes left in screen files; the card renders correctly
+for all six types on the phone; a trailer plays when the title has one;
+and saved titles survive an app restart.
 
 ## Phase 4: Taste profile
 
@@ -118,13 +135,11 @@ survive an app restart.
 
 ## Phase 5: Feedback, scoring, no repeats
 
-- [ ] Card buttons: Like, Not for me, Seen it. Each adjusts local genre
-      weights.
+- [ ] Card feedback: Like, Not for me, Seen it, in the Phase 3 card style.
+      Each adjusts local genre weights.
 - [ ] App sends the last ~200 shown IDs; API excludes them from the pool.
 - [ ] API scores pool items by genre match, rating and popularity percentile,
       then picks at random among the top few.
-- [ ] "Saved for later" list.
-
 Done when: 30 taps in a row give no repeats, and results lean toward liked
 genres.
 
