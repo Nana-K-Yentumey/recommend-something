@@ -3,8 +3,8 @@ import * as WebBrowser from "expo-web-browser";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { MediaItem, MediaLink } from "@/lib/api";
-
-const JUSTWATCH_CREDIT = "Streaming availability data provided by JustWatch.";
+import { JUSTWATCH_CREDIT } from "@/lib/credits";
+import { colors } from "@/lib/theme";
 
 const GROUPS: { kind: MediaLink["kind"]; title: string }[] = [
   { kind: "stream", title: "Stream" },
@@ -13,11 +13,13 @@ const GROUPS: { kind: MediaLink["kind"]; title: string }[] = [
 ];
 
 function open(url: string) {
-  WebBrowser.openBrowserAsync(url).catch(() => {});
+  WebBrowser.openBrowserAsync(url).catch((error: unknown) => {
+    if (__DEV__) console.warn(`Couldn't open ${url}`, error);
+  });
 }
 
 export function MediaCard({ item }: { item: MediaItem }) {
-  const info = item.links.find((l) => l.kind === "info");
+  const info = item.links.find((link) => link.kind === "info");
   const meta = [
     item.rating !== null ? `Rating ${item.rating} / 10` : null,
     item.length,
@@ -27,11 +29,11 @@ export function MediaCard({ item }: { item: MediaItem }) {
   // TMDB's provider data comes from JustWatch; AniList links do not, and
   // are not region-specific.
   const fromJustWatch = item.type === "movie" || item.type === "series";
-  const groups = GROUPS.map((g) => ({
-    ...g,
-    title: g.kind === "stream" && item.type === "manga" ? "Read" : g.title,
-    links: item.links.filter((l) => l.kind === g.kind),
-  })).filter((g) => g.links.length > 0);
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    title: group.kind === "stream" && item.type === "manga" ? "Read" : group.title,
+    links: item.links.filter((link) => link.kind === group.kind),
+  })).filter((group) => group.links.length > 0);
 
   return (
     <View style={styles.card}>
@@ -56,19 +58,19 @@ export function MediaCard({ item }: { item: MediaItem }) {
 
       <Text style={styles.section}>Where to find it</Text>
       {groups.length > 0 ? (
-        groups.map((g) => (
-          <View key={g.kind} style={styles.group}>
-            <Text style={styles.groupTitle}>{g.title}</Text>
+        groups.map((group) => (
+          <View key={group.kind} style={styles.group}>
+            <Text style={styles.groupTitle}>{group.title}</Text>
             <View style={styles.chips}>
-              {g.links.map((l) => (
+              {group.links.map((link) => (
                 <Pressable
-                  key={`${l.kind}:${l.label}`}
-                  onPress={() => open(l.url)}
+                  key={`${link.kind}:${link.label}`}
+                  onPress={() => open(link.url)}
                   accessibilityRole="link"
-                  accessibilityLabel={`${g.title} on ${l.label}`}
+                  accessibilityLabel={`${group.title} on ${link.label}`}
                   style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
                 >
-                  <Text style={styles.chipText}>{l.label}</Text>
+                  <Text style={styles.chipText}>{link.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -97,7 +99,7 @@ const styles = StyleSheet.create({
   card: {
     marginTop: 32,
     width: "100%",
-    backgroundColor: "#1a1d24",
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
   },
@@ -106,24 +108,24 @@ const styles = StyleSheet.create({
     aspectRatio: 2 / 3,
     borderRadius: 12,
     marginBottom: 16,
-    backgroundColor: "#262a33",
+    backgroundColor: colors.surfaceRaised,
   },
-  kind: { color: "#a29bfe", fontSize: 12, fontWeight: "700", letterSpacing: 1 },
-  title: { color: "#fff", fontSize: 24, fontWeight: "700", marginTop: 4 },
-  meta: { color: "#b2b7c2", fontSize: 14, marginTop: 6 },
-  synopsis: { color: "#dfe3ea", fontSize: 15, lineHeight: 22, marginTop: 12 },
-  section: { color: "#fff", fontSize: 16, fontWeight: "600", marginTop: 20 },
+  kind: { color: colors.accentSoft, fontSize: 12, fontWeight: "700", letterSpacing: 1 },
+  title: { color: colors.text, fontSize: 24, fontWeight: "700", marginTop: 4 },
+  meta: { color: colors.muted, fontSize: 14, marginTop: 6 },
+  synopsis: { color: colors.body, fontSize: 15, lineHeight: 22, marginTop: 12 },
+  section: { color: colors.text, fontSize: 16, fontWeight: "600", marginTop: 20 },
   group: { marginTop: 10 },
-  groupTitle: { color: "#b2b7c2", fontSize: 12, fontWeight: "600" },
+  groupTitle: { color: colors.muted, fontSize: 12, fontWeight: "600" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 },
   chip: {
-    backgroundColor: "#262a33",
+    backgroundColor: colors.surfaceRaised,
     borderRadius: 999,
     paddingVertical: 8,
     paddingHorizontal: 14,
   },
-  chipText: { color: "#dfe3ea", fontSize: 13 },
+  chipText: { color: colors.body, fontSize: 13 },
   pressed: { opacity: 0.7 },
-  link: { color: "#74b9ff", marginTop: 12, fontSize: 14 },
-  attribution: { color: "#6b7280", fontSize: 11, marginTop: 12 },
+  link: { color: colors.link, marginTop: 12, fontSize: 14 },
+  attribution: { color: colors.faint, fontSize: 11, marginTop: 12 },
 });

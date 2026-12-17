@@ -10,8 +10,9 @@ import {
 } from "react-native";
 
 import { MediaCard } from "@/components/media-card";
-import { errorMessage, recommend } from "@/lib/api";
+import { DEFAULT_REGION, errorMessage, recommend } from "@/lib/api";
 import type { MediaItem } from "@/lib/api";
+import { colors } from "@/lib/theme";
 
 type State =
   | { status: "idle" }
@@ -19,48 +20,43 @@ type State =
   | { status: "error"; message: string }
   | { status: "done"; item: MediaItem };
 
+const BUTTON_LABELS: Record<State["status"], string> = {
+  idle: "I'm bored",
+  loading: "Finding one...",
+  error: "Retry",
+  done: "Another one",
+};
+
 export default function HomeScreen() {
   const [state, setState] = useState<State>({ status: "idle" });
 
   async function pick() {
     setState({ status: "loading" });
     try {
-      const region = Localization.getLocales()[0]?.regionCode ?? "US";
+      const region = Localization.getLocales()[0]?.regionCode ?? DEFAULT_REGION;
       setState({ status: "done", item: await recommend("any", region) });
-    } catch (err) {
-      setState({ status: "error", message: errorMessage(err) });
+    } catch (error) {
+      setState({ status: "error", message: errorMessage(error) });
     }
   }
-
-  const label =
-    state.status === "idle"
-      ? "I'm bored"
-      : state.status === "loading"
-        ? "Finding one..."
-        : state.status === "error"
-          ? "Retry"
-          : "Another one";
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Text style={styles.heading}>Bored?</Text>
-
       <Pressable
         onPress={pick}
         disabled={state.status === "loading"}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
         {state.status === "loading" ? (
-          <ActivityIndicator color="#fff" />
+          <ActivityIndicator color={colors.text} />
         ) : (
-          <Text style={styles.buttonText}>{label}</Text>
+          <Text style={styles.buttonText}>{BUTTON_LABELS[state.status]}</Text>
         )}
       </Pressable>
-
       {state.status === "error" && (
         <Text style={styles.error}>{state.message}</Text>
       )}
-      
       {state.status === "done" && <MediaCard item={state.item} />}
       <Link href="/about" style={styles.aboutLink}>
         About and credits
@@ -70,11 +66,11 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#0f1115" },
+  screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 24, paddingTop: 64, alignItems: "center" },
-  heading: { color: "#fff", fontSize: 32, fontWeight: "700", marginBottom: 24 },
+  heading: { color: colors.text, fontSize: 32, fontWeight: "700", marginBottom: 24 },
   button: {
-    backgroundColor: "#6c5ce7",
+    backgroundColor: colors.accent,
     paddingVertical: 16,
     paddingHorizontal: 40,
     borderRadius: 999,
@@ -82,7 +78,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   pressed: { opacity: 0.8 },
-  buttonText: { color: "#fff", fontSize: 18, fontWeight: "600" },
-  error: { color: "#ff7675", marginTop: 16, textAlign: "center" },
-  aboutLink: { color: "#74b9ff", fontSize: 14, marginTop: 32 },
+  buttonText: { color: colors.text, fontSize: 18, fontWeight: "600" },
+  error: { color: colors.error, marginTop: 16, textAlign: "center" },
+  aboutLink: { color: colors.link, fontSize: 14, marginTop: 32 },
 });

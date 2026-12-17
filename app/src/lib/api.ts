@@ -22,6 +22,9 @@ export interface MediaItem {
   links: MediaLink[];
 }
 
+// The API uses the same fallback when the region is missing or invalid.
+export const DEFAULT_REGION = "US";
+
 type ApiErrorKind = "offline" | "rate_limited" | "server";
 
 // A tagged plain Error. Checked by property, not instanceof, which can fail
@@ -31,7 +34,22 @@ function apiError(kind: ApiErrorKind): Error & { kind: ApiErrorKind } {
 }
 
 const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+// Above the Lambda's 10 s timeout (api/template.yaml), so the API's own 503
+// or 504 normally arrives before this fires.
 const TIMEOUT_MS = 12000;
+
+// The card reads these fields directly, so a body without them would crash
+// the render instead of showing the retry message.
+function isMediaItem(body: unknown): body is MediaItem {
+  const item = body as Partial<MediaItem> | null;
+  return (
+    typeof item?.title === "string" &&
+    typeof item.type === "string" &&
+    typeof item.synopsis === "string" &&
+    Array.isArray(item.genres) &&
+    Array.isArray(item.links)
+  );
+}
 
 export async function recommend(
   type: RequestType,
@@ -42,11 +60,12 @@ export async function recommend(
     if (__DEV__) console.error("EXPO_PUBLIC_API_URL is not set");
     throw apiError("server");
   }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  let res: Response;
+  let response: Response;
   try {
-    res = await fetch(`${API_URL}/recommend`, {
+    response = await fetch(`${API_URL}/recommend`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ type, region }),
@@ -58,13 +77,19 @@ export async function recommend(
   } finally {
     clearTimeout(timer);
   }
-  if (res.status === 429) throw apiError("rate_limited");
-  if (!res.ok) throw apiError("server");
-  return (await res.json()) as MediaItem;
+
+  if (response.status === 429) throw apiError("rate_limited");
+  if (!response.ok) throw apiError("server");
+  const body: unknown = await response.json().catch(() => null);
+  if (!isMediaItem(body)) {
+    if (__DEV__) console.error("API returned an unexpected body", body);
+    throw apiError("server");
+  }
+  return body;
 }
 
-export function errorMessage(err: unknown): string {
-  const kind = (err as { kind?: ApiErrorKind } | null)?.kind;
+export function errorMessage(error: unknown): string {
+  const kind = (error as { kind?: ApiErrorKind } | null)?.kind;
   if (kind === "offline") {
     return "You seem to be offline. Check your connection and tap to retry.";
   }
