@@ -4,7 +4,8 @@ An Android app with one button: tap it and get one movie, series, anime or
 manga to try, with a poster, synopsis, rating and where to stream, rent or buy
 it. The app (Expo, in `app/`) calls one AWS Lambda (in `api/`), which picks a
 random title from TMDB or AniList and keeps the TMDB token off the phone.
-Books, taste profiles and feedback are planned; see [PLAN.md](PLAN.md).
+Books, comics, taste profiles and feedback are planned; see
+[PLAN.md](PLAN.md).
 
 ## Prerequisites
 

@@ -1,12 +1,13 @@
 # Recommend Something: MVP plan
 
-Goal: tap one button, get ONE movie, series, anime, manga or book matched to
-your taste, plus where to find it. Android on Google Play first.
+Goal: tap one button, get ONE movie, series, anime, manga, comic or book
+matched to your taste, plus where to find it. Android on Google Play first.
 
 Stack: Expo SDK 58 + Expo Router on the phone (Zustand + AsyncStorage join in
 Phase 3), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
 API keys. Sources: TMDB (movies, series; JustWatch credit), AniList (anime,
-manga; ~30 req/min), Google Books (~1,000 req/day).
+manga, manhwa, manhua; ~30 req/min), Google Books (books, and comic details;
+~1,000 req/day reported, not documented).
 
 ## In parallel, start now
 
@@ -34,22 +35,54 @@ manga; ~30 req/min), Google Books (~1,000 req/day).
       deploy.
 - [x] GitHub Actions CI: typecheck, test and build the API; typecheck and
       lint the app, on every push to main and every pull request.
+- [ ] Redeploy with the request validation and 504 timeout changes, rerun
+      `npm run smoke`, and check a card on the phone.
 
 Done when: lint, typecheck and tests pass, and the deployed API returns a card
 on the phone.
 
-## Phase 2: Books
+## Phase 2: Books and comics
 
-- [ ] Retest Google Books with `q=dune`.
-- [ ] Google Books source behind the `fetchPool`/`hydrate` interface.
-- [ ] In-memory pool cache per source (a few minutes) to protect AniList and
+`comic` means Western and European comics and graphic novels, recommended
+as a series from volume 1. Korean and Chinese comics stay under `manga`
+(AniList), labelled by country. Comics come from a curated list because no
+usable Western comics source has a reliable quality signal: Metron needs
+one account per app user, Comic Vine is non-commercial only, and Open
+Library's subject tags are unreliable.
+
+- [ ] Manhwa label: return AniList's `countryOfOrigin` and show MANHWA or
+      MANHUA on the card instead of MANGA. Can ship first.
+- [ ] Create a Google Books API key (anonymous requests get 429) and add it
+      as a `NoEcho` SAM parameter, like `TmdbToken`.
+- [ ] Trial with the key: retest `q=dune`; check ISBN lookups for about 30
+      comic series return large covers and synopses; check whether a country
+      parameter fixes region-specific buy links (the Lambda runs in
+      eu-west-1); measure how often ratings are present. If ISBN lookups
+      fail, rethink the comic source before building it.
+- [ ] Google Books client shared by books and comics; move `cleanText` to a
+      shared module for Google's HTML synopses.
+- [ ] Google Books source for `book` behind the `fetchPool`/`hydrate`
+      interface.
+- [ ] Comic seed list (`api/src/sources/comics.json`, 150 to 300 series):
+      title, creators, year, canonical genres, ISBN-13 of volume 1. Start
+      from award winners (Eisner, Harvey) and well-known classics.
+- [ ] Comic source: `fetchPool` filters the seed by genre with no network
+      call; `hydrate` looks up the ISBN on Google Books for cover, synopsis,
+      buy, preview and Google Books links.
+- [ ] Tests that every seed entry has a valid ISBN-13 checksum, known
+      canonical genres and a unique id; manual `npm run check-comics` that
+      flags seed entries Google Books no longer resolves or that lack a cover.
+- [ ] In-memory cache per source (a few minutes) to protect AniList and
       Books quotas.
 - [ ] Pick pages within the real page count (TMDB `total_pages`, AniList
       `pageInfo.lastPage`) to remove the page-1 bias.
-- [ ] Google Books credit on the About screen.
+- [ ] Add `book` and `comic` to the app's types; "Read"/"Buy" link labels;
+      "View on Google Books" link and Google attribution on the card and the
+      About screen, per the Google Books branding guidelines.
 
-Done when: `book` returns a book with cover, synopsis and a buy or preview
-link, and "any" can land on all five types.
+Done when: `book` and `comic` each return an item with cover, synopsis and a
+buy or preview link; a comic is always volume 1 of its series; and "any" can
+land on all six types.
 
 ## Phase 3: Taste profile
 
@@ -98,3 +131,5 @@ Done when: the app is live on Google Play.
 - Accounts, sync, a backend database (only needed for multi-device profiles).
 - iOS (after Android ships; same codebase).
 - DynamoDB cache (only if the in-memory cache isn't enough for rate limits).
+- A separate `webtoon` type (manhwa stays under `manga` until users ask).
+- Single comic issues and story arcs (would need a source like Metron).
