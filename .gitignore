@@ -1,7 +1,19 @@
+# Secrets and local deploy settings
 .env
-.aws-sam/
-samconfig.toml
-node_modules/
-
 .env.local
+samconfig.toml
+
+# Dependencies and build output
+node_modules/
 dist/
+.aws-sam/
+coverage/
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
