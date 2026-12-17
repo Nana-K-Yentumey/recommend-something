@@ -3,8 +3,8 @@
 Goal: tap one button, get ONE movie, series, anime, manga or book matched to
 your taste, plus where to find it. Android on Google Play first.
 
-Stack: Expo SDK 57 (58 from Phase 5) + Expo Router, Zustand + AsyncStorage on
-the phone, one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
+Stack: Expo SDK 58 + Expo Router on the phone (Zustand + AsyncStorage join in
+Phase 3), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
 API keys. Sources: TMDB (movies, series; JustWatch credit), AniList (anime,
 manga; ~30 req/min), Google Books (~1,000 req/day).
 
