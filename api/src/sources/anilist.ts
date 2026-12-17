@@ -6,7 +6,9 @@ const ENDPOINT = "https://graphql.anilist.co";
 const PER_PAGE = 25;
 const MAX_PAGE = 6;
 
-// Starting values, tuned later.
+// Pool filters: averageScore is AniList's 0-100 score, and popularity is how
+// many users have the title on a list. Together they keep obscure and poorly
+// rated titles out of the pool.
 const MIN_SCORE = 65;
 const MIN_POPULARITY = 5000;
 
@@ -50,6 +52,7 @@ export interface AniMedia {
     | { site: string; url: string | null; type: string | null; isDisabled: boolean | null }[]
     | null;
 }
+
 interface AniResponse {
   data?: { Page?: { media?: AniMedia[] } | null } | null;
   errors?: { message: string }[];
@@ -69,27 +72,28 @@ const ENTITIES: Record<string, string> = {
   "&gt;": ">",
   "&nbsp;": " ",
 };
-export function cleanText(s: string): string {
-  return s
+
+export function cleanText(text: string): string {
+  return text
     .replace(/<[^>]*>/g, " ")
-    .replace(/&(?:amp|quot|#039|lt|gt|nbsp);/g, (m) => ENTITIES[m] ?? m)
+    .replace(/&(?:amp|quot|#039|lt|gt|nbsp);/g, (entity) => ENTITIES[entity] ?? entity)
     .replace(/\s+/g, " ")
     .trim();
 }
 
-export function formatLength(type: MediaType, m: AniMedia): string | null {
-  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
-  if (type === "anime") return m.episodes ? plural(m.episodes, "episode") : null;
-  if (m.chapters) return plural(m.chapters, "chapter");
-  if (m.volumes) return plural(m.volumes, "volume");
-  return m.status === "RELEASING" ? "Ongoing" : null;
+export function formatLength(type: MediaType, media: AniMedia): string | null {
+  const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  if (type === "anime") return media.episodes ? plural(media.episodes, "episode") : null;
+  if (media.chapters) return plural(media.chapters, "chapter");
+  if (media.volumes) return plural(media.volumes, "volume");
+  return media.status === "RELEASING" ? "Ongoing" : null;
 }
 
 async function post(
   variables: Record<string, unknown>,
   deadline: number
 ): Promise<AniMedia[]> {
-  const res = await fetchJson<AniResponse>(
+  const response = await fetchJson<AniResponse>(
     ENDPOINT,
     {
       method: "POST",
@@ -98,44 +102,44 @@ async function post(
     },
     { deadline }
   );
-  const media = res.data?.Page?.media;
-  if (!media && res.errors?.length) {
-    throw new Error(`AniList: ${res.errors[0]?.message}`);
+  const media = response.data?.Page?.media;
+  if (!media && response.errors?.length) {
+    throw new Error(`AniList: ${response.errors[0]?.message}`);
   }
   return media ?? [];
 }
 
-export function toItem(m: AniMedia, type: MediaType): MediaItem | null {
-  const genres = m.genres ?? [];
-  if (genres.some((x) => ANILIST_BLOCKED.includes(x))) return null;
-  const synopsis = cleanText(m.description ?? "");
-  const cover = m.coverImage?.large;
-  const title = m.title.english ?? m.title.romaji;
+export function toItem(media: AniMedia, type: MediaType): MediaItem | null {
+  const genres = media.genres ?? [];
+  if (genres.some((genre) => ANILIST_BLOCKED.includes(genre))) return null;
+  const synopsis = cleanText(media.description ?? "");
+  const cover = media.coverImage?.large;
+  const title = media.title.english ?? media.title.romaji;
   if (!synopsis || !cover || !title) return null;
 
   const links: MediaLink[] = [];
   const seen = new Set<string>();
-  for (const l of m.externalLinks ?? []) {
-    if (l.type === "STREAMING" && l.url && !l.isDisabled && !seen.has(l.site)) {
-      seen.add(l.site);
-      links.push({ label: l.site, url: l.url, kind: "stream" });
+  for (const link of media.externalLinks ?? []) {
+    if (link.type === "STREAMING" && link.url && !link.isDisabled && !seen.has(link.site)) {
+      seen.add(link.site);
+      links.push({ label: link.site, url: link.url, kind: "stream" });
     }
   }
-  if (m.siteUrl) {
-    links.push({ label: "View on AniList", url: m.siteUrl, kind: "info" });
+  if (media.siteUrl) {
+    links.push({ label: "View on AniList", url: media.siteUrl, kind: "info" });
   }
 
   return {
-    id: `anilist:${type}:${m.id}`,
+    id: `anilist:${type}:${media.id}`,
     type,
     title,
-    year: m.startDate?.year ?? null,
+    year: media.startDate?.year ?? null,
     synopsis,
     posterUrl: cover,
     genres: toCanonical("anilist", genres),
-    rating: m.averageScore != null ? Math.round(m.averageScore) / 10 : null,
-    popularity: m.popularity,
-    length: formatLength(type, m),
+    rating: media.averageScore != null ? Math.round(media.averageScore) / 10 : null,
+    popularity: media.popularity,
+    length: formatLength(type, media),
     links,
   };
 }
@@ -163,8 +167,8 @@ async function fetchPool(
   let media = await post({ ...base, page }, deadline);
   // A genre filter shrinks the result set, so a random page can be past the end.
   if (media.length === 0 && page > 1) media = await post({ ...base, page: 1 }, deadline);
-  return media.flatMap((m) => {
-    const item = toItem(m, type);
+  return media.flatMap((entry) => {
+    const item = toItem(entry, type);
     return item ? [item] : [];
   });
 }
