@@ -4,7 +4,7 @@ Goal: tap one button, get ONE movie, series, anime, manga, comic or book
 matched to your taste, plus where to find it. Android on Google Play first.
 
 Stack: Expo SDK 58 + Expo Router on the phone (Zustand + AsyncStorage join in
-Phase 3), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
+Phase 4), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
 API keys. Sources: TMDB (movies, series; JustWatch credit), AniList (anime,
 manga, manhwa, manhua; ~30 req/min), Google Books (books, and comic details;
 ~1,000 req/day reported, not documented).
@@ -23,7 +23,7 @@ manga, manhwa, manhua; ~30 req/min), Google Books (books, and comic details;
 - [x] Deploy (`sam build`, `sam deploy`) and test on the phone in Expo Go.
       Concurrency cap is off: the account's Lambda quota is 10. Request a
       higher quota in Service Quotas, then deploy with `MaxConcurrency=5`.
-- [x] Upgrade to SDK 58 (pulled forward from Phase 5). Expo Go for SDK 58
+- [x] Upgrade to SDK 58 (pulled forward from release readiness). Expo Go for SDK 58
       is installed from expo.dev/go, because the Play Store version was
       still on 57.
 - [x] Delete unused Expo starter files and dependencies (clears the last lint
@@ -84,7 +84,29 @@ Done when: `book` and `comic` each return an item with cover, synopsis and a
 buy or preview link; a comic is always volume 1 of its series; and "any" can
 land on all six types.
 
-## Phase 3: Taste profile
+## Phase 3: UI redesign
+
+Can start while Phase 2's API work is under way; must be finished before
+Phase 4 builds new screens, so those screens use the new components from
+the start. Store-facing polish (icon, splash, skeletons) stays in Phase 6.
+
+- [ ] Collect reference images for the target look (supplied when this
+      phase starts) and write down the visual direction they share.
+- [ ] Design tokens in `app/src/lib/theme.ts`: colour palette, type scale,
+      spacing, corner radius.
+- [ ] Decide on a component library or stay with React Native primitives.
+      Any library must work in Expo Go until the development build in
+      Phase 6.
+- [ ] Shared components: button, chip, card, section header.
+- [ ] Redesign the home screen and the recommendation card with them,
+      including the book, comic and manhwa variants from Phase 2.
+- [ ] Restyle the About screen to match.
+
+Done when: every existing screen uses the tokens and shared components,
+with no one-off colours or sizes left in screen files, and the card renders
+correctly for all six types on the phone.
+
+## Phase 4: Taste profile
 
 - [ ] First-run screen: pick types and 3 to 5 canonical genres.
 - [ ] Profile in Zustand + AsyncStorage; settings screen to edit it.
@@ -94,7 +116,7 @@ land on all six types.
 Done when: choosing only anime + Mecha gives only Mecha anime, and choices
 survive an app restart.
 
-## Phase 4: Feedback, scoring, no repeats
+## Phase 5: Feedback, scoring, no repeats
 
 - [ ] Card buttons: Like, Not for me, Seen it. Each adjusts local genre
       weights.
@@ -106,7 +128,7 @@ survive an app restart.
 Done when: 30 taps in a row give no repeats, and results lean toward liked
 genres.
 
-## Phase 5: Release readiness
+## Phase 6: Release readiness
 
 - [ ] Move to a development build.
 - [ ] Real app name, slug, scheme, icon and splash.
@@ -117,10 +139,10 @@ genres.
 Done when: a clean install from internal testing works and Play Console shows
 no blocking issues.
 
-## Phase 6: Closed test and production
+## Phase 7: Closed test and production
 
-- [ ] Start the closed test once Phase 4 passes (12+ testers, 14 days).
-      Phase 5 polish can ship to testers during the test.
+- [ ] Start the closed test once Phase 5 passes (12+ testers, 14 days).
+      Phase 6 polish can ship to testers during the test.
 - [ ] Collect feedback; summarize it for the production application.
 - [ ] Apply for production access and release.
 
