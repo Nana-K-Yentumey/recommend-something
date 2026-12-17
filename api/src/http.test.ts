@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { fetchJson, HttpError } from "./http";
+import { fetchJson, HttpError, isTimeout } from "./http";
 
 const fetchMock = vi.fn<typeof fetch>();
 const reply = (status: number, body: unknown = {}) =>
@@ -27,6 +27,20 @@ test("retries once on 5xx", async () => {
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
+test("retries once on a network error", async () => {
+  fetchMock
+    .mockRejectedValueOnce(new TypeError("fetch failed"))
+    .mockResolvedValueOnce(reply(200, { ok: 3 }));
+  await expect(fetchJson("https://x.test")).resolves.toEqual({ ok: 3 });
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+test("doesn't retry a body that isn't JSON", async () => {
+  fetchMock.mockResolvedValue(new Response("<html>", { status: 200 }));
+  await expect(fetchJson("https://x.test")).rejects.toBeInstanceOf(SyntaxError);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
 test("never retries 4xx, including 429", async () => {
   fetchMock.mockResolvedValue(reply(429));
   await expect(fetchJson("https://x.test")).rejects.toEqual(new HttpError(429));
@@ -40,9 +54,12 @@ test("gives up after the retry", async () => {
 });
 
 test("makes no call when the deadline has passed", async () => {
-  await expect(fetchJson("https://x.test", {}, { deadline: Date.now() - 1 })).rejects.toThrow(
-    "No time left"
+  const error = await fetchJson("https://x.test", {}, { deadline: Date.now() - 1 }).catch(
+    (thrown: unknown) => thrown
   );
+  expect(error).toBeInstanceOf(Error);
+  expect((error as Error).message).toBe("No time left for the request");
+  expect(isTimeout(error)).toBe(true);
   expect(fetchMock).not.toHaveBeenCalled();
 });
 

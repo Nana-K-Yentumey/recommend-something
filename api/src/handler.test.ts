@@ -4,6 +4,7 @@ import type {
   Context,
 } from "aws-lambda";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { HttpError } from "./http";
 import type { MediaItem, Source } from "./sources/types";
 
 const { tmdb, anilist } = vi.hoisted(() => {
@@ -48,6 +49,7 @@ beforeEach(() => {
     s.hydrate.mockImplementation(async (i: MediaItem) => ({ ...i, length: "1h 0m" }));
   }
   vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 afterEach(() => {
   vi.resetAllMocks();
@@ -70,7 +72,12 @@ describe("input validation", () => {
   });
 
   test("400 for a JSON body that isn't an object", async () => {
-    expect((await call(event("null"))).status).toBe(400);
+    for (const body of ["null", "[]", "\"movie\"", "42"]) {
+      expect(await call(event(body)), body).toEqual({
+        status: 400,
+        body: { error: "Body must be a JSON object" },
+      });
+    }
   });
 
   test("400 for an unknown type", async () => {
@@ -138,14 +145,37 @@ describe("recommending", () => {
     expect(tmdb.fetchPool).not.toHaveBeenCalled();
   });
 
-  test("503 when the pool is empty", async () => {
+  test("503 when the pool is empty, logged as a warning, not an error", async () => {
     tmdb.fetchPool.mockResolvedValue([]);
     expect((await call(event({ type: "movie" }))).status).toBe(503);
+    expect(console.warn).toHaveBeenCalledWith("recommend: empty pool", { type: "movie", genres: [] });
+    expect(console.error).not.toHaveBeenCalled();
   });
 
-  test("503 when the source fails", async () => {
-    tmdb.fetchPool.mockRejectedValue(new Error("TMDB down"));
-    expect((await call(event({ type: "series" }))).status).toBe(503);
+  test("503 when the source fails, with the cause logged", async () => {
+    const cause = new Error("TMDB down");
+    tmdb.fetchPool.mockRejectedValue(cause);
+    expect(await call(event({ type: "series" }))).toEqual({
+      status: 503,
+      body: { error: "Couldn't find one right now. Tap to retry." },
+    });
+    expect(console.error).toHaveBeenCalledWith(
+      "recommend failed (error)",
+      { type: "series", genres: [] },
+      cause
+    );
+  });
+
+  test("503 for an upstream HTTP error, logged with its status", async () => {
+    tmdb.fetchPool.mockRejectedValue(new HttpError(500));
+    expect((await call(event({ type: "movie" }))).status).toBe(503);
+    expect(vi.mocked(console.error).mock.calls[0]![0]).toBe("recommend failed (upstream 500)");
+  });
+
+  test("504 when an upstream call timed out", async () => {
+    tmdb.hydrate.mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError"));
+    expect((await call(event({ type: "movie" }))).status).toBe(504);
+    expect(vi.mocked(console.error).mock.calls[0]![0]).toBe("recommend failed (timeout)");
   });
 
   test("deadline leaves 1s of the Lambda's remaining time for the response", async () => {

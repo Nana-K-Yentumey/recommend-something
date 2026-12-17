@@ -22,7 +22,7 @@ Globals:
     Architectures: [arm64]
     MemorySize: 256
     # Below the app's 12s client timeout. The handler stops upstream calls
-    # 1s before this, so it can still answer with a clean 503.
+    # 1s before this, so it can still answer with its own 503 or 504.
     Timeout: 10
     Environment:
       Variables:
@@ -36,6 +36,9 @@ Resources:
       ReservedConcurrentExecutions:
         !If [HasConcurrencyCap, !Ref MaxConcurrency, !Ref AWS::NoValue]
       FunctionUrlConfig:
+        # Public on purpose: the app has no accounts, so there is no
+        # credential to check. The TMDB token stays server-side, and the
+        # handler only answers POST /recommend.
         AuthType: NONE
         # For the web build. Lambda answers the preflight itself.
         Cors:
