@@ -1,8 +1,15 @@
-﻿import { fetchJson } from "../http";
-import { sourceNames, toCanonical } from "../genres";
+﻿import { sourceNames, toCanonical } from "../genres";
+import { fetchJson } from "../http";
 import type { MediaItem, MediaLink, MediaType, Source } from "./types";
 
 const BASE = "https://api.themoviedb.org/3";
+const POSTER_BASE = "https://image.tmdb.org/t/p/w500";
+// Pool filters: well rated, with enough votes for the rating to mean something.
+const MIN_VOTE_AVERAGE = "7";
+const MIN_VOTE_COUNT = "500";
+// Random page in 1..MAX_PAGE of the popularity-sorted results.
+const MAX_PAGE = 20;
+
 type TmdbKind = "movie" | "tv";
 
 interface DiscoverResult {
@@ -17,21 +24,26 @@ interface DiscoverResult {
   popularity: number;
   genre_ids?: number[];
 }
+
 interface DiscoverResponse {
   results: DiscoverResult[];
 }
+
 interface GenreListResponse {
   genres: { id: number; name: string }[];
 }
+
 interface ProviderEntry {
   provider_name: string;
 }
+
 interface RegionProviders {
   link?: string;
   flatrate?: ProviderEntry[];
   rent?: ProviderEntry[];
   buy?: ProviderEntry[];
 }
+
 interface DetailsResponse {
   runtime?: number | null;
   number_of_seasons?: number;
@@ -52,29 +64,36 @@ function kindOf(type: MediaType): TmdbKind {
 
 // TMDB genre id -> name, fetched once per warm Lambda.
 const genreCache = new Map<TmdbKind, Promise<Map<number, string>>>();
+
 function genreNames(kind: TmdbKind, deadline: number): Promise<Map<number, string>> {
-  let p = genreCache.get(kind);
-  if (!p) {
-    p = fetchJson<GenreListResponse>(
+  let cached = genreCache.get(kind);
+  if (!cached) {
+    cached = fetchJson<GenreListResponse>(
       `${BASE}/genre/${kind}/list?language=en`,
       authInit(),
       { retries: 0, deadline } // optional data: don't spend the time budget on it
-    ).then((r) => new Map(r.genres.map((g) => [g.id, g.name] as const)));
-    p.catch(() => genreCache.delete(kind)); // failed: retry on the next call
-    genreCache.set(kind, p);
+    ).then((list) => new Map(list.genres.map((genre) => [genre.id, genre.name] as const)));
+    cached.catch(() => genreCache.delete(kind)); // failed: retry on the next call
+    genreCache.set(kind, cached);
   }
-  return p;
+  return cached;
 }
 
-export function formatLength(kind: TmdbKind, d: DetailsResponse): string | null {
+export function formatLength(kind: TmdbKind, details: DetailsResponse): string | null {
   if (kind === "movie") {
-    const m = d.runtime;
-    if (!m) return null;
-    const h = Math.floor(m / 60);
-    return h ? `${h}h ${m % 60}m` : `${m}m`;
+    const minutes = details.runtime;
+    if (!minutes) return null;
+    const hours = Math.floor(minutes / 60);
+    return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
   }
-  const s = d.number_of_seasons;
-  return s ? `${s} season${s === 1 ? "" : "s"}` : null;
+  const seasons = details.number_of_seasons;
+  return seasons ? `${seasons} season${seasons === 1 ? "" : "s"}` : null;
+}
+
+/** Year from a TMDB date such as "1995-12-15", or null when it's missing or malformed. */
+export function yearOf(date: string | undefined): number | null {
+  const year = Number(date?.slice(0, 4));
+  return Number.isInteger(year) && year > 0 ? year : null;
 }
 
 async function fetchPool(
@@ -85,13 +104,16 @@ async function fetchPool(
 ): Promise<MediaItem[]> {
   const kind = kindOf(type);
   const key = kind === "movie" ? "tmdbMovie" : "tmdbTv";
-  // Genres are a bonus: if the list fails, we just don't filter.
-  const genreMap = await genreNames(kind, deadline).catch(() => new Map<number, string>());
+  // Genres are a bonus: if the list fails, log it and don't filter.
+  const genreMap = await genreNames(kind, deadline).catch((error: unknown) => {
+    console.warn(`tmdb: genre list for ${kind} failed, not filtering by genre`, error);
+    return new Map<number, string>();
+  });
 
   const params = new URLSearchParams({
     sort_by: "popularity.desc",
-    "vote_average.gte": "7",
-    "vote_count.gte": "500",
+    "vote_average.gte": MIN_VOTE_AVERAGE,
+    "vote_count.gte": MIN_VOTE_COUNT,
     include_adult: "false",
     language: "en-US",
   });
@@ -101,7 +123,7 @@ async function fetchPool(
     .map(([id]) => id);
   if (ids.length > 0) params.set("with_genres", ids.join("|")); // "|" means OR
 
-  const get = (page: number) => {
+  const getPage = (page: number) => {
     params.set("page", String(page));
     return fetchJson<DiscoverResponse>(
       `${BASE}/discover/${kind}?${params}`,
@@ -109,28 +131,27 @@ async function fetchPool(
       { deadline }
     );
   };
-  const page = 1 + Math.floor(Math.random() * 20);
-  let list = await get(page);
+  const page = 1 + Math.floor(Math.random() * MAX_PAGE);
+  let list = await getPage(page);
   // A genre filter shrinks the result set, so a random page can be past the end.
-  if (list.results.length === 0 && page > 1) list = await get(1);
+  if (list.results.length === 0 && page > 1) list = await getPage(1);
 
   return list.results
-    .filter((r) => r.overview && r.poster_path)
-    .map((r) => {
-      const date = r.release_date ?? r.first_air_date ?? "";
-      const names = (r.genre_ids ?? [])
+    .filter((result) => result.overview && result.poster_path)
+    .map((result) => {
+      const names = (result.genre_ids ?? [])
         .map((id) => genreMap.get(id))
-        .filter((n): n is string => !!n);
+        .filter((name): name is string => !!name);
       return {
-        id: `tmdb:${type}:${r.id}`,
+        id: `tmdb:${type}:${result.id}`,
         type,
-        title: r.title ?? r.name ?? "Untitled",
-        year: date ? Number(date.slice(0, 4)) : null,
-        synopsis: r.overview,
-        posterUrl: `https://image.tmdb.org/t/p/w500${r.poster_path}`,
+        title: result.title ?? result.name ?? "Untitled",
+        year: yearOf(result.release_date ?? result.first_air_date),
+        synopsis: result.overview,
+        posterUrl: `${POSTER_BASE}${result.poster_path}`,
         genres: toCanonical(key, names),
-        rating: Math.round(r.vote_average * 10) / 10,
-        popularity: r.popularity,
+        rating: Math.round(result.vote_average * 10) / 10,
+        popularity: result.popularity,
         length: null,
         links: [],
       };
@@ -145,7 +166,8 @@ async function hydrate(
   const kind = kindOf(item.type);
   const tmdbId = item.id.slice(item.id.lastIndexOf(":") + 1);
 
-  // Length and where-to-watch are bonuses: if this fails, still return the item.
+  // Length and where-to-watch are bonuses: if this fails, log it and still
+  // return the item with only the TMDB link.
   let details: DetailsResponse = {};
   try {
     details = await fetchJson<DetailsResponse>(
@@ -153,20 +175,20 @@ async function hydrate(
       authInit(),
       { retries: 0, deadline } // optional data: don't spend the time budget on it
     );
-  } catch {
-    details = {};
+  } catch (error) {
+    console.warn(`tmdb: details for ${item.id} failed, returning it without links`, error);
   }
 
   const links: MediaLink[] = [];
-  const r = details["watch/providers"]?.results?.[region];
-  if (r?.link) {
-    for (const [kindName, list] of [
-      ["stream", r.flatrate],
-      ["rent", r.rent],
-      ["buy", r.buy],
+  const providers = details["watch/providers"]?.results?.[region];
+  if (providers?.link) {
+    for (const [linkKind, entries] of [
+      ["stream", providers.flatrate],
+      ["rent", providers.rent],
+      ["buy", providers.buy],
     ] as const) {
-      for (const p of list ?? []) {
-        links.push({ label: p.provider_name, url: r.link, kind: kindName });
+      for (const entry of entries ?? []) {
+        links.push({ label: entry.provider_name, url: providers.link, kind: linkKind });
       }
     }
   }
