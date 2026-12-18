@@ -1,6 +1,7 @@
 ﻿import { sourceNames, toCanonical } from "../genres";
 import { fetchJson } from "../http";
-import type { MediaItem, MediaLink, MediaType, Source } from "./types";
+import { youtubeTrailer } from "../trailers";
+import type { MediaItem, MediaLink, MediaType, Source, Trailer } from "./types";
 
 const BASE = "https://api.themoviedb.org/3";
 const POSTER_BASE = "https://image.tmdb.org/t/p/w500";
@@ -44,10 +45,18 @@ interface RegionProviders {
   buy?: ProviderEntry[];
 }
 
+export interface TmdbVideo {
+  site: string;
+  key: string;
+  type: string;
+  official?: boolean;
+}
+
 interface DetailsResponse {
   runtime?: number | null;
   number_of_seasons?: number;
   "watch/providers"?: { results?: Record<string, RegionProviders> };
+  videos?: { results?: TmdbVideo[] };
 }
 
 function authInit(): RequestInit {
@@ -88,6 +97,30 @@ export function formatLength(kind: TmdbKind, details: DetailsResponse): string |
   }
   const seasons = details.number_of_seasons;
   return seasons ? `${seasons} season${seasons === 1 ? "" : "s"}` : null;
+}
+
+// Best first: a full trailer beats a teaser, and the studio's own upload
+// beats a fan or press re-upload of the same type.
+const VIDEO_PREFERENCE: { type: string; official: boolean }[] = [
+  { type: "Trailer", official: true },
+  { type: "Trailer", official: false },
+  { type: "Teaser", official: true },
+  { type: "Teaser", official: false },
+];
+
+/** The best YouTube trailer or teaser in a TMDB video list, or null. */
+export function pickTrailer(videos: TmdbVideo[] | undefined): Trailer | null {
+  const youtube = (videos ?? []).filter((video) => video.site === "YouTube");
+  for (const preference of VIDEO_PREFERENCE) {
+    for (const video of youtube) {
+      if (video.type !== preference.type || (video.official ?? false) !== preference.official) {
+        continue;
+      }
+      const trailer = youtubeTrailer(video.key);
+      if (trailer) return trailer;
+    }
+  }
+  return null;
 }
 
 /** Year from a TMDB date such as "1995-12-15", or null when it's missing or malformed. */
@@ -156,6 +189,7 @@ async function fetchPool(
         links: [],
         // The app only labels by origin for comics, so TMDB doesn't need it.
         origin: null,
+        trailer: null,
       };
     });
 }
@@ -173,7 +207,7 @@ async function hydrate(
   let details: DetailsResponse = {};
   try {
     details = await fetchJson<DetailsResponse>(
-      `${BASE}/${kind}/${tmdbId}?language=en-US&append_to_response=watch/providers`,
+      `${BASE}/${kind}/${tmdbId}?language=en-US&append_to_response=watch/providers,videos`,
       authInit(),
       { retries: 0, deadline } // optional data: don't spend the time budget on it
     );
@@ -200,7 +234,12 @@ async function hydrate(
     kind: "info",
   });
 
-  return { ...item, length: formatLength(kind, details), links };
+  return {
+    ...item,
+    length: formatLength(kind, details),
+    links,
+    trailer: pickTrailer(details.videos?.results),
+  };
 }
 
 export const tmdb: Source = { types: ["movie", "series"], fetchPool, hydrate };

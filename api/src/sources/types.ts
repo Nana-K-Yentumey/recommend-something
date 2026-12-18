@@ -23,6 +23,14 @@ export interface MediaItem {
   // ISO 3166-1 alpha-2 country of origin when the source gives one ("KR"),
   // so the app can label Korean and Chinese comics as manhwa and manhua.
   origin: string | null;
+  trailer: Trailer | null;
+}
+
+// YouTube only: the app plays trailers in YouTube's own embedded player.
+export interface Trailer {
+  site: "youtube";
+  videoId: string;
+  thumbnailUrl: string;
 }
 
 export interface Source {

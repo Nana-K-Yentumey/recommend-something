@@ -1,5 +1,6 @@
 import { ANILIST_BLOCKED, sourceNames, toCanonical } from "../genres";
 import { fetchJson } from "../http";
+import { youtubeTrailer } from "../trailers";
 import type { MediaItem, MediaLink, MediaType, Source } from "./types";
 
 const ENDPOINT = "https://graphql.anilist.co";
@@ -28,6 +29,7 @@ query ($page: Int, $perPage: Int, $type: MediaType, $genres: [String], $blocked:
       volumes
       status
       countryOfOrigin
+      trailer { id site }
       siteUrl
       startDate { year }
       externalLinks { site url type isDisabled }
@@ -48,6 +50,8 @@ export interface AniMedia {
   volumes: number | null;
   status: string | null;
   countryOfOrigin: string | null;
+  // site is "youtube" or "dailymotion"; only YouTube is played.
+  trailer: { id: string | null; site: string | null } | null;
   siteUrl: string | null;
   startDate: { year: number | null } | null;
   externalLinks:
@@ -144,6 +148,7 @@ export function toItem(media: AniMedia, type: MediaType): MediaItem | null {
     length: formatLength(type, media),
     links,
     origin: media.countryOfOrigin,
+    trailer: media.trailer?.site === "youtube" ? youtubeTrailer(media.trailer.id) : null,
   };
 }
 

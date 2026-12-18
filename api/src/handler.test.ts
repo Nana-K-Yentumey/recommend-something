@@ -29,6 +29,7 @@ const item = (over: Partial<MediaItem> = {}): MediaItem => ({
   length: null,
   links: [],
   origin: null,
+  trailer: null,
   ...over,
 });
 

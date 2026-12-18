@@ -14,6 +14,7 @@ const media = (over: Partial<AniMedia> = {}): AniMedia => ({
   volumes: null,
   status: "FINISHED",
   countryOfOrigin: "JP",
+  trailer: null,
   siteUrl: "https://anilist.co/anime/1",
   startDate: { year: 2013 },
   externalLinks: [],
@@ -69,6 +70,16 @@ describe("toItem", () => {
     expect(toItem(media(), "manga")?.origin).toBe("JP");
     expect(toItem(media({ countryOfOrigin: "KR" }), "manga")?.origin).toBe("KR");
     expect(toItem(media({ countryOfOrigin: null }), "manga")?.origin).toBeNull();
+  });
+
+  test("keeps YouTube trailers only", () => {
+    expect(toItem(media({ trailer: { id: "dQw4w9WgXcQ", site: "youtube" } }), "anime")?.trailer).toEqual({
+      site: "youtube",
+      videoId: "dQw4w9WgXcQ",
+      thumbnailUrl: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+    });
+    expect(toItem(media({ trailer: { id: "x7abcde", site: "dailymotion" } }), "anime")?.trailer).toBeNull();
+    expect(toItem(media({ trailer: null }), "anime")?.trailer).toBeNull();
   });
 
   test("falls back to the romaji title", () => {
