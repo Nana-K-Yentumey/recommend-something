@@ -97,26 +97,27 @@ three round buttons: `details`, `trailer` (only when there is one) and
 `save`.
 
 - [x] Collect reference images and write down the visual direction.
-- [ ] Design tokens in `app/src/lib/theme.ts`: colour palette, type scale,
+- [x] Design tokens in `app/src/lib/theme.ts`: colour palette, type scale,
       spacing, corner radius, translucent surfaces.
-- [ ] Decide on a component library or stay with React Native primitives.
+- [x] Decide on a component library or stay with React Native primitives.
       Any library must work in Expo Go until the development build in
-      Phase 6. Check the SDK 58 docs for poster blur (`expo-image`) first.
-- [ ] Shared components: type pill, round icon button with label, floating
+      Phase 6. Decided: React Native primitives, `expo-image` blur for the
+      backdrop, `expo-symbols` icons, `react-native-webview` for trailers.
+- [x] Shared components: type pill, round icon button with label, floating
       action button, full-height card.
-- [ ] API: optional `trailer` on `MediaItem` (site, video id, thumbnail),
+- [x] API: optional `trailer` on `MediaItem` (site, video id, thumbnail),
       from TMDB `videos` in the existing details call and AniList's
       `trailer` field. Prefer an official trailer, then a teaser; none for
       manga, comics and books. Tests for the choice.
-- [ ] Home screen: the card and the floating "another one" button; "I'm
+- [x] Home screen: the card and the floating "another one" button; "I'm
       bored" prompt before the first pick.
-- [ ] Details screen: full synopsis, genres, rating, length, every link
+- [x] Details screen: full synopsis, genres, rating, length, every link
       grouped by stream, rent, buy or read, the source link and its
       attribution.
-- [ ] Trailer: plays in YouTube's own player (embedded, not downloaded).
-- [ ] Save: bookmark button stores the item on the phone (AsyncStorage);
+- [x] Trailer: plays in YouTube's own player (embedded, not downloaded).
+- [x] Save: bookmark button stores the item on the phone (AsyncStorage);
       Saved screen lists and removes them. Pulled forward from Phase 5.
-- [ ] Restyle the About screen to match.
+- [x] Restyle the About screen to match.
 
 Done when: every screen uses the tokens and shared components, with no
 one-off colours or sizes left in screen files; the card renders correctly

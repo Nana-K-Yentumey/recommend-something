@@ -135,7 +135,9 @@ narrow the pick, so bad values fall back instead of failing the request.
 - **In the app,** `recommend` in `app/src/lib/api.ts` turns every failure
   into one of three kinds (`offline`, `rate_limited`, `server`) and checks the
   response body has the fields the card reads. The home screen shows the
-  matching message.
+  matching message. Saved titles read back from the phone go through the
+  same check, and the trailer screen only plays a valid 11-character
+  YouTube id, because its route can be opened by a deep link.
 
 ## Layout
 
@@ -168,14 +170,22 @@ app/
   .vscode/                   recommended extension and on-save actions
   assets/                    icons, splash, TMDB logo
   src/
-    app/_layout.tsx          stack navigator, splash overlay
-    app/index.tsx            home screen: the button and the card
+    app/_layout.tsx          root stack, splash overlay, loads saved titles
+    app/(tabs)/_layout.tsx   bottom tabs: discover, saved
+    app/(tabs)/index.tsx     home: the recommendation card and "another one"
+    app/(tabs)/saved.tsx     saved titles
+    app/details.tsx          synopsis, genres and every where-to-find-it link
+    app/trailer.tsx          YouTube's embedded player
     app/about.tsx            credits
-    components/media-card.tsx
+    components/recommendation-card.tsx, round-button.tsx, type-pill.tsx,
+      floating-action.tsx, icon.tsx
     components/animated-icon.tsx, animated-icon.web.tsx, animated-icon.module.css
-    lib/api.ts               API client and error messages
+    lib/api.ts               API client, error messages, response check
+    lib/saved.ts             saved titles in AsyncStorage
+    lib/current.ts           the title on the home screen, for the details route
+    lib/labels.ts            type label (manhwa, manhua) and meta line
     lib/credits.ts           attribution text
-    lib/theme.ts             colour palette
+    lib/theme.ts             design tokens: colours, spacing, radius, type
 ```
 
 ## Credits
