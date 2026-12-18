@@ -35,7 +35,7 @@ manga, manhwa, manhua; ~30 req/min), Google Books (books, and comic details;
       deploy.
 - [x] GitHub Actions CI: typecheck, test and build the API; typecheck and
       lint the app, on every push to main and every pull request.
-- [ ] Redeploy with the request validation and 504 timeout changes, rerun
+- [x] Redeploy with the request validation and 504 timeout changes, rerun
       `npm run smoke`, and check a card on the phone.
 
 Done when: lint, typecheck and tests pass, and the deployed API returns a card
@@ -50,7 +50,7 @@ usable Western comics source has a reliable quality signal: Metron needs
 one account per app user, Comic Vine is non-commercial only, and Open
 Library's subject tags are unreliable.
 
-- [ ] Manhwa label: return AniList's `countryOfOrigin` and show MANHWA or
+- [x] Manhwa label: return AniList's `countryOfOrigin` and show MANHWA or
       MANHUA on the card instead of MANGA. Can ship first.
 - [ ] Create a Google Books API key (anonymous requests get 429) and add it
       as a `NoEcho` SAM parameter, like `TmdbToken`.
