@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { MediaItem, MediaLink } from "@/lib/api";
 import { JUSTWATCH_CREDIT } from "@/lib/credits";
+import { typeLabel } from "@/lib/labels";
 import { colors } from "@/lib/theme";
 
 const GROUPS: { kind: MediaLink["kind"]; title: string }[] = [
@@ -45,7 +46,7 @@ export function MediaCard({ item }: { item: MediaItem }) {
           transition={200}
         />
       )}
-      <Text style={styles.kind}>{item.type.toUpperCase()}</Text>
+      <Text style={styles.kind}>{typeLabel(item).toUpperCase()}</Text>
       <Text style={styles.title}>
         {item.title}
         {item.year ? ` (${item.year})` : ""}

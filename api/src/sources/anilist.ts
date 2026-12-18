@@ -1,4 +1,4 @@
-﻿import { ANILIST_BLOCKED, sourceNames, toCanonical } from "../genres";
+import { ANILIST_BLOCKED, sourceNames, toCanonical } from "../genres";
 import { fetchJson } from "../http";
 import type { MediaItem, MediaLink, MediaType, Source } from "./types";
 
@@ -27,6 +27,7 @@ query ($page: Int, $perPage: Int, $type: MediaType, $genres: [String], $blocked:
       chapters
       volumes
       status
+      countryOfOrigin
       siteUrl
       startDate { year }
       externalLinks { site url type isDisabled }
@@ -46,6 +47,7 @@ export interface AniMedia {
   chapters: number | null;
   volumes: number | null;
   status: string | null;
+  countryOfOrigin: string | null;
   siteUrl: string | null;
   startDate: { year: number | null } | null;
   externalLinks:
@@ -141,6 +143,7 @@ export function toItem(media: AniMedia, type: MediaType): MediaItem | null {
     popularity: media.popularity,
     length: formatLength(type, media),
     links,
+    origin: media.countryOfOrigin,
   };
 }
 

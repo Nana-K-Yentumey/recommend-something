@@ -13,6 +13,7 @@ const media = (over: Partial<AniMedia> = {}): AniMedia => ({
   chapters: null,
   volumes: null,
   status: "FINISHED",
+  countryOfOrigin: "JP",
   siteUrl: "https://anilist.co/anime/1",
   startDate: { year: 2013 },
   externalLinks: [],
@@ -62,6 +63,12 @@ describe("toItem", () => {
       url: "https://anilist.co/anime/1",
       kind: "info",
     });
+  });
+
+  test("passes the country of origin through, for the manhwa label", () => {
+    expect(toItem(media(), "manga")?.origin).toBe("JP");
+    expect(toItem(media({ countryOfOrigin: "KR" }), "manga")?.origin).toBe("KR");
+    expect(toItem(media({ countryOfOrigin: null }), "manga")?.origin).toBeNull();
   });
 
   test("falls back to the romaji title", () => {

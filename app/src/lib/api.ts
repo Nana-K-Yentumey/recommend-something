@@ -20,6 +20,7 @@ export interface MediaItem {
   popularity: number;
   length: string | null;
   links: MediaLink[];
+  origin: string | null;
 }
 
 // The API uses the same fallback when the region is missing or invalid.

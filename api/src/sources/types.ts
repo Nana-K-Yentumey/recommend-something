@@ -20,6 +20,9 @@ export interface MediaItem {
   popularity: number; // source-specific; scoring uses its percentile within a pool
   length: string | null; // "2h 16m", "3 seasons"
   links: MediaLink[];
+  // ISO 3166-1 alpha-2 country of origin when the source gives one ("KR"),
+  // so the app can label Korean and Chinese comics as manhwa and manhua.
+  origin: string | null;
 }
 
 export interface Source {

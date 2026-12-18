@@ -154,6 +154,8 @@ async function fetchPool(
         popularity: result.popularity,
         length: null,
         links: [],
+        // The app only labels by origin for comics, so TMDB doesn't need it.
+        origin: null,
       };
     });
 }

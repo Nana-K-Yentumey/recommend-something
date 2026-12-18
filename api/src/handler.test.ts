@@ -28,6 +28,7 @@ const item = (over: Partial<MediaItem> = {}): MediaItem => ({
   popularity: 1,
   length: null,
   links: [],
+  origin: null,
   ...over,
 });
 
