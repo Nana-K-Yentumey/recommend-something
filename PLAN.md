@@ -64,7 +64,7 @@ Library's subject tags are unreliable.
 - [x] Source for `book` behind the `fetchPool`/`hydrate` interface. Changed
       from Google Books to Open Library with Google Books as the fallback,
       because few Google results have ratings.
-- [ ] Deploy the book source with `BooksApiKey` and rerun `npm run smoke`.
+- [x] Deploy the book source with `BooksApiKey` and rerun `npm run smoke`.
 - [ ] Give Open Library a contact in the User-Agent
       (`api/src/sources/books.ts`): it allows identified apps more requests.
       Needs an address that can be public.
@@ -79,6 +79,8 @@ Library's subject tags are unreliable.
 - [ ] Tests that every seed entry has a valid ISBN-13 checksum, known
       canonical genres and a unique id; manual `npm run check-comics` that
       flags seed entries Google Books no longer resolves or that lack a cover.
+- [x] Keep two picks ready on the phone, so a tap doesn't wait for the API
+      (`app/src/lib/ready-picks.ts`).
 - [ ] In-memory cache per source (a few minutes) to protect AniList and
       Books quotas.
 - [ ] Pick pages within the real page count (TMDB `total_pages`, AniList
@@ -86,7 +88,8 @@ Library's subject tags are unreliable.
 - [x] Books in the app: "View on Google Books" link and Google attribution on
       the card, details and About screens, per the Google Books branding
       guidelines.
-- [ ] Add `comic` to the app's types, with its link labels.
+- [ ] Add `comic` to the app's types, with its link labels, and to
+      `QUICK_TYPES` in `ready-picks.ts` if it is fast.
 
 Done when: `book` and `comic` each return an item with cover, synopsis and a
 link to its source; a comic is always volume 1 of its series; and "any" can
@@ -135,7 +138,8 @@ and saved titles survive an app restart.
 ## Phase 4: Taste profile
 
 - [ ] First-run screen: pick types and 3 to 5 canonical genres.
-- [ ] Profile in Zustand + AsyncStorage; settings screen to edit it.
+- [ ] Profile in Zustand + AsyncStorage; settings screen to edit it. Editing
+      it drops the ready picks.
 - [ ] API accepts `types: MediaType[]`; app sends the profile with each
       request. Lambda stays stateless; no accounts, no database.
 

@@ -3,6 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
+import { keepPicksReady } from "@/lib/ready-picks";
 import { loadSaved } from "@/lib/saved";
 import { colors } from "@/lib/theme";
 
@@ -18,6 +19,7 @@ const headerOptions = {
 export default function RootLayout() {
   useEffect(() => {
     void loadSaved();
+    return keepPicksReady();
   }, []);
 
   return (

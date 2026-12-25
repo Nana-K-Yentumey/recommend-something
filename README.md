@@ -114,6 +114,14 @@ narrow the pick, so bad values fall back instead of failing the request.
   4 s, sometimes more), so it gets 5 s before Google is asked, and the English
   title, cover and description are looked up only for the one book picked.
   Asking for editions in the search itself makes it 2 to 3 times slower.
+- **Two picks kept ready on the phone.** `app/src/lib/ready-picks.ts` fetches
+  picks and their covers ahead of time, so a tap doesn't wait for the API. It
+  keeps two: enough to hide a slow book, without spending data and requests on
+  picks nobody sees. They are stored on the phone, so the first tap after a
+  restart is quick too, and dropped after 7 days or when the region changes.
+  Google Books picks stay in memory only, because Google's terms limit how
+  long its results can be kept. When nothing is ready, a type other than books
+  is fetched, since books take several times longer.
 - **Canonical genres.** `api/src/genres.ts` maps one genre list to each
   source's own names, so the app can offer the same genres for every type.
 - **One time budget per request.** The handler sets a deadline 1 s before the
@@ -151,8 +159,9 @@ narrow the pick, so bad values fall back instead of failing the request.
 - **In the app,** `recommend` in `app/src/lib/api.ts` turns every failure
   into one of three kinds (`offline`, `rate_limited`, `server`) and checks the
   response body has the fields the card reads. The home screen shows the
-  matching message. Saved titles read back from the phone go through the
-  same check, and the trailer screen only plays a valid 11-character
+  matching message. A pick that fails to load ahead of time is only
+  retried, since nobody is waiting for it. Saved titles and ready picks read
+  back from the phone go through the same check, and the trailer screen only plays a valid 11-character
   YouTube id, because its route can be opened by a deep link.
 
 ## Layout
@@ -202,6 +211,8 @@ app/
     components/animated-icon.tsx, animated-icon.web.tsx, animated-icon.module.css
     lib/api.ts               API client, error messages, response check
     lib/saved.ts             saved titles in AsyncStorage
+    lib/ready-picks.ts       two picks fetched ahead and kept on the phone
+    lib/covers.ts            how each cover is cached
     lib/current.ts           opens the details screen for a title
     lib/links.ts             opens a web page in the in-app browser
     lib/labels.ts            type label (manhwa, manhua) and meta line

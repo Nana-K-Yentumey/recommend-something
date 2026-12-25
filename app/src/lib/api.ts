@@ -30,6 +30,11 @@ export interface Trailer {
   thumbnailUrl: string;
 }
 
+/** Google's terms limit how its results are credited and stored. */
+export function isGoogleBook(item: Pick<MediaItem, "id">): boolean {
+  return item.id.startsWith("gbooks:");
+}
+
 // The API uses the same fallback when the region is missing or invalid.
 export const DEFAULT_REGION = "US";
 
@@ -47,8 +52,8 @@ const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 const TIMEOUT_MS = 12000;
 
 // The card reads these fields directly, so a body without them would crash
-// the render instead of showing the retry message. Also checks saved titles
-// read back from the phone.
+// the render instead of showing the retry message. Also checks titles read
+// back from the phone.
 export function isMediaItem(body: unknown): body is MediaItem {
   const item = body as Partial<MediaItem> | null;
   return (

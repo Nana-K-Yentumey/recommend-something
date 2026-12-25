@@ -1,4 +1,4 @@
-import { Image } from "expo-image";
+import { Image, type ImageProps } from "expo-image";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -6,6 +6,7 @@ import { GoogleCredit } from "@/components/google-credit";
 import { RoundButton } from "@/components/round-button";
 import { TypePill } from "@/components/type-pill";
 import type { MediaItem } from "@/lib/api";
+import { coverCache } from "@/lib/covers";
 import { metaLine, typeLabel } from "@/lib/labels";
 import { colors, radius, size, space, type } from "@/lib/theme";
 
@@ -15,9 +16,11 @@ const BACKDROP_BLUR = 60;
 /** The full-height card: rounded, dark, with room for a backdrop. */
 export function CardFrame({
   backdropUrl,
+  backdropCache,
   children,
 }: {
   backdropUrl?: string | null;
+  backdropCache?: ImageProps["cachePolicy"];
   children: ReactNode;
 }) {
   return (
@@ -26,6 +29,7 @@ export function CardFrame({
         <>
           <Image
             source={{ uri: backdropUrl }}
+            cachePolicy={backdropCache}
             style={StyleSheet.absoluteFill}
             contentFit="cover"
             blurRadius={BACKDROP_BLUR}
@@ -53,7 +57,7 @@ export function RecommendationCard({
 }) {
   const meta = metaLine(item);
   return (
-    <CardFrame backdropUrl={item.posterUrl}>
+    <CardFrame backdropUrl={item.posterUrl} backdropCache={coverCache(item)}>
       <View style={styles.topRow}>
         <TypePill label={typeLabel(item)} />
         <GoogleCredit item={item} />
@@ -62,6 +66,7 @@ export function RecommendationCard({
         {item.posterUrl && (
           <Image
             source={{ uri: item.posterUrl }}
+            cachePolicy={coverCache(item)}
             style={styles.poster}
             contentFit="contain"
             transition={200}

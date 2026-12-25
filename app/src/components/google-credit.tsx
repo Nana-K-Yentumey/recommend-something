@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
-import type { MediaItem } from "@/lib/api";
+import { isGoogleBook, type MediaItem } from "@/lib/api";
 import { colors, radius, space } from "@/lib/theme";
 
 // Google's branding rules ask for this image, unaltered, next to its results:
@@ -16,7 +16,7 @@ export function GoogleCredit({
   item: Pick<MediaItem, "id">;
   style?: StyleProp<ViewStyle>;
 }) {
-  if (!item.id.startsWith("gbooks:")) return null;
+  if (!isGoogleBook(item)) return null;
   return (
     <View style={[styles.backing, style]}>
       <Image

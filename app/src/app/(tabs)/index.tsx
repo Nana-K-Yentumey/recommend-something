@@ -1,4 +1,3 @@
-import * as Localization from "expo-localization";
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -6,9 +5,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { FloatingAction } from "@/components/floating-action";
 import { CardFrame, RecommendationCard } from "@/components/recommendation-card";
-import { DEFAULT_REGION, errorMessage, recommend } from "@/lib/api";
+import { errorMessage } from "@/lib/api";
 import type { MediaItem } from "@/lib/api";
 import { openDetails } from "@/lib/current";
+import { takePick } from "@/lib/ready-picks";
 import { toggleSaved, useSaved } from "@/lib/saved";
 import { colors, space, type } from "@/lib/theme";
 
@@ -28,9 +28,7 @@ export default function HomeScreen() {
       previous: current.status === "done" ? current.item : null,
     }));
     try {
-      const region = Localization.getLocales()[0]?.regionCode ?? DEFAULT_REGION;
-      const item = await recommend("any", region);
-      setState({ status: "done", item });
+      setState({ status: "done", item: await takePick() });
     } catch (error) {
       setState({ status: "error", message: errorMessage(error) });
     }
