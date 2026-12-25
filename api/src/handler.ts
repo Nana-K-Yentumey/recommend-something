@@ -2,12 +2,13 @@ import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2, Context } from "a
 import { CANONICAL_GENRES } from "./genres";
 import { HttpError, isTimeout } from "./http";
 import { anilist } from "./sources/anilist";
+import { books } from "./sources/books";
 import { tmdb } from "./sources/tmdb";
 import type { MediaType, RequestType, Source } from "./sources/types";
 
-const SOURCES: Source[] = [tmdb, anilist];
+const SOURCES: Source[] = [tmdb, anilist, books];
 const ENABLED: MediaType[] = SOURCES.flatMap((source) => source.types);
-const REQUEST_TYPES: RequestType[] = ["movie", "series", "anime", "manga", "book", "any"];
+const REQUEST_TYPES: RequestType[] = [...ENABLED, "any"];
 const DEFAULT_REGION = "US";
 const REGION_PATTERN = /^[A-Za-z]{2}$/;
 const MAX_GENRES = 5;
@@ -93,8 +94,8 @@ export const handler = async (
     request.type === "any"
       ? ENABLED[Math.floor(Math.random() * ENABLED.length)]!
       : request.type;
-  const source = SOURCES.find((candidate) => candidate.types.includes(type));
-  if (!source) return json(400, { error: "Type not available yet" });
+  // parseRequest only lets through types that a source serves.
+  const source = SOURCES.find((candidate) => candidate.types.includes(type))!;
 
   try {
     const pool = await source.fetchPool(type, request.genres, request.region, deadline);

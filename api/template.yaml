@@ -1,10 +1,14 @@
-﻿AWSTemplateFormatVersion: "2010-09-09"
+AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: Recommendation engine API
 Parameters:
   TmdbToken:
     Type: String
     NoEcho: true
+  BooksApiKey:
+    Type: String
+    NoEcho: true
+    Description: Google Books API key, used when Open Library has nothing.
   MaxConcurrency:
     Type: Number
     # 0 because this account's total concurrency quota is 10, and Lambda
@@ -27,6 +31,7 @@ Globals:
     Environment:
       Variables:
         TMDB_TOKEN: !Ref TmdbToken
+        BOOKS_API_KEY: !Ref BooksApiKey
 Resources:
   RecommendFunction:
     Type: AWS::Serverless::Function
@@ -37,7 +42,7 @@ Resources:
         !If [HasConcurrencyCap, !Ref MaxConcurrency, !Ref AWS::NoValue]
       FunctionUrlConfig:
         # Public on purpose: the app has no accounts, so there is no
-        # credential to check. The TMDB token stays server-side, and the
+        # credential to check. The API keys stay server-side, and the
         # handler only answers POST /recommend.
         AuthType: NONE
         # For the web build. Lambda answers the preflight itself.

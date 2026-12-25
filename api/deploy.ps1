@@ -1,0 +1,17 @@
+# Reads secrets from .env.local by name and deploys. Never prints them.
+# Run with: powershell -ExecutionPolicy Bypass -File .\deploy.ps1
+$vals = @{}
+Get-Content "$PSScriptRoot\.env.local" | Where-Object { $_.Trim() -and -not $_.TrimStart().StartsWith("#") } | ForEach-Object {
+  $p = $_ -split '=', 2
+  $vals[$p[0].Trim()] = $p[1].Trim()
+}
+foreach ($k in "TMDB_TOKEN", "BOOKS_API_KEY") {
+  if (-not $vals[$k]) { Write-Host "$k is missing in .env.local - not deploying"; exit 1 }
+}
+Push-Location $PSScriptRoot
+sam build
+if ($LASTEXITCODE -ne 0) { Pop-Location; Write-Host "sam build failed - not deploying"; exit 1 }
+sam deploy --no-fail-on-empty-changeset --parameter-overrides "TmdbToken=$($vals['TMDB_TOKEN'])" "BooksApiKey=$($vals['BOOKS_API_KEY'])"
+$code = $LASTEXITCODE
+Pop-Location
+exit $code
