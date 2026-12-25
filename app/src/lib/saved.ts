@@ -6,8 +6,14 @@ import { isMediaItem, type MediaItem } from "@/lib/api";
 // Versioned so a later change to MediaItem can migrate or drop old data.
 const STORAGE_KEY = "saved:v1";
 
-let saved: MediaItem[] = [];
-let loaded = false;
+// What the web build's static render shows: storage is only read on the client.
+const NONE_SAVED: MediaItem[] = [];
+
+let saved: MediaItem[] = NONE_SAVED;
+let loading: Promise<void> | undefined;
+// Until the stored list has been read, writing would replace it with whatever
+// was saved in the meantime.
+let canPersist = false;
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -20,6 +26,7 @@ function subscribe(listener: () => void) {
 }
 
 async function persist() {
+  if (!canPersist) return;
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
   } catch (error) {
@@ -28,22 +35,42 @@ async function persist() {
   }
 }
 
-/** Reads saved titles from the phone once; entries that don't parse are dropped. */
-export async function loadSaved(): Promise<void> {
-  if (loaded) return;
-  loaded = true;
+function parseStored(raw: string | null): MediaItem[] {
+  if (!raw) return [];
   try {
-    const raw = await AsyncStorage.getItem(STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    saved = Array.isArray(parsed) ? parsed.filter(isMediaItem) : [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(isMediaItem) : [];
   } catch (error) {
-    if (__DEV__) console.warn("Couldn't read saved titles", error);
-    saved = [];
+    if (__DEV__) console.warn("Stored titles aren't valid JSON, starting empty", error);
+    return [];
   }
-  emit();
 }
 
-export function isSaved(id: string): boolean {
+async function readStored(): Promise<void> {
+  let raw: string | null;
+  try {
+    raw = await AsyncStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    // The stored list may be fine, so leave it alone: this session's saves
+    // are kept in memory only.
+    if (__DEV__) console.warn("Couldn't read saved titles", error);
+    return;
+  }
+  const savedMeanwhile = saved;
+  const stored = parseStored(raw).filter((item) => !isSaved(item.id));
+  saved = [...savedMeanwhile, ...stored];
+  canPersist = true;
+  emit();
+  if (savedMeanwhile.length > 0) await persist();
+}
+
+/** Reads saved titles from the phone once; entries that don't parse are dropped. */
+export function loadSaved(): Promise<void> {
+  loading ??= readStored();
+  return loading;
+}
+
+function isSaved(id: string): boolean {
   return saved.some((item) => item.id === id);
 }
 
@@ -56,10 +83,10 @@ export function toggleSaved(item: MediaItem): void {
   void persist();
 }
 
-export function findSaved(id: string): MediaItem | undefined {
-  return saved.find((item) => item.id === id);
-}
-
+/**
+ * The saved titles, newest first. Work out whether a title is saved from this
+ * list: the React Compiler caches calls such as isSaved(id) until id changes.
+ */
 export function useSaved(): MediaItem[] {
-  return useSyncExternalStore(subscribe, () => saved);
+  return useSyncExternalStore(subscribe, () => saved, () => NONE_SAVED);
 }
