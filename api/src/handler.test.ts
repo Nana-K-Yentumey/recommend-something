@@ -7,12 +7,17 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { HttpError } from "./http";
 import type { MediaItem, Source } from "./sources/types";
 
-const { tmdb, anilist } = vi.hoisted(() => {
+const { tmdb, anilist, books } = vi.hoisted(() => {
   const fake = (types: string[]) => ({ types, fetchPool: vi.fn(), hydrate: vi.fn() });
-  return { tmdb: fake(["movie", "series"]), anilist: fake(["anime", "manga"]) };
+  return {
+    tmdb: fake(["movie", "series"]),
+    anilist: fake(["anime", "manga"]),
+    books: fake(["book"]),
+  };
 });
 vi.mock("./sources/tmdb", () => ({ tmdb }));
 vi.mock("./sources/anilist", () => ({ anilist }));
+vi.mock("./sources/books", () => ({ books }));
 
 const { handler } = await import("./handler");
 
@@ -46,7 +51,7 @@ async function call(e: APIGatewayProxyEventV2, context?: Context) {
 }
 
 beforeEach(() => {
-  for (const s of [tmdb, anilist]) {
+  for (const s of [tmdb, anilist, books]) {
     s.fetchPool.mockResolvedValue([item()]);
     s.hydrate.mockImplementation(async (i: MediaItem) => ({ ...i, length: "1h 0m" }));
   }
@@ -89,13 +94,6 @@ describe("input validation", () => {
     });
   });
 
-  test("400 for a type with no source yet", async () => {
-    expect(await call(event({ type: "book" }))).toEqual({
-      status: 400,
-      body: { error: "Type not available yet" },
-    });
-  });
-
   test("region: two letters are upper-cased, anything else falls back to US", async () => {
     for (const [region, expected] of [
       ["gb", "GB"],
@@ -126,9 +124,9 @@ describe("input validation", () => {
   test("a missing body means any type, region US, no genres", async () => {
     const { status } = await call(event(undefined));
     expect(status).toBe(200);
-    const calls = [...tmdb.fetchPool.mock.calls, ...anilist.fetchPool.mock.calls];
+    const calls = [tmdb, anilist, books].flatMap((source) => source.fetchPool.mock.calls);
     expect(calls).toHaveLength(1);
-    expect(["movie", "series", "anime", "manga"]).toContain(calls[0]![0]);
+    expect(["movie", "series", "anime", "manga", "book"]).toContain(calls[0]![0]);
     expect(calls[0]!.slice(1, 3)).toEqual([[], "US"]);
   });
 });
@@ -144,6 +142,8 @@ describe("recommending", () => {
   test("routes each type to its source", async () => {
     await call(event({ type: "manga" }));
     expect(anilist.fetchPool).toHaveBeenCalledOnce();
+    await call(event({ type: "book" }));
+    expect(books.fetchPool).toHaveBeenCalledOnce();
     expect(tmdb.fetchPool).not.toHaveBeenCalled();
   });
 
@@ -192,5 +192,5 @@ describe("recommending", () => {
 });
 
 // Keeps the fakes honest if the Source interface changes.
-const _typecheck: Source[] = [tmdb as unknown as Source, anilist as unknown as Source];
+const _typecheck: Source[] = [tmdb, anilist, books].map((source) => source as unknown as Source);
 void _typecheck;

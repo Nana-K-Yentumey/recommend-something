@@ -1,4 +1,4 @@
-﻿export interface GenreDef {
+export interface GenreDef {
   tmdbMovie: string[];
   tmdbTv: string[];
   anilist: string[];
@@ -14,33 +14,33 @@ const genre = (
 
 // Canonical genre -> the names each source uses. TMDB names come from its own
 // genre lists (movie and TV differ); AniList names from its GenreCollection.
-// No source reads the book subjects yet. They get checked against real
-// Google Books results when that source is added (PLAN.md, Phase 2).
+// Book subjects are searched on Open Library and, as a fallback, on Google
+// Books; both match them as case-insensitive text.
 export const GENRES: Record<string, GenreDef> = {
-  Action: genre(["Action"], ["Action & Adventure"], ["Action"], ["Action & Adventure"]),
-  Adventure: genre(["Adventure"], ["Action & Adventure"], ["Adventure"], ["Adventure"]),
+  Action: genre(["Action"], ["Action & Adventure"], ["Action"], ["action and adventure"]),
+  Adventure: genre(["Adventure"], ["Action & Adventure"], ["Adventure"], ["adventure"]),
   Animation: genre(["Animation"], ["Animation"], [], []),
-  Comedy: genre(["Comedy"], ["Comedy"], ["Comedy"], ["Humor"]),
-  Crime: genre(["Crime"], ["Crime"], [], ["Crime"]),
+  Comedy: genre(["Comedy"], ["Comedy"], ["Comedy"], ["humor"]),
+  Crime: genre(["Crime"], ["Crime"], [], ["crime"]),
   Documentary: genre(["Documentary"], ["Documentary"], [], []),
   Drama: genre(["Drama"], ["Drama"], ["Drama"], []),
-  Family: genre(["Family"], ["Family", "Kids"], [], ["Juvenile Fiction"]),
-  Fantasy: genre(["Fantasy"], ["Sci-Fi & Fantasy"], ["Fantasy"], ["Fantasy"]),
-  History: genre(["History"], [], [], ["History"]),
-  Horror: genre(["Horror"], [], ["Horror"], ["Horror"]),
+  Family: genre(["Family"], ["Family", "Kids"], [], ["juvenile fiction"]),
+  Fantasy: genre(["Fantasy"], ["Sci-Fi & Fantasy"], ["Fantasy"], ["fantasy"]),
+  History: genre(["History"], [], [], ["history"]),
+  Horror: genre(["Horror"], [], ["Horror"], ["horror"]),
   "Magical Girl": genre([], [], ["Mahou Shoujo"], []),
   Mecha: genre([], [], ["Mecha"], []),
-  Music: genre(["Music"], [], ["Music"], ["Music"]),
-  Mystery: genre(["Mystery"], ["Mystery"], ["Mystery"], ["Mystery & Detective"]),
-  Psychological: genre([], [], ["Psychological"], ["Psychological"]),
-  Romance: genre(["Romance"], [], ["Romance"], ["Romance"]),
-  "Science Fiction": genre(["Science Fiction"], ["Sci-Fi & Fantasy"], ["Sci-Fi"], ["Science Fiction"]),
+  Music: genre(["Music"], [], ["Music"], ["music"]),
+  Mystery: genre(["Mystery"], ["Mystery"], ["Mystery"], ["mystery"]),
+  Psychological: genre([], [], ["Psychological"], ["psychological fiction"]),
+  Romance: genre(["Romance"], [], ["Romance"], ["romance"]),
+  "Science Fiction": genre(["Science Fiction"], ["Sci-Fi & Fantasy"], ["Sci-Fi"], ["science fiction"]),
   "Slice of Life": genre([], [], ["Slice of Life"], []),
-  Sports: genre([], [], ["Sports"], ["Sports & Recreation"]),
-  Supernatural: genre([], [], ["Supernatural"], []),
-  Thriller: genre(["Thriller"], [], ["Thriller"], ["Thrillers"]),
-  War: genre(["War"], ["War & Politics"], [], ["War & Military"]),
-  Western: genre(["Western"], ["Western"], [], ["Westerns"]),
+  Sports: genre([], [], ["Sports"], ["sports"]),
+  Supernatural: genre([], [], ["Supernatural"], ["supernatural"]),
+  Thriller: genre(["Thriller"], [], ["Thriller"], ["thriller"]),
+  War: genre(["War"], ["War & Politics"], [], ["war"]),
+  Western: genre(["Western"], ["Western"], [], ["western"]),
 };
 
 export const CANONICAL_GENRES = Object.keys(GENRES);

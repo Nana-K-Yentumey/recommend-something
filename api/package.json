@@ -1,7 +1,7 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "Recommend Something API: one Lambda that picks a movie, series, anime or manga from TMDB and AniList",
+  "description": "Recommend Something API: one Lambda that picks a movie, series, anime, manga or book from TMDB, AniList, Open Library and Google Books",
   "private": true,
   "main": "dist/handler.mjs",
   "scripts": {
