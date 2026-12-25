@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { GoogleCredit } from "@/components/google-credit";
 import { RoundButton } from "@/components/round-button";
 import { TypePill } from "@/components/type-pill";
 import type { MediaItem, MediaLink } from "@/lib/api";
@@ -24,8 +25,17 @@ const POSTER_WIDTH = 120;
 // not region-specific.
 const fromJustWatch = (item: MediaItem) => item.type === "movie" || item.type === "series";
 
+const isReadable = (item: MediaItem) => item.type === "manga" || item.type === "book";
+
+// Said when there are no stream, rent or buy links. Books and manga often have
+// none, and their source link is enough.
+function noLinksMessage(item: MediaItem): string | null {
+  if (isReadable(item)) return null;
+  return fromJustWatch(item) ? "No streaming info for your region." : "No streaming links listed.";
+}
+
 function linkGroups(item: MediaItem) {
-  const readable = item.type === "manga";
+  const readable = isReadable(item);
   return GROUPS.map((group) => ({
     ...group,
     title: group.kind === "stream" && readable ? "read" : group.title,
@@ -111,15 +121,14 @@ export default function DetailsScreen() {
           </View>
         ))
       ) : (
-        <Text style={styles.meta}>
-          {fromJustWatch(item) ? "No streaming info for your region." : "No streaming links listed."}
-        </Text>
+        noLinksMessage(item) && <Text style={styles.meta}>{noLinksMessage(item)}</Text>
       )}
       {info && (
         <Pressable onPress={() => openLink(info.url)} accessibilityRole="link" style={styles.infoLink}>
           <Text style={styles.link}>{info.label}</Text>
         </Pressable>
       )}
+      <GoogleCredit item={item} style={styles.googleCredit} />
       {fromJustWatch(item) && groups.length > 0 && (
         <Text style={styles.attribution}>{JUSTWATCH_CREDIT}</Text>
       )}
@@ -152,5 +161,6 @@ const styles = StyleSheet.create({
   chipText: { ...type.label, color: colors.text },
   infoLink: { marginTop: space.lg },
   link: { ...type.label, color: colors.link },
+  googleCredit: { marginTop: space.md },
   attribution: { ...type.caption, color: colors.textMuted, marginTop: space.md },
 });

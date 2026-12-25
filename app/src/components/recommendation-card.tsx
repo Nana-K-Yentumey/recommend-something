@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { GoogleCredit } from "@/components/google-credit";
 import { RoundButton } from "@/components/round-button";
 import { TypePill } from "@/components/type-pill";
 import type { MediaItem } from "@/lib/api";
@@ -53,7 +54,10 @@ export function RecommendationCard({
   const meta = metaLine(item);
   return (
     <CardFrame backdropUrl={item.posterUrl}>
-      <TypePill label={typeLabel(item)} />
+      <View style={styles.topRow}>
+        <TypePill label={typeLabel(item)} />
+        <GoogleCredit item={item} />
+      </View>
       <View style={styles.posterArea}>
         {item.posterUrl && (
           <Image
@@ -94,6 +98,7 @@ const styles = StyleSheet.create({
   },
   scrim: { backgroundColor: colors.scrim },
   content: { flex: 1, padding: space.lg },
+  topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   posterArea: { flex: 1, marginVertical: space.lg },
   poster: { flex: 1, borderRadius: radius.md },
   meta: { ...type.meta, color: colors.textSecondary, marginBottom: space.sm },

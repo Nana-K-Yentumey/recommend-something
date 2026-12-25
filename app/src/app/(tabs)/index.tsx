@@ -62,7 +62,7 @@ export default function HomeScreen() {
               <Text style={styles.promptHint}>
                 {state.status === "error"
                   ? state.message
-                  : "a movie, series, anime or manga, and where to find it."}
+                  : "a movie, series, anime, manga or book, and where to find it."}
               </Text>
             </View>
             <Link href="/about" style={styles.about}>
