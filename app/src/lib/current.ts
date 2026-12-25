@@ -1,14 +1,16 @@
-import type { MediaItem } from "@/lib/api";
-import { findSaved } from "@/lib/saved";
+import { router } from "expo-router";
 
-// The title on the home screen. Routes only carry an id, so the details
-// screen looks the item up here, or in the saved list.
+import type { MediaItem } from "@/lib/api";
+
+// The title the details screen was last opened for. Routes only carry an id,
+// so the screen looks the item up here.
 let current: MediaItem | null = null;
 
-export function setCurrent(item: MediaItem): void {
+export function openDetails(item: MediaItem): void {
   current = item;
+  router.push({ pathname: "/details", params: { id: item.id } });
 }
 
-export function findItem(id: string): MediaItem | undefined {
-  return current?.id === id ? current : findSaved(id);
+export function findCurrent(id: string): MediaItem | undefined {
+  return current?.id === id ? current : undefined;
 }

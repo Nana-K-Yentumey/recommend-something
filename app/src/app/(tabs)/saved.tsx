@@ -1,9 +1,9 @@
 import { Image } from "expo-image";
-import { router } from "expo-router";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/icon";
+import { openDetails } from "@/lib/current";
 import { metaLine, typeLabel } from "@/lib/labels";
 import { toggleSaved, useSaved } from "@/lib/saved";
 import { colors, radius, space, type } from "@/lib/theme";
@@ -24,7 +24,7 @@ export default function SavedScreen() {
         }
         renderItem={({ item }) => (
           <Pressable
-            onPress={() => router.push({ pathname: "/details", params: { id: item.id } })}
+            onPress={() => openDetails(item)}
             accessibilityRole="button"
             accessibilityLabel={`${item.title}, details`}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}

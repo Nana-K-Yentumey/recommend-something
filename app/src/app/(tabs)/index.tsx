@@ -8,8 +8,8 @@ import { FloatingAction } from "@/components/floating-action";
 import { CardFrame, RecommendationCard } from "@/components/recommendation-card";
 import { DEFAULT_REGION, errorMessage, recommend } from "@/lib/api";
 import type { MediaItem } from "@/lib/api";
-import { setCurrent } from "@/lib/current";
-import { isSaved, toggleSaved, useSaved } from "@/lib/saved";
+import { openDetails } from "@/lib/current";
+import { toggleSaved, useSaved } from "@/lib/saved";
 import { colors, space, type } from "@/lib/theme";
 
 type State =
@@ -20,8 +20,7 @@ type State =
 
 export default function HomeScreen() {
   const [state, setState] = useState<State>({ status: "idle" });
-  // Re-renders the card when the item is saved or unsaved elsewhere.
-  useSaved();
+  const savedItems = useSaved();
 
   async function pick() {
     setState((current) => ({
@@ -31,7 +30,6 @@ export default function HomeScreen() {
     try {
       const region = Localization.getLocales()[0]?.regionCode ?? DEFAULT_REGION;
       const item = await recommend("any", region);
-      setCurrent(item);
       setState({ status: "done", item });
     } catch (error) {
       setState({ status: "error", message: errorMessage(error) });
@@ -48,8 +46,8 @@ export default function HomeScreen() {
         {shown ? (
           <RecommendationCard
             item={shown}
-            saved={isSaved(shown.id)}
-            onDetails={() => router.push({ pathname: "/details", params: { id: shown.id } })}
+            saved={savedItems.some((item) => item.id === shown.id)}
+            onDetails={() => openDetails(shown)}
             onTrailer={() =>
               shown.trailer &&
               router.push({ pathname: "/trailer", params: { videoId: shown.trailer.videoId } })

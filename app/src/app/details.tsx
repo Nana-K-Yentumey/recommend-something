@@ -6,10 +6,10 @@ import { RoundButton } from "@/components/round-button";
 import { TypePill } from "@/components/type-pill";
 import type { MediaItem, MediaLink } from "@/lib/api";
 import { JUSTWATCH_CREDIT } from "@/lib/credits";
-import { findItem } from "@/lib/current";
+import { findCurrent } from "@/lib/current";
 import { metaLine, typeLabel } from "@/lib/labels";
 import { openLink } from "@/lib/links";
-import { isSaved, toggleSaved, useSaved } from "@/lib/saved";
+import { toggleSaved, useSaved } from "@/lib/saved";
 import { colors, radius, space, type } from "@/lib/theme";
 
 const GROUPS: { kind: MediaLink["kind"]; title: string }[] = [
@@ -35,8 +35,9 @@ function linkGroups(item: MediaItem) {
 
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  useSaved();
-  const item = typeof id === "string" ? findItem(id) : undefined;
+  const savedItems = useSaved();
+  const savedItem = savedItems.find((entry) => entry.id === id);
+  const item = (typeof id === "string" ? findCurrent(id) : undefined) ?? savedItem;
 
   if (!item) {
     return (
@@ -49,7 +50,7 @@ export default function DetailsScreen() {
 
   const groups = linkGroups(item);
   const info = item.links.find((link) => link.kind === "info");
-  const saved = isSaved(item.id);
+  const saved = savedItem !== undefined;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
