@@ -3,8 +3,8 @@
 Goal: tap one button, get ONE movie, series, anime, manga, comic or book
 matched to your taste, plus where to find it. Android on Google Play first.
 
-Stack: Expo SDK 58 + Expo Router on the phone (AsyncStorage joins in Phase 3
-for saved titles, Zustand in Phase 4), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
+Stack: Expo SDK 58 + Expo Router on the phone (AsyncStorage for saved titles
+and ready picks; Zustand joins in Phase 4), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
 API keys. Sources: TMDB (movies, series; JustWatch credit), AniList (anime,
 manga, manhwa, manhua; ~30 req/min), Open Library (books, with ratings),
 Google Books (fallback for books, and comic details; ~1,000 req/day reported,
@@ -150,7 +150,8 @@ survive an app restart.
 
 - [ ] Card feedback: Like, Not for me, Seen it, in the Phase 3 card style.
       Each adjusts local genre weights.
-- [ ] App sends the last ~200 shown IDs; API excludes them from the pool.
+- [ ] App sends the last ~200 shown IDs; API excludes them from the pool. The
+      ready picks count as shown, or two could repeat.
 - [ ] API scores pool items by genre match, rating and popularity percentile,
       then picks at random among the top few.
 Done when: 30 taps in a row give no repeats, and results lean toward liked
@@ -160,7 +161,11 @@ genres.
 
 - [ ] Move to a development build.
 - [ ] Real app name, slug, scheme, icon and splash.
-- [ ] Privacy policy and Play Data safety form (app collects nothing).
+- [ ] Privacy policy and Play Data safety form. The app has no accounts, but it
+      does send data to our API: the region and the requested type today, the
+      taste profile (Phase 4) and shown IDs (Phase 5) later.
+- [ ] Decide how long a saved Google Books title may be kept: its terms limit
+      storage to the response's cache header, and saved titles have no expiry.
 - [ ] Clearer error states, loading skeletons, accessibility labels.
 - [ ] EAS build (AAB) to the internal testing track.
 

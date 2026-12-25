@@ -1,9 +1,10 @@
 # Recommend Something
 
 An Android app with one button: tap it and get one movie, series, anime,
-manga or book to try, with a poster, synopsis, rating and where to find it. The app (Expo, in `app/`) calls one AWS Lambda (in `api/`), which picks a
-random title from TMDB, AniList, Open Library or Google Books and keeps the
-API keys off the phone. Comics, taste profiles and feedback are planned; see
+manga or book to try, with a poster, synopsis, rating and where to find it. The
+app (Expo, in `app/`) keeps two picks ready so a tap shows one at once. It gets
+them from one AWS Lambda (in `api/`), which picks a random title from TMDB,
+AniList, Open Library or Google Books and keeps the API keys off the phone. Comics, taste profiles and feedback are planned; see
 [PLAN.md](PLAN.md).
 
 ## Prerequisites
@@ -199,7 +200,8 @@ app/
   .vscode/                   recommended extension and on-save actions
   assets/                    icons, splash, TMDB logo
   src/
-    app/_layout.tsx          root stack, splash overlay, loads saved titles
+    app/_layout.tsx          root stack, splash overlay, loads saved titles,
+                             keeps picks ready
     app/(tabs)/_layout.tsx   bottom tabs: discover, saved
     app/(tabs)/index.tsx     home: the recommendation card and "another one"
     app/(tabs)/saved.tsx     saved titles
