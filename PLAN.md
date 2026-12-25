@@ -6,8 +6,9 @@ matched to your taste, plus where to find it. Android on Google Play first.
 Stack: Expo SDK 58 + Expo Router on the phone (AsyncStorage joins in Phase 3
 for saved titles, Zustand in Phase 4), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
 API keys. Sources: TMDB (movies, series; JustWatch credit), AniList (anime,
-manga, manhwa, manhua; ~30 req/min), Google Books (books, and comic details;
-~1,000 req/day reported, not documented).
+manga, manhwa, manhua; ~30 req/min), Open Library (books, with ratings),
+Google Books (fallback for books, and comic details; ~1,000 req/day reported,
+not documented).
 
 ## In parallel, start now
 
@@ -52,17 +53,23 @@ Library's subject tags are unreliable.
 
 - [x] Manhwa label: return AniList's `countryOfOrigin` and show MANHWA or
       MANHUA on the card instead of MANGA. Can ship first.
-- [ ] Create a Google Books API key (anonymous requests get 429) and add it
+- [x] Create a Google Books API key (anonymous requests get 429) and add it
       as a `NoEcho` SAM parameter, like `TmdbToken`.
 - [ ] Trial with the key: retest `q=dune`; check ISBN lookups for about 30
       comic series return large covers and synopses; check whether a country
       parameter fixes region-specific buy links (the Lambda runs in
       eu-west-1); measure how often ratings are present. If ISBN lookups
       fail, rethink the comic source before building it.
-- [ ] Google Books client shared by books and comics; move `cleanText` to a
-      shared module for Google's HTML synopses.
-- [ ] Google Books source for `book` behind the `fetchPool`/`hydrate`
-      interface.
+- [x] Move `cleanText` to a shared module for Google's HTML synopses.
+- [x] Source for `book` behind the `fetchPool`/`hydrate` interface. Changed
+      from Google Books to Open Library with Google Books as the fallback,
+      because few Google results have ratings.
+- [ ] Deploy the book source with `BooksApiKey` and rerun `npm run smoke`.
+- [ ] Give Open Library a contact in the User-Agent
+      (`api/src/sources/books.ts`): it allows identified apps more requests.
+      Needs an address that can be public.
+- [ ] Google Books client shared by books and comics (split it out of
+      `books.ts` when comics need it).
 - [ ] Comic seed list (`api/src/sources/comics.json`, 150 to 300 series):
       title, creators, year, canonical genres, ISBN-13 of volume 1. Start
       from award winners (Eisner, Harvey) and well-known classics.
@@ -76,12 +83,13 @@ Library's subject tags are unreliable.
       Books quotas.
 - [ ] Pick pages within the real page count (TMDB `total_pages`, AniList
       `pageInfo.lastPage`) to remove the page-1 bias.
-- [ ] Add `book` and `comic` to the app's types; "Read"/"Buy" link labels;
-      "View on Google Books" link and Google attribution on the card and the
-      About screen, per the Google Books branding guidelines.
+- [x] Books in the app: "View on Google Books" link and Google attribution on
+      the card, details and About screens, per the Google Books branding
+      guidelines.
+- [ ] Add `comic` to the app's types, with its link labels.
 
 Done when: `book` and `comic` each return an item with cover, synopsis and a
-buy or preview link; a comic is always volume 1 of its series; and "any" can
+link to its source; a comic is always volume 1 of its series; and "any" can
 land on all six types.
 
 ## Phase 3: UI redesign
