@@ -5,9 +5,6 @@ import type { MediaItem, MediaType, Source } from "./types";
 
 const OPEN_LIBRARY = "https://openlibrary.org";
 const OPEN_LIBRARY_ID = "openlibrary:book:";
-const OPEN_LIBRARY_INIT = {
-  headers: { "user-agent": "RecommendSomething/0.1", accept: "application/json" },
-};
 const GOOGLE_BOOKS = "https://www.googleapis.com/books/v1/volumes";
 
 const PAGE_SIZE = 40;
@@ -69,6 +66,14 @@ export interface GoogleVolume {
 
 interface GoogleSearch {
   items?: GoogleVolume[];
+}
+
+// Open Library allows 3 requests a second instead of 1 to apps that say who to
+// contact: https://openlibrary.org/developers/api
+function openLibraryInit(): RequestInit {
+  const contact = process.env.OPEN_LIBRARY_CONTACT;
+  const userAgent = contact ? `RecommendSomething/0.1 (${contact})` : "RecommendSomething/0.1";
+  return { headers: { "user-agent": userAgent, accept: "application/json" } };
 }
 
 const coverUrl = (coverId: number) => `https://covers.openlibrary.org/b/id/${coverId}-L.jpg`;
@@ -173,7 +178,7 @@ function searchOpenLibrary<Doc>(
 ): Promise<Doc[]> {
   return fetchJson<OpenLibrarySearch<Doc>>(
     `${OPEN_LIBRARY}/search.json?${new URLSearchParams(params)}`,
-    OPEN_LIBRARY_INIT,
+    openLibraryInit(),
     { timeoutMs, retries: 0, deadline }
   ).then((response) => response.docs ?? []);
 }
@@ -281,7 +286,7 @@ async function englishEdition(workId: string, deadline: number): Promise<Edition
 async function englishDescription(workId: string, deadline: number): Promise<string | undefined> {
   const work = await fetchJson<OpenLibraryWork>(
     `${OPEN_LIBRARY}/works/${workId}.json`,
-    OPEN_LIBRARY_INIT,
+    openLibraryInit(),
     { retries: 0, deadline }
   );
   const raw = typeof work.description === "string" ? work.description : work.description?.value;

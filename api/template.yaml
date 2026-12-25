@@ -9,6 +9,10 @@ Parameters:
     Type: String
     NoEcho: true
     Description: Google Books API key, used when Open Library has nothing.
+  OpenLibraryContact:
+    Type: String
+    NoEcho: true
+    Description: Contact email sent to Open Library, which then allows more requests.
   MaxConcurrency:
     Type: Number
     # 0 because this account's total concurrency quota is 10, and Lambda
@@ -32,6 +36,7 @@ Globals:
       Variables:
         TMDB_TOKEN: !Ref TmdbToken
         BOOKS_API_KEY: !Ref BooksApiKey
+        OPEN_LIBRARY_CONTACT: !Ref OpenLibraryContact
 Resources:
   RecommendFunction:
     Type: AWS::Serverless::Function
