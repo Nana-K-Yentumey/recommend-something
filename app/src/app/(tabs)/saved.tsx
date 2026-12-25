@@ -23,24 +23,27 @@ export default function SavedScreen() {
           <Text style={styles.empty}>Tap save on a card to keep it here for later.</Text>
         }
         renderItem={({ item }) => (
-          <Pressable
-            onPress={() => openDetails(item)}
-            accessibilityRole="button"
-            accessibilityLabel={`${item.title}, details`}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-          >
-            {item.posterUrl ? (
-              <Image source={{ uri: item.posterUrl }} style={styles.thumbnail} contentFit="cover" />
-            ) : (
-              <View style={styles.thumbnail} />
-            )}
-            <View style={styles.rowText}>
-              <Text style={styles.kind}>{typeLabel(item)}</Text>
-              <Text style={styles.title} numberOfLines={2}>
-                {item.title}
-              </Text>
-              <Text style={styles.meta}>{metaLine(item)}</Text>
-            </View>
+          <View style={styles.row}>
+            <Pressable
+              onPress={() => openDetails(item)}
+              accessibilityRole="button"
+              accessibilityLabel={`${item.title}, details`}
+              style={({ pressed }) => [styles.details, pressed && styles.pressed]}
+            >
+              {item.posterUrl ? (
+                <Image source={{ uri: item.posterUrl }} style={styles.thumbnail} contentFit="cover" />
+              ) : (
+                <View style={styles.thumbnail} />
+              )}
+              <View style={styles.rowText}>
+                <Text style={styles.kind}>{typeLabel(item)}</Text>
+                <Text style={styles.title} numberOfLines={2}>
+                  {item.title}
+                </Text>
+                <Text style={styles.meta}>{metaLine(item)}</Text>
+              </View>
+            </Pressable>
+            {/* Beside the row's button, not inside it: screen readers can't reach a nested one. */}
             <Pressable
               onPress={() => toggleSaved(item)}
               accessibilityRole="button"
@@ -49,7 +52,7 @@ export default function SavedScreen() {
             >
               <Icon name="saved" />
             </Pressable>
-          </Pressable>
+          </View>
         )}
       />
     </SafeAreaView>
@@ -68,6 +71,13 @@ const styles = StyleSheet.create({
     padding: space.sm,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
+  },
+  details: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.md,
+    borderRadius: radius.sm,
   },
   pressed: { backgroundColor: colors.glass },
   thumbnail: {
