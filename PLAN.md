@@ -65,9 +65,10 @@ Library's subject tags are unreliable.
       from Google Books to Open Library with Google Books as the fallback,
       because few Google results have ratings.
 - [x] Deploy the book source with `BooksApiKey` and rerun `npm run smoke`.
-- [ ] Give Open Library a contact in the User-Agent
-      (`api/src/sources/books.ts`): it allows identified apps more requests.
-      Needs an address that can be public.
+- [ ] Give Open Library a contact email in the User-Agent
+      (`api/src/sources/books.ts`): it allows identified apps 3 requests a
+      second instead of 1. Pass it as a stack parameter from `.env.local`, so
+      the address stays out of this public repository.
 - [ ] Google Books client shared by books and comics (split it out of
       `books.ts` when comics need it).
 - [ ] Comic seed list (`api/src/sources/comics.json`, 150 to 300 series):
@@ -80,14 +81,22 @@ Library's subject tags are unreliable.
       canonical genres and a unique id; manual `npm run check-comics` that
       flags seed entries Google Books no longer resolves or that lack a cover.
 - [x] Keep two picks ready on the phone, so a tap doesn't wait for the API
-      (`app/src/lib/ready-picks.ts`).
+      (`app/src/lib/ready-picks.ts`). Tested on a phone.
 - [ ] In-memory cache per source (a few minutes) to protect AniList and
-      Books quotas.
+      Books quotas. Log how often it is used, to tune the time.
 - [ ] Pick pages within the real page count (TMDB `total_pages`, AniList
       `pageInfo.lastPage`) to remove the page-1 bias.
 - [x] Books in the app: "View on Google Books" link and Google attribution on
       the card, details and About screens, per the Google Books branding
       guidelines.
+- [ ] AniList limit: on a 429, wait as long as `Retry-After` says, and serve
+      another type when the request was for "any".
+- [ ] Type chips on the home screen: Anything, Watch (movie, series, anime)
+      and Read (manga, comic, book). Changing the chip drops ready picks of
+      the wrong type.
+- [ ] "Search the web" link, built from the title and year, for titles with
+      nowhere to stream, rent, buy or read.
+- [ ] Check 50 anime and manga picks for adult titles; repeat every release.
 - [ ] Add `comic` to the app's types, with its link labels, and to
       `QUICK_TYPES` in `ready-picks.ts` if it is fast.
 
@@ -137,9 +146,15 @@ and saved titles survive an app restart.
 
 ## Phase 4: Taste profile
 
-- [ ] First-run screen: pick types and 3 to 5 canonical genres.
-- [ ] Profile in Zustand + AsyncStorage; settings screen to edit it. Editing
-      it drops the ready picks.
+- [ ] First-run screens: pick types, then at least 3 canonical genres for each.
+- [ ] Favourites screen (can be skipped): search and pick up to 5 titles.
+      Needs `GET /search?type=&q=` in the API, for every source. A
+      favourite's genres start with a higher weight.
+- [ ] Region: use the phone's, ask once if it has none, and let settings
+      change it. Needs `GET /regions` in the API.
+- [ ] Profile in Zustand + AsyncStorage; settings screen to edit it, with a
+      reset button that asks first. Editing it drops the ready picks. Version
+      the stored profile, so later changes can migrate it.
 - [ ] API accepts `types: MediaType[]`; app sends the profile with each
       request. Lambda stays stateless; no accounts, no database.
 
@@ -148,36 +163,56 @@ survive an app restart.
 
 ## Phase 5: Feedback, scoring, no repeats
 
-- [ ] Card feedback: Like, Not for me, Seen it, in the Phase 3 card style.
-      Each adjusts local genre weights.
+- [ ] Card feedback: Starting it, Seen it, Not interested, in the Phase 3 card style.
+      Each adjusts local genre weights, within limits so no genre disappears
+      or takes over.
+- [ ] History screen: Saved, Started, Seen and Not interested, each with an
+      undo that makes the title available again.
 - [ ] App sends the last ~200 shown IDs; API excludes them from the pool. The
       ready picks count as shown, or two could repeat.
 - [ ] API scores pool items by genre match, rating and popularity percentile,
-      then picks at random among the top few.
+      then picks at random among the top few. Titles recommended from a
+      favourite, or sharing its genres, score higher.
+- [ ] Fallback when filtering leaves nothing: relax the rating floors, then
+      drop the genres, then use the source's popular list.
+- [ ] Tests for the scoring: excluded titles never return, a heavier genre
+      wins more often, and the fallback runs.
+
 Done when: 30 taps in a row give no repeats, and results lean toward liked
 genres.
 
 ## Phase 6: Release readiness
 
-- [ ] Move to a development build.
-- [ ] Real app name, slug, scheme, icon and splash.
+- [ ] Move to a development build (`expo-dev-client`, EAS).
+- [ ] Real app name, Android package ID, slug, scheme, icon and splash. The
+      package ID can't change after the first Play upload.
 - [ ] Privacy policy and Play Data safety form. The app has no accounts, but it
       does send data to our API: the region and the requested type today, the
       taste profile (Phase 4) and shown IDs (Phase 5) later.
 - [ ] Decide how long a saved Google Books title may be kept: its terms limit
       storage to the response's cache header, and saved titles have no expiry.
-- [ ] Clearer error states, loading skeletons, accessibility labels.
-- [ ] EAS build (AAB) to the internal testing track.
+- [ ] Clearer error states, loading skeletons, accessibility labels, 48 dp
+      touch targets, and a vibration on the main button (`expo-haptics`).
+- [ ] API hardening: reject bodies over 64 KB and cap the shown IDs.
+- [ ] Soak test: 50 taps on Wi-Fi and 50 on mobile data, with no crashes or
+      repeats.
+- [ ] Play listing: icon, feature graphic, screenshots and descriptions.
+- [ ] EAS build (AAB) to the internal testing track. Check that it targets
+      Android 16 (API 36), which Play requires.
 
 Done when: a clean install from internal testing works and Play Console shows
 no blocking issues.
 
 ## Phase 7: Closed test and production
 
-- [ ] Start the closed test once Phase 5 passes (12+ testers, 14 days).
+- [ ] Start the closed test once Phase 5 passes (12+ testers, 14 days;
+      recruit 15 to 20, because some will leave).
       Phase 6 polish can ship to testers during the test.
 - [ ] Collect feedback; summarize it for the production application.
-- [ ] Apply for production access and release.
+- [ ] Apply for production access and release in stages, starting with a small
+      share of users.
+- [ ] In the first month, check the AWS budget, API errors and source quotas
+      every week.
 
 Done when: the app is live on Google Play.
 
