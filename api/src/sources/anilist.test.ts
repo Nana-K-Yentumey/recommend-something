@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cleanText, formatLength, toItem, type AniMedia } from "./anilist";
+import { formatLength, toItem, type AniMedia } from "./anilist";
 
 const media = (over: Partial<AniMedia> = {}): AniMedia => ({
   id: 1,
@@ -19,18 +19,6 @@ const media = (over: Partial<AniMedia> = {}): AniMedia => ({
   startDate: { year: 2013 },
   externalLinks: [],
   ...over,
-});
-
-describe("cleanText", () => {
-  test("strips tags, decodes entities and collapses whitespace", () => {
-    expect(cleanText("Tom &amp; Jerry<br><br>\n  say &quot;hi&quot; &#039;there&#039;&nbsp;<i>now</i>")).toBe(
-      `Tom & Jerry say "hi" 'there' now`
-    );
-  });
-
-  test("leaves unknown entities alone", () => {
-    expect(cleanText("a &mdash; b")).toBe("a &mdash; b");
-  });
 });
 
 describe("formatLength", () => {

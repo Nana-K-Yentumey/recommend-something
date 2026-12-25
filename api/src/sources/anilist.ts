@@ -1,5 +1,6 @@
 import { ANILIST_BLOCKED, sourceNames, toCanonical } from "../genres";
 import { fetchJson } from "../http";
+import { cleanText } from "../text";
 import { youtubeTrailer } from "../trailers";
 import type { MediaItem, MediaLink, MediaType, Source } from "./types";
 
@@ -68,23 +69,6 @@ function aniType(type: MediaType): "ANIME" | "MANGA" {
   if (type === "anime") return "ANIME";
   if (type === "manga") return "MANGA";
   throw new Error(`AniList does not serve ${type}`);
-}
-
-const ENTITIES: Record<string, string> = {
-  "&amp;": "&",
-  "&quot;": '"',
-  "&#039;": "'",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&nbsp;": " ",
-};
-
-export function cleanText(text: string): string {
-  return text
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&(?:amp|quot|#039|lt|gt|nbsp);/g, (entity) => ENTITIES[entity] ?? entity)
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 export function formatLength(type: MediaType, media: AniMedia): string | null {
