@@ -1,6 +1,5 @@
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { RoundButton } from "@/components/round-button";
@@ -9,6 +8,7 @@ import type { MediaItem, MediaLink } from "@/lib/api";
 import { JUSTWATCH_CREDIT } from "@/lib/credits";
 import { findItem } from "@/lib/current";
 import { metaLine, typeLabel } from "@/lib/labels";
+import { openLink } from "@/lib/links";
 import { isSaved, toggleSaved, useSaved } from "@/lib/saved";
 import { colors, radius, space, type } from "@/lib/theme";
 
@@ -19,12 +19,6 @@ const GROUPS: { kind: MediaLink["kind"]; title: string }[] = [
 ];
 
 const POSTER_WIDTH = 120;
-
-function open(url: string) {
-  WebBrowser.openBrowserAsync(url).catch((error: unknown) => {
-    if (__DEV__) console.warn(`Couldn't open ${url}`, error);
-  });
-}
 
 // TMDB's provider data comes from JustWatch; AniList links do not, and are
 // not region-specific.
@@ -104,7 +98,7 @@ export default function DetailsScreen() {
               {group.links.map((link) => (
                 <Pressable
                   key={`${link.kind}:${link.label}`}
-                  onPress={() => open(link.url)}
+                  onPress={() => openLink(link.url)}
                   accessibilityRole="link"
                   accessibilityLabel={`${group.title} on ${link.label}`}
                   style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
@@ -121,7 +115,7 @@ export default function DetailsScreen() {
         </Text>
       )}
       {info && (
-        <Pressable onPress={() => open(info.url)} accessibilityRole="link" style={styles.infoLink}>
+        <Pressable onPress={() => openLink(info.url)} accessibilityRole="link" style={styles.infoLink}>
           <Text style={styles.link}>{info.label}</Text>
         </Pressable>
       )}

@@ -1,8 +1,8 @@
 import { Stack, useLocalSearchParams } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 
+import { openLink } from "@/lib/links";
 import { colors, radius, space, type } from "@/lib/theme";
 
 // The route can be opened by a deep link, so the id is checked before it is
@@ -41,7 +41,7 @@ export default function TrailerScreen() {
             mediaPlaybackRequiresUserAction={false}
           />
           <Pressable
-            onPress={() => WebBrowser.openBrowserAsync(`https://www.youtube.com/watch?v=${videoId}`)}
+            onPress={() => openLink(`https://www.youtube.com/watch?v=${videoId}`)}
             accessibilityRole="link"
             style={({ pressed }) => [styles.fallback, pressed && styles.pressed]}
           >
