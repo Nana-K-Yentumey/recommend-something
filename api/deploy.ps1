@@ -5,13 +5,13 @@ Get-Content "$PSScriptRoot\.env.local" | Where-Object { $_.Trim() -and -not $_.T
   $p = $_ -split '=', 2
   $vals[$p[0].Trim()] = $p[1].Trim()
 }
-foreach ($k in "TMDB_TOKEN", "BOOKS_API_KEY") {
+foreach ($k in "TMDB_TOKEN", "BOOKS_API_KEY", "OPEN_LIBRARY_CONTACT") {
   if (-not $vals[$k]) { Write-Host "$k is missing in .env.local - not deploying"; exit 1 }
 }
 Push-Location $PSScriptRoot
 sam build
 if ($LASTEXITCODE -ne 0) { Pop-Location; Write-Host "sam build failed - not deploying"; exit 1 }
-sam deploy --no-fail-on-empty-changeset --parameter-overrides "TmdbToken=$($vals['TMDB_TOKEN'])" "BooksApiKey=$($vals['BOOKS_API_KEY'])"
+sam deploy --no-fail-on-empty-changeset --parameter-overrides "TmdbToken=$($vals['TMDB_TOKEN'])" "BooksApiKey=$($vals['BOOKS_API_KEY'])" "OpenLibraryContact=$($vals['OPEN_LIBRARY_CONTACT'])"
 $code = $LASTEXITCODE
 Pop-Location
 exit $code

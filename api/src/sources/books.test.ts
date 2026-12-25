@@ -157,6 +157,15 @@ describe("requests", () => {
     }
   });
 
+  test("tells Open Library who to contact, and nobody else", async () => {
+    vi.stubEnv("OPEN_LIBRARY_CONTACT", "contact@example.org");
+    fetchMock.mockResolvedValueOnce(reply({}, 503)).mockResolvedValueOnce(reply({ items: [volume()] }));
+    await books.fetchPool("book", ["Western"], "US", deadline());
+    const [openLibrary, google] = fetchMock.mock.calls.map(([, init]) => JSON.stringify(init!.headers));
+    expect(openLibrary).toContain("RecommendSomething/0.1 (contact@example.org)");
+    expect(google).not.toContain("contact@example.org");
+  });
+
   test("sends the Google key in a header, never in the URL", async () => {
     fetchMock.mockResolvedValueOnce(reply({}, 503)).mockResolvedValueOnce(reply({ items: [volume()] }));
     await books.fetchPool("book", ["Western"], "US", deadline());

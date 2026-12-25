@@ -17,7 +17,8 @@ AniList, Open Library or Google Books and keeps the API keys off the phone. Comi
 | Expo Go for SDK 58 | from https://expo.dev/go | running the app on a phone |
 
 A TMDB API read access token and a Google Books API key are needed to deploy the
-API. Open Library and AniList need no key.
+API. Open Library and AniList need no key, but Open Library asks for a contact
+email, and allows 3 requests a second instead of 1 to apps that send one.
 
 ## API (`api/`)
 
@@ -30,7 +31,7 @@ npm run build       # esbuild bundle to dist/, same settings as sam build
 ```
 
 Deploy with SAM. The first deploy asks for the stack name, region and the
-`TmdbToken` and `BooksApiKey` parameters, and saves the stack settings to
+`TmdbToken`, `BooksApiKey` and `OpenLibraryContact` parameters, and saves the stack settings to
 `samconfig.toml`, which is git-ignored.
 
 ```bash
@@ -38,8 +39,8 @@ sam build
 sam deploy --guided
 ```
 
-Later deploys can use `deploy.ps1`, which reads `TMDB_TOKEN` and `BOOKS_API_KEY`
-from `api/.env.local` (git-ignored) and runs both commands:
+Later deploys can use `deploy.ps1`, which reads `TMDB_TOKEN`, `BOOKS_API_KEY`
+and `OPEN_LIBRARY_CONTACT` from `api/.env.local` (git-ignored) and runs both commands:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\deploy.ps1

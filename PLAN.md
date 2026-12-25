@@ -65,9 +65,9 @@ Library's subject tags are unreliable.
       from Google Books to Open Library with Google Books as the fallback,
       because few Google results have ratings.
 - [x] Deploy the book source with `BooksApiKey` and rerun `npm run smoke`.
-- [ ] Give Open Library a contact email in the User-Agent
+- [x] Give Open Library a contact email in the User-Agent
       (`api/src/sources/books.ts`): it allows identified apps 3 requests a
-      second instead of 1. Pass it as a stack parameter from `.env.local`, so
+      second instead of 1. It is a stack parameter read from `.env.local`, so
       the address stays out of this public repository.
 - [ ] Google Books client shared by books and comics (split it out of
       `books.ts` when comics need it).
@@ -89,6 +89,7 @@ Library's subject tags are unreliable.
 - [x] Books in the app: "View on Google Books" link and Google attribution on
       the card, details and About screens, per the Google Books branding
       guidelines.
+- [ ] Deploy the Open Library contact and rerun `npm run smoke`.
 - [ ] AniList limit: on a 429, wait as long as `Retry-After` says, and serve
       another type when the request was for "any".
 - [ ] Type chips on the home screen: Anything, Watch (movie, series, anime)
