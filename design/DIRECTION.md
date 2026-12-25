@@ -16,7 +16,7 @@ this app's job: show one recommendation and help you decide on it.
 | Row of three circular translucent buttons with lowercase labels; the middle one larger | `details`, `trailer`, `save`; trailer is the large middle button. With no trailer, `details` and `save` stay as a pair |
 | Off-white floating round button at the bottom right | "Another one": the main action after the first pick |
 | Next card peeking below the current one | Room to add swipe-for-next later; not in the first pass |
-| Bottom tab bar with icon and lowercase label | `discover`, `saved`, `profile`, added as those screens exist (saved and profile come with the taste profile phase) |
+| Bottom tab bar with icon and lowercase label | `discover`, `saved`, `profile`, added as those screens exist (`discover` and `saved` are in; `profile` comes with the taste profile phase) |
 
 ## Tokens to define
 
@@ -39,5 +39,4 @@ this app's job: show one recommendation and help you decide on it.
   every where-to-find-it link grouped by stream, rent, buy or read, the
   source link, and the attribution that source requires.
 - **Trailer:** opened from `trailer`, using YouTube's own player.
-- **Saved:** list of bookmarked titles; comes with local storage in the
-  taste profile phase.
+- **Saved:** list of bookmarked titles, stored on the phone.
