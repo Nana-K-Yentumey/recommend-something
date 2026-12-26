@@ -17,7 +17,7 @@ compared.
 | Small greeting line above a very large heading | Two genres (left out on short screens) and a meta line (`2013, rated 8.4, 25 episodes`) above the title in a large heading |
 | Row of three circular translucent buttons with lowercase labels; the middle one larger | `save`, `seen it`, `not for me`: what you decide about the title. The poster and title open the details, and `trailer` is a pill at the top right |
 | Off-white floating round button at the bottom right | The main action, in the same place before and after the first pick. The largest button, and labelled like the others: `pick one`, then `another` |
-| Next card peeking below the current one | The deck: the edges of the next two picks show under the card, in their own colours. "Another one" tosses the front card away. No swiping: left and right would seem to mean something |
+| Next card peeking below the current one | The deck: the edges of the next two picks show under the card, in their own colours. Swiping left skips the front card and swiping right saves it. The buttons do the same, so swiping is never the only way |
 | Bottom tab bar with icon and lowercase label | `discover`, `saved` (with history) and `taste` |
 
 ## Tokens (`app/src/lib/theme.ts`)
@@ -36,9 +36,11 @@ compared.
   mid size for the meta line and small labels. Labels and pills in
   lowercase.
 - **Shape:** large radius for the card, full radius for pills and buttons.
-- **Motion:** one moment, the tossed card, and only because of a tap. Fastest at
-  the start, under 300 ms. Round buttons also give a little when pressed; rows and
-  chips only change colour. It is off when the phone asks for less motion.
+- **Motion:** one moment, the front card leaving. It follows the finger, tilts a
+  little and shows `skip` or `save`; let go past a quarter of the screen, or
+  flick it, and it goes (300 ms). A button sends it off in 450 ms. The next card
+  grows into place as it leaves. Round buttons give a little when pressed;
+  rows and chips only change colour. It is off when the phone asks for less motion.
 - **Vibration:** one per tap, never the only sign that something happened.
 - **Icon:** three fanned cards, the front one off-white.
 

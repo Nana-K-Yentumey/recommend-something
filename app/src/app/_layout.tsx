@@ -4,6 +4,8 @@ import { useFonts } from "expo-font";
 import { DarkTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { StyleSheet } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { keepPicksReady } from "@/lib/ready-picks";
 import { loadSaved } from "@/lib/saved";
@@ -36,14 +38,18 @@ export default function RootLayout() {
 
   if (!ready) return null;
   return (
-    <ThemeProvider value={{ ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.background } }}>
-      <Stack screenOptions={headerOptions}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="details" options={{ title: "details" }} />
-        <Stack.Screen name="trailer" options={{ title: "trailer", presentation: "modal" }} />
-        <Stack.Screen name="region" options={{ title: "region" }} />
-        <Stack.Screen name="about" options={{ title: "about" }} />
-      </Stack>
-    </ThemeProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <ThemeProvider value={{ ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.background } }}>
+        <Stack screenOptions={headerOptions}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="details" options={{ title: "details" }} />
+          <Stack.Screen name="trailer" options={{ title: "trailer", presentation: "modal" }} />
+          <Stack.Screen name="region" options={{ title: "region" }} />
+          <Stack.Screen name="about" options={{ title: "about" }} />
+        </Stack>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1 } });

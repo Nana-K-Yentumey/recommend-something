@@ -29,8 +29,9 @@ Rules that came out of it, and where they are used:
 2. **Undo says so.** The arrow reads `undo` after a mark and `back` otherwise.
 3. **Two picks in a row differ in type** (checked for lists of movies, not for
    cards). Needs three allowed types, so there is still a fallback.
-4. **Motion answers at once.** The card used to start slowly. It now moves
-   fastest first, and the next card is there in 200 ms instead of 340.
+4. **Motion answers at once.** The card used to start slowly. A first version at
+   280 ms was too fast on the phone, so it now takes 450 ms after a button and
+   300 ms after a swipe, and still moves fastest at the start.
 5. **One vibration per tap,** never the only feedback.
 6. **Genres on the card.** Our judgement: a poster and a title say little about
    a title nobody has heard of. Left out on short screens.

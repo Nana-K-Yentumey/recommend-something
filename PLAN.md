@@ -149,7 +149,12 @@ three round buttons: `details`, `trailer` (only when there is one) and
       label on the main button, genres on the card, a back arrow that says
       `undo` after a mark, a quicker card toss, buttons that give when pressed,
       one vibration per tap, and no two picks of one type in a row.
-- [ ] Judge that pass on the phone: the toss, the presses and the vibration.
+- [x] Judge that pass on the phone: the toss was too fast, and the cards should
+      be swipeable (December 26, 2026).
+- [x] Swiping: left skips, right saves and moves on, and `undo` takes that save
+      back. The buttons stay, for one-handed use and screen readers. The next
+      card is fully drawn underneath, and cards leave more slowly.
+- [x] Judge the swiping and the new speed on the phone (December 26, 2026).
 
 Done when: every screen uses the tokens and shared components, with no
 one-off colours or sizes left in screen files; the card renders correctly

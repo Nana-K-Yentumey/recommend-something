@@ -10,12 +10,15 @@ export function NextButton({
   accessibilityLabel,
   onPress,
   busy,
+  waiting,
 }: {
   label: string;
   /** The fuller wording for screen readers. Starts with the visible label. */
   accessibilityLabel: string;
   onPress: () => void;
   busy: boolean;
+  /** Shows that the next pick is still loading. */
+  waiting: boolean;
 }) {
   return (
     <Pressable
@@ -29,7 +32,7 @@ export function NextButton({
       {({ pressed }) => (
         <>
           <PressSurface pressed={pressed} style={styles.button}>
-            {busy ? (
+            {waiting ? (
               <ActivityIndicator color={colors.actionText} />
             ) : (
               <Icon name="next" size={size.iconLarge} color={colors.actionText} />

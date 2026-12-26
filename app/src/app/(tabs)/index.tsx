@@ -4,7 +4,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, useWindowDimensions, Vi
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { CardFrame } from "@/components/card-frame";
-import { Deck } from "@/components/deck";
+import { Deck, type DeckHandle, type Side } from "@/components/deck";
 import { IconButton } from "@/components/icon-button";
 import { NextButton } from "@/components/next-button";
 import { RecommendationCard } from "@/components/recommendation-card";
@@ -19,8 +19,8 @@ import { toggleSaved, useSaved } from "@/lib/saved";
 import { isTasteSet, updateTaste, useTaste, type Mode } from "@/lib/taste";
 import { colors, MAX_FONT_SCALE, radius, space, type } from "@/lib/theme";
 
-// A second tap this soon after a card lands was meant for the one before it.
-const SETTLE_MS = 400;
+// A second tap this soon after the first was meant for the same card.
+const DOUBLE_TAP_MS = 400;
 
 // Narrower than this, at the chosen text size, the back button loses its word.
 const ROOMY_WIDTH = 360;
@@ -31,8 +31,15 @@ interface Dealt {
   item: MediaItem | null;
   /** Counts the cards shown, so the deck knows when one is replaced. */
   turn: number;
-  /** The card before this one, and whether leaving it was a choice to undo. */
-  previous: { item: MediaItem; marked: boolean } | null;
+  /** The card before this one, which way it left, and what to take back with it. */
+  previous: { item: MediaItem; side: Side; marked: boolean; savedBySwipe: boolean } | null;
+}
+
+/** How a card leaves: which way, and whether a mark or a swipe that saved it did it. */
+interface Exit {
+  side: Side;
+  byMarking?: boolean;
+  savedBySwipe?: boolean;
 }
 
 export default function HomeScreen() {
@@ -45,67 +52,107 @@ export default function HomeScreen() {
   const { item, previous } = dealt;
   const mark = useMark(item?.id ?? "");
   const { width, fontScale } = useWindowDimensions();
-  const landedAt = useRef(0);
-  const hasLanded = () => Date.now() - landedAt.current > SETTLE_MS;
+  const isItemSaved = saved.some((entry) => entry.id === item?.id);
+  const deck = useRef<DeckHandle>(null);
+  const startedAt = useRef(0);
+  // The cards under the front one while it moves. Taking a pick changes the
+  // ready ones, which mustn't redraw the deck halfway through.
+  const [held, setHeld] = useState<MediaItem[] | null>(null);
+  const under = held ?? ready;
+
+  const isDoubleTap = () => Date.now() - startedAt.current < DOUBLE_TAP_MS;
 
   function announce(shown: MediaItem) {
     AccessibilityInfo.announceForAccessibility(`${shown.title}, ${typeLabel(shown)}`);
   }
 
-  /** `byMarking` when a mark, not the next button, moves the deck on. */
-  async function showNext(byMarking = false) {
-    if (!hasLanded()) return;
+  async function showNext({ side, byMarking = false, savedBySwipe = false }: Exit) {
+    startedAt.current = Date.now();
     setBusy(true);
     setError(null);
+    setHeld(ready);
     try {
       const pick = await takePick();
-      landedAt.current = Date.now();
+      setHeld([pick, ...ready.filter((entry) => entry.id !== pick.id)]);
+      await deck.current?.leave(side);
       setDealt((now) => ({
         item: pick,
         turn: now.turn + 1,
-        previous: now.item && { item: now.item, marked: byMarking || mark !== null },
+        previous: now.item && {
+          item: now.item,
+          side,
+          marked: byMarking || mark !== null,
+          savedBySwipe,
+        },
       }));
-      // Marking was felt already: one vibration per tap.
-      if (!byMarking) feelNext();
       announce(pick);
     } catch (reason) {
       // The card stays: it may be a title the user hasn't saved yet.
+      deck.current?.stay();
       const message = errorMessage(reason, isTasteSet(taste));
       setError(message);
       AccessibilityInfo.announceForAccessibility(message);
     } finally {
+      setHeld(null);
       setBusy(false);
     }
   }
 
+  function skip() {
+    if (isDoubleTap()) return;
+    feelNext();
+    void showNext({ side: "left" });
+  }
+
+  function swipe(side: Side) {
+    const savesNow = side === "right" && item !== null && !isItemSaved;
+    if (savesNow) {
+      feelChoice();
+      toggleSaved(item);
+    } else {
+      feelNext();
+    }
+    void showNext({ side, savedBySwipe: savesNow });
+  }
+
   function choose(choice: Mark) {
-    if (!item || !hasLanded()) return;
+    if (!item || isDoubleTap()) return;
     feelChoice();
     if (mark === choice) {
       setMark(item, null);
       return;
     }
     setMark(item, choice);
-    void showNext(true);
+    void showNext({ side: "left", byMarking: true });
   }
 
-  function goBack() {
-    if (!previous) return;
+  async function goBack() {
+    if (!previous || !item) return;
     if (previous.marked) setMark(previous.item, null);
+    if (previous.savedBySwipe && saved.some((entry) => entry.id === previous.item.id)) {
+      toggleSaved(previous.item);
+    }
+    const isBack = deck.current?.comeBack(previous.side);
+    setBusy(true);
+    setHeld([item, ...ready]);
     setDealt((now) => ({ item: previous.item, turn: now.turn + 1, previous: null }));
     setError(null);
     announce(previous.item);
+    await isBack;
+    setHeld(null);
+    setBusy(false);
   }
 
-  // Going back also takes back a mark, and the word says so.
-  const backWord = previous?.marked ? "undo" : "back";
+  // Going back also takes back a mark or a swipe that saved, and the word says so.
+  const backWord = previous?.marked || previous?.savedBySwipe ? "undo" : "back";
 
-  const nextButton = (
+  const nextButton = (label: string, accessibilityLabel: string) => (
     <NextButton
-      label={item ? "another" : "pick one"}
-      accessibilityLabel={item ? "Another one" : "Pick one for me"}
-      onPress={() => void showNext()}
+      label={label}
+      accessibilityLabel={accessibilityLabel}
+      onPress={skip}
       busy={busy}
+      waiting={busy && under.length === 0}
     />
   );
 
@@ -118,35 +165,44 @@ export default function HomeScreen() {
             icon="undo"
             text={width / fontScale >= ROOMY_WIDTH ? backWord : undefined}
             label={`${backWord}, to ${previous.item.title}`}
-            onPress={goBack}
+            onPress={() => void goBack()}
           />
         )}
       </View>
       <View style={styles.deck}>
-        <Deck turn={dealt.turn} next={item ? ready : ready.slice(1)}>
-          {item ? (
+        <Deck
+          ref={deck}
+          turn={dealt.turn}
+          front={item}
+          next={under}
+          isLocked={busy}
+          rightWord={isItemSaved ? "saved" : "save"}
+          onSwipe={swipe}
+          renderCard={(shown) => (
             <RecommendationCard
-              item={item}
-              saved={saved.some((entry) => entry.id === item.id)}
-              mark={mark}
+              item={shown}
+              saved={saved.some((entry) => entry.id === shown.id)}
+              // Only the front card can have one: marked titles leave the deck.
+              mark={shown.id === item?.id ? mark : null}
               busy={busy}
-              nextButton={nextButton}
-              onDetails={() => openDetails(item)}
+              nextButton={nextButton("another", "Another one")}
+              onDetails={() => openDetails(shown)}
               onTrailer={() =>
-                item.trailer &&
-                router.push({ pathname: "/trailer", params: { videoId: item.trailer.videoId } })
+                shown.trailer &&
+                router.push({ pathname: "/trailer", params: { videoId: shown.trailer.videoId } })
               }
               onToggleSave={() => {
                 feelChoice();
-                toggleSaved(item);
+                toggleSaved(shown);
               }}
               onMark={choose}
             />
-          ) : (
+          )}
+          prompt={
             // Coloured by the pick on its way, without giving it away.
-            <CardFrame colouredBy={ready[0]}>
+            <CardFrame colouredBy={under[0]}>
               <Pressable
-                onPress={() => void showNext()}
+                onPress={skip}
                 disabled={busy}
                 // The round button says the same thing to a screen reader.
                 accessible={false}
@@ -164,13 +220,13 @@ export default function HomeScreen() {
                   Something to watch or read, and where to find it.
                 </Text>
               </Pressable>
-              <View style={styles.promptAction}>{nextButton}</View>
+              <View style={styles.promptAction}>{nextButton("pick one", "Pick one for me")}</View>
             </CardFrame>
-          )}
-        </Deck>
+          }
+        />
         {error && (
           <Pressable
-            onPress={() => void showNext()}
+            onPress={skip}
             accessibilityRole="button"
             style={styles.error}
           >
