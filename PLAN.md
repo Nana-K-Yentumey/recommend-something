@@ -137,6 +137,8 @@ three round buttons: `details`, `trailer` (only when there is one) and
       grouped by stream, rent, buy or read, the source link and its
       attribution.
 - [x] Trailer: plays in YouTube's own player (embedded, not downloaded).
+- [x] Trailer picture on Android: the player had no height, so only the sound
+      came through. Fixed and seen working on the phone on December 26, 2026.
 - [x] Save: bookmark button stores the item on the phone (AsyncStorage);
       Saved screen lists and removes them. Pulled forward from Phase 5.
 - [x] Restyle the About screen to match.

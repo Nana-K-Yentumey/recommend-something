@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { WebView } from "react-native-webview";
 
 import { colors } from "@/lib/theme";
@@ -21,16 +21,22 @@ function playerPage(videoId: string): string {
 /** Plays a YouTube video. The caller checks that `videoId` is one. */
 export function Player({ videoId }: { videoId: string }) {
   return (
-    <WebView
-      style={styles.player}
-      source={{ html: playerPage(videoId), baseUrl: PLAYER_BASE_URL }}
-      allowsInlineMediaPlayback
-      allowsFullscreenVideo
-      mediaPlaybackRequiresUserAction={false}
-    />
+    // The shape is on a box around the WebView, because WebView adds flex: 1 to
+    // its own style. Together with an aspect ratio that gave it no height, so
+    // the trailer could be heard but not seen.
+    <View style={styles.frame}>
+      <WebView
+        style={styles.page}
+        source={{ html: playerPage(videoId), baseUrl: PLAYER_BASE_URL }}
+        allowsInlineMediaPlayback
+        allowsFullscreenVideo
+        mediaPlaybackRequiresUserAction={false}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  player: { width: "100%", aspectRatio: 16 / 9, flexGrow: 0, backgroundColor: colors.background },
+  frame: { width: "100%", aspectRatio: 16 / 9 },
+  page: { backgroundColor: colors.background },
 });
