@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useRef, useState } from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { CardFrame } from "@/components/card-frame";
@@ -22,6 +22,9 @@ import { colors, MAX_FONT_SCALE, radius, space, type } from "@/lib/theme";
 // A second tap this soon after a card lands was meant for the one before it.
 const SETTLE_MS = 400;
 
+// Narrower than this, at the chosen text size, the back button loses its word.
+const ROOMY_WIDTH = 360;
+
 const MODES: readonly Mode[] = ["anything", "watch", "read"];
 
 interface Dealt {
@@ -41,6 +44,7 @@ export default function HomeScreen() {
   const taste = useTaste();
   const { item, previous } = dealt;
   const mark = useMark(item?.id ?? "");
+  const { width, fontScale } = useWindowDimensions();
   const landedAt = useRef(0);
   const hasLanded = () => Date.now() - landedAt.current > SETTLE_MS;
 
@@ -48,7 +52,8 @@ export default function HomeScreen() {
     AccessibilityInfo.announceForAccessibility(`${shown.title}, ${typeLabel(shown)}`);
   }
 
-  async function showNext(marked = mark !== null) {
+  /** `byMarking` when a mark, not the next button, moves the deck on. */
+  async function showNext(byMarking = false) {
     if (!hasLanded()) return;
     setBusy(true);
     setError(null);
@@ -58,9 +63,10 @@ export default function HomeScreen() {
       setDealt((now) => ({
         item: pick,
         turn: now.turn + 1,
-        previous: now.item && { item: now.item, marked },
+        previous: now.item && { item: now.item, marked: byMarking || mark !== null },
       }));
-      feelNext();
+      // Marking was felt already: one vibration per tap.
+      if (!byMarking) feelNext();
       announce(pick);
     } catch (reason) {
       // The card stays: it may be a title the user hasn't saved yet.
@@ -91,9 +97,13 @@ export default function HomeScreen() {
     announce(previous.item);
   }
 
+  // Going back also takes back a mark, and the word says so.
+  const backWord = previous?.marked ? "undo" : "back";
+
   const nextButton = (
     <NextButton
-      label={item ? "Another one" : "I'm bored, pick something"}
+      label={item ? "another" : "pick one"}
+      accessibilityLabel={item ? "Another one" : "Pick one for me"}
       onPress={() => void showNext()}
       busy={busy}
     />
@@ -104,7 +114,12 @@ export default function HomeScreen() {
       <View style={styles.bar}>
         <TabRow values={MODES} selected={taste.mode} onSelect={(value) => updateTaste({ mode: value })} />
         {previous && !busy && (
-          <IconButton icon="undo" label={`Back to ${previous.item.title}`} onPress={goBack} />
+          <IconButton
+            icon="undo"
+            text={width / fontScale >= ROOMY_WIDTH ? backWord : undefined}
+            label={`${backWord}, to ${previous.item.title}`}
+            onPress={goBack}
+          />
         )}
       </View>
       <View style={styles.deck}>

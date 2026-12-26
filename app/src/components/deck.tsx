@@ -9,19 +9,20 @@ import { size, space } from "@/lib/theme";
 const PEEKS = 2;
 
 // The card is tossed off the deck, uncovering the one that was under it.
+// It moves fastest at the start, so the tap is answered at once.
 const tossed = new Keyframe({
   from: { transform: [{ translateX: 0 }, { translateY: 0 }, { rotateZ: "0deg" }] },
   to: {
     transform: [{ translateX: -520 }, { translateY: 40 }, { rotateZ: "-14deg" }],
-    easing: Easing.in(Easing.quad),
+    easing: Easing.bezier(0.23, 1, 0.32, 1),
   },
 })
-  .duration(260)
+  .duration(280)
   .reduceMotion(ReduceMotion.System);
 
 // Phones draw a new view over one that is leaving, whatever its zIndex. So the
 // new card stays see-through until the old one is nearly gone.
-const uncovered = FadeIn.delay(160).duration(180).reduceMotion(ReduceMotion.System);
+const uncovered = FadeIn.delay(60).duration(140).reduceMotion(ReduceMotion.System);
 
 /**
  * The card in front, with the edges of the next ones showing below it in

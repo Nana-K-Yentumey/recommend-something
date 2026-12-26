@@ -1,15 +1,19 @@
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 
 import { Icon } from "@/components/icon";
-import { colors, size } from "@/lib/theme";
+import { PressSurface } from "@/components/press-surface";
+import { colors, MAX_FONT_SCALE, size, space, type } from "@/lib/theme";
 
-/** The off-white round button for the app's main action: the next pick. */
+/** The large off-white button for the app's main action: the next pick. */
 export function NextButton({
   label,
+  accessibilityLabel,
   onPress,
   busy,
 }: {
   label: string;
+  /** The fuller wording for screen readers. Starts with the visible label. */
+  accessibilityLabel: string;
   onPress: () => void;
   busy: boolean;
 }) {
@@ -18,23 +22,30 @@ export function NextButton({
       onPress={onPress}
       disabled={busy}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ busy, disabled: busy }}
+      style={styles.wrapper}
     >
       {({ pressed }) => (
-        <View style={[styles.button, pressed && styles.pressed]}>
-          {busy ? (
-            <ActivityIndicator color={colors.actionText} />
-          ) : (
-            <Icon name="next" size={size.iconLarge} color={colors.actionText} />
-          )}
-        </View>
+        <>
+          <PressSurface pressed={pressed} style={styles.button}>
+            {busy ? (
+              <ActivityIndicator color={colors.actionText} />
+            ) : (
+              <Icon name="next" size={size.iconLarge} color={colors.actionText} />
+            )}
+          </PressSurface>
+          <Text style={styles.label} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+            {label}
+          </Text>
+        </>
       )}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: { alignItems: "center", gap: space.xs },
   button: {
     width: size.nextButton,
     height: size.nextButton,
@@ -43,5 +54,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  pressed: { transform: [{ scale: 0.94 }] },
+  label: { ...type.label, color: colors.text },
 });

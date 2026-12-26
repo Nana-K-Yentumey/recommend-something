@@ -3,12 +3,14 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react-nativ
 import HomeScreen from "@/app/(tabs)/index";
 import type { MediaItem } from "@/lib/api";
 import { useMark } from "@/lib/history";
+import { feelChoice, feelNext } from "@/lib/haptics";
 import { takePick } from "@/lib/ready-picks";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
   jest.requireActual("@react-native-async-storage/async-storage/jest/async-storage-mock")
 );
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
+jest.mock("@/lib/haptics", () => ({ feelNext: jest.fn(), feelChoice: jest.fn() }));
 jest.mock("@/lib/ready-picks", () => ({ takePick: jest.fn(), useReadyPicks: () => [] }));
 
 const nextPick = jest.mocked(takePick);
@@ -49,7 +51,7 @@ describe("the home screen", () => {
   it("a double tap on 'not for me' doesn't mark the next title too", async () => {
     nextPick.mockResolvedValueOnce(title("five")).mockResolvedValueOnce(title("six"));
     await render(<HomeScreen />);
-    await tap("I'm bored, pick something");
+    await tap("Pick one for me");
     await screen.findByText("Film five");
 
     await tap("not for me");
@@ -65,21 +67,41 @@ describe("the home screen", () => {
       .mockRejectedValueOnce(Object.assign(new Error("offline"), { kind: "offline" }))
       .mockResolvedValueOnce(title("four"));
     await render(<HomeScreen />);
-    await tap("I'm bored, pick something");
+    await tap("Pick one for me");
     await screen.findByText("Film three");
     await tap("seen it");
     await screen.findByText(/seem to be offline/);
     await tap("Another one");
     await screen.findByText("Film four");
-    await tap("Back to Film three");
+    await tap("undo, to Film three");
     expect(screen.getByRole("button", { name: "seen it", selected: false })).toBeTruthy();
   });
 
 
+  it("vibrates once per tap, and says 'back' when there is no mark to undo", async () => {
+    nextPick
+      .mockResolvedValueOnce(title("seven"))
+      .mockResolvedValueOnce(title("eight"))
+      .mockResolvedValueOnce(title("nine"));
+    await render(<HomeScreen />);
+    await tap("Pick one for me");
+    await screen.findByText("Film seven");
+    await tap("Another one");
+    await screen.findByText("Film eight");
+    expect(screen.getByRole("button", { name: "back, to Film seven" })).toBeTruthy();
+    jest.mocked(feelNext).mockClear();
+    jest.mocked(feelChoice).mockClear();
+
+    await tap("not for me");
+    await screen.findByText("Film nine");
+    expect(feelChoice).toHaveBeenCalledTimes(1);
+    expect(feelNext).not.toHaveBeenCalled();
+  });
+
   it("keeps the card when the next pick can't be loaded", async () => {
     nextPick.mockResolvedValueOnce(title("one"));
     await render(<HomeScreen />);
-    await tap("I'm bored, pick something");
+    await tap("Pick one for me");
     await screen.findByText("Film one");
 
     nextPick.mockRejectedValueOnce(Object.assign(new Error("offline"), { kind: "offline" }));
@@ -102,14 +124,14 @@ describe("the home screen", () => {
         <MarkOfFirst />
       </>
     );
-    await tap("I'm bored, pick something");
+    await tap("Pick one for me");
     await screen.findByText("Film one");
 
     await tap("not for me");
     await screen.findByText("Film two");
     expect(mark).toBe("hidden");
 
-    await tap("Back to Film one");
+    await tap("undo, to Film one");
     await waitFor(() => expect(mark).toBeNull());
     expect(screen.getByText("Film one")).toBeTruthy();
   });
