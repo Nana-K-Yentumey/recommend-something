@@ -36,11 +36,15 @@ compared.
   mid size for the meta line and small labels. Labels and pills in
   lowercase.
 - **Shape:** large radius for the card, full radius for pills and buttons.
-- **Motion:** one moment, the front card leaving. It follows the finger, tilts a
-  little and shows `skip` or `save`; let go past a quarter of the screen, or
-  flick it, and it goes (300 ms). A button sends it off in 450 ms. The next card
+- **Motion:** one moment, the front card leaving. It follows the finger and
+  tilts a little; let go past a quarter of the screen, or flick it, and it goes
+  (300 ms). A button sends it off in 450 ms. The next card
   grows into place as it leaves. Round buttons give a little when pressed;
   rows and chips only change colour. It is off when the phone asks for less motion.
+- **Swipe hints:** a faint icon at each side of the card, skip on the left and
+  save on the right, the same icons as on the buttons. They stay put while the
+  card moves. The one swiped towards grows and gets a dark circle, and turns
+  solid when letting go will do it; the other one fades. No words on the poster.
 - **Vibration:** one per tap, never the only sign that something happened.
 - **Icon:** three fanned cards, the front one off-white.
 

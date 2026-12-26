@@ -70,6 +70,9 @@ export const size = {
   touch: 48,
   icon: 26,
   iconLarge: 34,
+  // The skip and save hints at the sides of the deck.
+  hint: 44,
+  hintIcon: 22,
   // How far each card in the deck shows below the one in front.
   deckStep: 12,
 };
