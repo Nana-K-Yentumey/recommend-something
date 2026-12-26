@@ -1,5 +1,6 @@
-import { describe, expect, test } from "vitest";
-import { formatLength, toItem, type AniMedia } from "./anilist";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { clearPools } from "../cache";
+import { anilist, formatLength, toItem, type AniMedia } from "./anilist";
 
 const media = (over: Partial<AniMedia> = {}): AniMedia => ({
   id: 1,
@@ -79,6 +80,16 @@ describe("toItem", () => {
     expect(toItem(media({ genres: ["Hentai"] }), "anime")).toBeNull();
   });
 
+  test("drops sequels, but not a series with an extra set before it", () => {
+    const after = (format: string) =>
+      media({ relations: { edges: [{ relationType: "PREQUEL", node: { type: "ANIME", format } }] } });
+    expect(toItem(after("TV"), "anime")).toBeNull();
+    expect(toItem(after("OVA"), "anime")).not.toBeNull();
+
+    const title = { romaji: null, english: "That Time I Got Reincarnated as a Slime Season 2" };
+    expect(toItem(media({ title }), "anime")).toBeNull();
+  });
+
   test("drops items without synopsis or cover", () => {
     expect(toItem(media({ description: "<br>" }), "anime")).toBeNull();
     expect(toItem(media({ coverImage: null }), "anime")).toBeNull();
@@ -99,5 +110,72 @@ describe("toItem", () => {
     expect(item.links.filter((l) => l.kind === "stream")).toEqual([
       { label: "Crunchyroll", url: "https://cr.example/1", kind: "stream" },
     ]);
+  });
+});
+
+describe("requests", () => {
+  const fetchMock = vi.fn<typeof fetch>();
+  const reply = (entries: AniMedia[], lastPage = 50) =>
+    new Response(JSON.stringify({ data: { Page: { pageInfo: { lastPage }, media: entries } } }));
+  const variables = (call: number) =>
+    JSON.parse(String(fetchMock.mock.calls[call]![1]!.body)).variables;
+  const pool = (genres: string[] = [], exclude = new Set<string>()) =>
+    anilist.fetchPool("anime", genres, "US", Date.now() + 9000, {
+      weights: {},
+      exclude,
+      services: [],
+    });
+
+  beforeEach(() => {
+    clearPools();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.useFakeTimers({ toFake: ["Date"] });
+  });
+  afterEach(() => {
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  test("asks for one AniList genre", async () => {
+    fetchMock.mockResolvedValueOnce(reply([media()]));
+    await pool(["Science Fiction", "Western"]);
+    expect(variables(0)).toMatchObject({ genres: ["Sci-Fi"] });
+    expect(variables(0)).not.toHaveProperty("tags");
+  });
+
+  test("genres AniList lacks are found by tag, and labelled", async () => {
+    fetchMock.mockResolvedValueOnce(reply([media()]));
+    const [item] = await pool(["History"]);
+    expect(variables(0)).toMatchObject({ tags: ["Historical"], tagRank: 60 });
+    expect(variables(0)).not.toHaveProperty("genres");
+    expect(item!.genres).toEqual(["Action", "Drama", "History"]);
+  });
+
+  test("believes the last page only when it comes with an empty page", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.99); // always the last page allowed
+    fetchMock
+      .mockResolvedValueOnce(reply([media()], 1)) // wrong, so not used
+      .mockResolvedValueOnce(reply([], 2))
+      .mockResolvedValueOnce(reply([media({ id: 2 })], 1));
+    await pool();
+    const items = await pool([], new Set(["anilist:anime:1"]));
+    expect(items.map((item) => item.id)).toEqual(["anilist:anime:2"]);
+    expect([0, 1, 2].map((call) => variables(call).page)).toEqual([6, 5, 2]);
+  });
+
+  test("after a 429, makes no calls until Retry-After has passed", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response("{}", { status: 429, headers: { "retry-after": "30" } })
+    );
+    await expect(pool()).rejects.toMatchObject({ status: 429 });
+    vi.setSystemTime(Date.now() + 29_000);
+    await expect(pool()).rejects.toMatchObject({ status: 429 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(Date.now() + 1_000);
+    fetchMock.mockResolvedValueOnce(reply([media()]));
+    expect(await pool()).toHaveLength(1);
   });
 });

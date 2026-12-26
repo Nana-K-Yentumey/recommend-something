@@ -38,22 +38,30 @@ Globals:
         BOOKS_API_KEY: !Ref BooksApiKey
         OPEN_LIBRARY_CONTACT: !Ref OpenLibraryContact
 Resources:
+  # Named here so that it has a limit: a group Lambda makes itself keeps its
+  # logs, and their cost, forever.
+  RecommendLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
   RecommendFunction:
     Type: AWS::Serverless::Function
     Properties:
       Handler: handler.handler
       CodeUri: .
+      LoggingConfig:
+        LogGroup: !Ref RecommendLogs
       ReservedConcurrentExecutions:
         !If [HasConcurrencyCap, !Ref MaxConcurrency, !Ref AWS::NoValue]
       FunctionUrlConfig:
         # Public on purpose: the app has no accounts, so there is no
         # credential to check. The API keys stay server-side, and the
-        # handler only answers POST /recommend.
+        # handler only answers POST /recommend and GET /services.
         AuthType: NONE
         # For the web build. Lambda answers the preflight itself.
         Cors:
           AllowOrigins: ["*"]
-          AllowMethods: ["POST"]
+          AllowMethods: ["GET", "POST"]
           AllowHeaders: ["content-type"]
           MaxAge: 86400
     Metadata:

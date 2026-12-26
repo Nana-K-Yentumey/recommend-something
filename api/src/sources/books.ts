@@ -1,7 +1,9 @@
+import { cachedPool, type LoadedPage } from "../cache";
 import { GENRES } from "../genres";
 import { fetchJson } from "../http";
+import { pickGenre } from "../pick";
 import { cleanText } from "../text";
-import type { MediaItem, MediaType, Source } from "./types";
+import type { MediaItem, MediaType, PoolFilters, Source } from "./types";
 
 const OPEN_LIBRARY = "https://openlibrary.org";
 const OPEN_LIBRARY_ID = "openlibrary:book:";
@@ -15,12 +17,12 @@ const GOOGLE_MAX_PAGE = 3;
 // that a slow day still leaves time to ask Google Books.
 const OPEN_LIBRARY_POOL_MS = 5000;
 
-// Open Library ratings are out of 5. Subjects with nothing above the first
-// floor try the second before the fallback to Google, where few books are rated.
-const RATING_FLOORS = [
-  { minCount: 20, minAverage: 3.8 },
-  { minCount: 5, minAverage: 3.5 },
-];
+// Books below FLOOR are only used when nothing reaches it, before the fallback
+// to Google, where few books are rated. Ratings are out of 10.
+const FLOOR = { minCount: 20, minRating: 7.6 };
+const LOW_FLOOR = { minCount: 5, minRating: 7 };
+const meets = (floor: typeof FLOOR) => (item: MediaItem) =>
+  item.popularity >= floor.minCount && (item.rating ?? 0) >= floor.minRating;
 
 const BOOK_GENRES = Object.keys(GENRES).filter((name) => GENRES[name]!.books.length > 0);
 
@@ -36,12 +38,14 @@ export interface OpenLibraryDoc {
 }
 
 interface OpenLibrarySearch<Doc> {
+  numFound?: number;
   docs?: Doc[];
 }
 
 interface Edition {
   title?: string;
   cover_i?: number;
+  language?: string[];
 }
 
 interface OpenLibraryWork {
@@ -113,9 +117,26 @@ export function looksEnglish(text: string): boolean {
   return common / words.length >= MIN_COMMON_SHARE;
 }
 
+// Common short words in other European languages' titles. Words that are also
+// English, such as "die" and "on", are left out.
+const COMMON_FOREIGN = new Set(
+  "la le les des du et au aux une un el los las del una il gli della di der das und ein eine het een og och os uma".split(" ")
+);
+
+/** True for titles that are clearly in another language, such as "Cien años de soledad". */
+export function looksForeign(title: string): boolean {
+  const words = title.toLowerCase().match(/[\p{L}']+/gu) ?? [];
+  if (words.some((word) => COMMON_ENGLISH.has(word))) return false;
+  return /[\u00C0-\u024F]/.test(title) || words.some((word) => COMMON_FOREIGN.has(word));
+}
+
+// Works whose record mixes up different books, so the title and cover are wrong.
+const BLOCKED_WORKS = ["OL17209694W"];
+
 export function openLibraryItem(doc: OpenLibraryDoc, genre: string): MediaItem | null {
   const workId = doc.key?.match(/^\/works\/(OL\d+W)$/)?.[1];
-  if (!workId || !doc.title || !isLatin(doc.title) || !doc.cover_i) return null;
+  if (!workId || BLOCKED_WORKS.includes(workId)) return null;
+  if (!doc.title || !isLatin(doc.title) || !doc.cover_i) return null;
   const author = doc.author_name?.find(isLatin);
   return {
     id: `${OPEN_LIBRARY_ID}${workId}`,
@@ -175,22 +196,23 @@ function searchOpenLibrary<Doc>(
   params: Record<string, string>,
   timeoutMs: number,
   deadline: number
-): Promise<Doc[]> {
+): Promise<OpenLibrarySearch<Doc>> {
   return fetchJson<OpenLibrarySearch<Doc>>(
     `${OPEN_LIBRARY}/search.json?${new URLSearchParams(params)}`,
     openLibraryInit(),
     { timeoutMs, retries: 0, deadline }
-  ).then((response) => response.docs ?? []);
+  );
 }
 
 async function openLibraryPool(
   genre: string,
   subject: string,
+  exclude: ReadonlySet<string>,
   deadline: number
 ): Promise<MediaItem[]> {
   const poolDeadline = Math.min(deadline, Date.now() + OPEN_LIBRARY_POOL_MS);
-  const getPage = (page: number) =>
-    searchOpenLibrary<OpenLibraryDoc>(
+  const loadPage = async (page: number, loadDeadline: number): Promise<LoadedPage> => {
+    const { docs = [], numFound } = await searchOpenLibrary<OpenLibraryDoc>(
       {
         q: "language:eng",
         subject,
@@ -203,22 +225,22 @@ async function openLibraryPool(
           "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,number_of_pages_median",
       },
       OPEN_LIBRARY_POOL_MS,
-      poolDeadline
+      loadDeadline
     );
-  const page = randomPage(OPEN_LIBRARY_MAX_PAGE);
-  let docs = await getPage(page);
-  // A small subject can end before a random page.
-  if (docs.length === 0 && page > 1) docs = await getPage(1);
-
-  for (const { minCount, minAverage } of RATING_FLOORS) {
-    const pool = docs
-      .filter(
-        (doc) => (doc.ratings_count ?? 0) >= minCount && (doc.ratings_average ?? 0) >= minAverage
-      )
-      .flatMap((doc) => openLibraryItem(doc, genre) ?? []);
-    if (pool.length > 0) return pool;
-  }
-  return [];
+    return {
+      items: docs.flatMap((doc) => openLibraryItem(doc, genre) ?? []).filter(meets(LOW_FLOOR)),
+      lastPage: numFound === undefined ? null : Math.ceil(numFound / PAGE_SIZE),
+    };
+  };
+  const pool = await cachedPool(
+    `books|${subject}`,
+    OPEN_LIBRARY_MAX_PAGE,
+    exclude,
+    poolDeadline,
+    loadPage
+  );
+  const wellRated = pool.filter(meets(FLOOR));
+  return wellRated.length > 0 ? wellRated : pool;
 }
 
 async function googlePool(genre: string, subject: string, deadline: number): Promise<MediaItem[]> {
@@ -251,15 +273,16 @@ async function fetchPool(
   type: MediaType,
   genres: string[],
   _region: string,
-  deadline: number
+  deadline: number,
+  { weights, exclude }: PoolFilters
 ): Promise<MediaItem[]> {
   if (type !== "book") throw new Error(`Books source does not serve ${type}`);
   // One subject per search; any of the requested genres will do.
   const wanted = genres.filter((name) => BOOK_GENRES.includes(name));
-  const genre = pickOne(wanted.length > 0 ? wanted : BOOK_GENRES);
+  const genre = pickGenre(wanted.length > 0 ? wanted : BOOK_GENRES, weights, Math.random)!;
   const subject = pickOne(GENRES[genre]!.books);
   try {
-    const pool = await openLibraryPool(genre, subject, deadline);
+    const pool = await openLibraryPool(genre, subject, exclude, deadline);
     if (pool.length > 0) return pool;
     console.warn(`books: nothing rated on Open Library for ${subject}, using Google Books`);
   } catch (error) {
@@ -268,19 +291,25 @@ async function fetchPool(
   return googlePool(genre, subject, deadline);
 }
 
-async function englishEdition(workId: string, deadline: number): Promise<Edition | undefined> {
+/** The work's first English edition, or null if it has none. */
+async function englishEdition(workId: string, deadline: number): Promise<Edition | null> {
   // With a language in the query, the edition listed first is in that language.
-  const [work] = await searchOpenLibrary<{ editions?: { docs?: Edition[] } }>(
+  const { docs } = await searchOpenLibrary<{ editions?: { docs?: Edition[] } }>(
     {
       q: `key:"/works/${workId}" language:eng`,
       limit: "1",
-      fields: "editions,editions.title,editions.cover_i",
+      // Without "key", Open Library always answers with no editions.
+      fields: "key,editions,editions.title,editions.cover_i,editions.language",
     },
     3000,
     deadline
   );
-  const edition = work?.editions?.docs?.[0];
-  return edition?.title && isLatin(edition.title) ? edition : undefined;
+  const edition = docs?.[0]?.editions?.docs?.[0];
+  // Bilingual editions can carry the title in the other language.
+  const isEnglish = edition?.language?.length === 1 && edition.language[0] === "eng";
+  if (isEnglish && edition.title && isLatin(edition.title)) return edition;
+  console.warn(`books: no English edition of ${workId} on Open Library`);
+  return null;
 }
 
 async function englishDescription(workId: string, deadline: number): Promise<string | undefined> {
@@ -296,7 +325,11 @@ async function englishDescription(workId: string, deadline: number): Promise<str
 
 // Google Books results are complete already. Open Library's search has neither
 // descriptions nor, for translated works, the English title and cover.
-async function hydrate(item: MediaItem, _region: string, deadline: number): Promise<MediaItem> {
+async function hydrate(
+  item: MediaItem,
+  _region: string,
+  deadline: number
+): Promise<MediaItem | null> {
   if (!item.id.startsWith(OPEN_LIBRARY_ID)) return item;
   const workId = item.id.slice(OPEN_LIBRARY_ID.length);
   // Both are bonuses: if one fails, log it and still return the book.
@@ -309,6 +342,9 @@ async function hydrate(item: MediaItem, _region: string, deadline: number): Prom
     optional("English edition", englishEdition(workId, deadline)),
     optional("description", englishDescription(workId, deadline)),
   ]);
+  // Only when there is none: a failed lookup (undefined) says nothing about the
+  // title, and some English ones look foreign, such as "Les Misérables".
+  if (edition === null && looksForeign(item.title)) return null;
   return {
     ...item,
     title: edition?.title ?? item.title,

@@ -1,23 +1,37 @@
-import { ANILIST_BLOCKED, sourceNames, toCanonical } from "../genres";
-import { fetchJson } from "../http";
+import { cachedPool, type LoadedPage } from "../cache";
+import { ANILIST_BLOCKED, ANILIST_TAGS, sourceNames, toCanonical, withGenre } from "../genres";
+import { fetchJson, HttpError } from "../http";
+import { pickGenre } from "../pick";
 import { cleanText } from "../text";
 import { youtubeTrailer } from "../trailers";
-import type { MediaItem, MediaLink, MediaType, Source } from "./types";
+import type { MediaItem, MediaLink, MediaType, PoolFilters, Source } from "./types";
 
 const ENDPOINT = "https://graphql.anilist.co";
-const PER_PAGE = 25;
+// The most AniList gives, since its limit counts requests, not titles.
+const PER_PAGE = 50;
 const MAX_PAGE = 6;
 
 // Pool filters: averageScore is AniList's 0-100 score, and popularity is how
 // many users have the title on a list. Together they keep obscure and poorly
-// rated titles out of the pool.
-const MIN_SCORE = 65;
-const MIN_POPULARITY = 5000;
+// rated titles out of the pool. The second floor is for when the first leaves nothing.
+const FLOORS = [
+  { minScore: 65, minPop: 5000 },
+  { minScore: 55, minPop: 1000 },
+];
+
+// How strongly a title has to match a tag, 0 to 100, as voted by users.
+const MIN_TAG_RANK = 60;
+
+const LATER_SEASON = /\bseason [2-9]\b|\b(2nd|3rd|[4-9]th) season\b/i;
+
+// For a 429 that doesn't say how long to wait.
+const DEFAULT_PAUSE_MS = 60_000;
 
 const QUERY = `
-query ($page: Int, $perPage: Int, $type: MediaType, $genres: [String], $blocked: [String], $minScore: Int, $minPop: Int) {
+query ($page: Int, $perPage: Int, $type: MediaType, $genres: [String], $tags: [String], $tagRank: Int, $blocked: [String], $minScore: Int, $minPop: Int) {
   Page(page: $page, perPage: $perPage) {
-    media(type: $type, genre_in: $genres, genre_not_in: $blocked, isAdult: false, averageScore_greater: $minScore, popularity_greater: $minPop, sort: POPULARITY_DESC) {
+    pageInfo { lastPage }
+    media(type: $type, genre_in: $genres, tag_in: $tags, minimumTagRank: $tagRank, genre_not_in: $blocked, format_not_in: [NOVEL, MUSIC], isAdult: false, averageScore_greater: $minScore, popularity_greater: $minPop, sort: POPULARITY_DESC) {
       id
       title { romaji english }
       description(asHtml: false)
@@ -34,6 +48,7 @@ query ($page: Int, $perPage: Int, $type: MediaType, $genres: [String], $blocked:
       siteUrl
       startDate { year }
       externalLinks { site url type isDisabled }
+      relations { edges { relationType(version: 2) node { type format } } }
     }
   }
 }`;
@@ -58,10 +73,18 @@ export interface AniMedia {
   externalLinks:
     | { site: string; url: string | null; type: string | null; isDisabled: boolean | null }[]
     | null;
+  relations?: {
+    edges: { relationType: string | null; node: { type: string; format: string | null } | null }[];
+  } | null;
+}
+
+interface AniPage {
+  pageInfo?: { lastPage: number | null } | null;
+  media?: AniMedia[];
 }
 
 interface AniResponse {
-  data?: { Page?: { media?: AniMedia[] } | null } | null;
+  data?: { Page?: AniPage | null } | null;
   errors?: { message: string }[];
 }
 
@@ -79,29 +102,54 @@ export function formatLength(type: MediaType, media: AniMedia): string | null {
   return media.status === "RELEASING" ? "Ongoing" : null;
 }
 
-async function post(
-  variables: Record<string, unknown>,
-  deadline: number
-): Promise<AniMedia[]> {
-  const response = await fetchJson<AniResponse>(
-    ENDPOINT,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ query: QUERY, variables }),
-    },
-    { deadline }
-  );
-  const media = response.data?.Page?.media;
-  if (!media && response.errors?.length) {
+// After a 429, AniList isn't asked again until this time (epoch ms).
+let pausedUntil = 0;
+
+async function post(variables: Record<string, unknown>, deadline: number): Promise<AniPage> {
+  if (Date.now() < pausedUntil) throw new HttpError(429, pausedUntil - Date.now());
+  let response: AniResponse;
+  try {
+    response = await fetchJson<AniResponse>(
+      ENDPOINT,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ query: QUERY, variables }),
+      },
+      { deadline }
+    );
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 429) {
+      pausedUntil = Date.now() + (error.retryAfterMs ?? DEFAULT_PAUSE_MS);
+    }
+    throw error;
+  }
+  const page = response.data?.Page;
+  if (!page && response.errors?.length) {
     throw new Error(`AniList: ${response.errors[0]?.message}`);
   }
-  return media ?? [];
+  return page ?? {};
+}
+
+/**
+ * Whether it carries on from an earlier title, so it is no place to start. An
+ * extra such as an OVA that is set before a series doesn't make it a sequel.
+ */
+function isSequel(media: AniMedia, type: MediaType): boolean {
+  // Some later seasons are only linked to the extra that came between.
+  if (LATER_SEASON.test(media.title.english ?? media.title.romaji ?? "")) return true;
+  return (media.relations?.edges ?? []).some(
+    ({ relationType, node }) =>
+      relationType === "PREQUEL" &&
+      node?.type === aniType(type) &&
+      ["TV", "MOVIE", "MANGA"].includes(node.format ?? "")
+  );
 }
 
 export function toItem(media: AniMedia, type: MediaType): MediaItem | null {
   const genres = media.genres ?? [];
   if (genres.some((genre) => ANILIST_BLOCKED.includes(genre))) return null;
+  if (isSequel(media, type)) return null;
   const synopsis = cleanText(media.description ?? "");
   const cover = media.coverImage?.large;
   const title = media.title.english ?? media.title.romaji;
@@ -136,33 +184,47 @@ export function toItem(media: AniMedia, type: MediaType): MediaItem | null {
   };
 }
 
+/** AniList's filter for one genre, or null if it can't filter by it. */
+function genreVariables(genre: string): Record<string, unknown> | null {
+  const names = sourceNames([genre], "anilist");
+  if (names.length > 0) return { genres: names };
+  const tag = ANILIST_TAGS[genre];
+  return tag ? { tags: [tag], tagRank: MIN_TAG_RANK } : null;
+}
+
 async function fetchPool(
   type: MediaType,
   genres: string[],
   _region: string,
-  deadline: number
+  deadline: number,
+  { weights, exclude }: PoolFilters
 ): Promise<MediaItem[]> {
   // AniList's genre_in means ALL of the genres, but our contract is "any of",
-  // so ask for one of them at random.
-  const names = sourceNames(genres, "anilist");
-  const aniGenres =
-    names.length > 0 ? [names[Math.floor(Math.random() * names.length)]!] : [];
+  // so ask for one of them.
+  const genre = pickGenre(genres.filter(genreVariables), weights, Math.random);
   const base = {
     perPage: PER_PAGE,
     type: aniType(type),
-    genres: aniGenres.length > 0 ? aniGenres : undefined,
     blocked: ANILIST_BLOCKED,
-    minScore: MIN_SCORE,
-    minPop: MIN_POPULARITY,
+    ...(genre && genreVariables(genre)),
   };
-  const page = 1 + Math.floor(Math.random() * MAX_PAGE);
-  let media = await post({ ...base, page }, deadline);
-  // A genre filter shrinks the result set, so a random page can be past the end.
-  if (media.length === 0 && page > 1) media = await post({ ...base, page: 1 }, deadline);
-  return media.flatMap((entry) => {
-    const item = toItem(entry, type);
-    return item ? [item] : [];
-  });
+
+  for (const floor of FLOORS) {
+    const loadPage = async (page: number, loadDeadline: number): Promise<LoadedPage> => {
+      const { media = [], pageInfo } = await post({ ...base, ...floor, page }, loadDeadline);
+      const items = media.flatMap((entry) => toItem(entry, type) ?? []);
+      return {
+        // A title found by its tag doesn't list that genre, so add it.
+        items: genre ? items.map((item) => withGenre(item, genre)) : items,
+        // AniList only counts the pages right when asked for one past the end.
+        lastPage: media.length === 0 ? Math.min(pageInfo?.lastPage ?? page - 1, page - 1) : null,
+      };
+    };
+    const key = `anilist|${type}|${genre}|${floor.minScore}`;
+    const pool = await cachedPool(key, MAX_PAGE, exclude, deadline, loadPage);
+    if (pool.length > 0) return pool;
+  }
+  return [];
 }
 
 // AniList returns everything (length, links) in the pool query already.

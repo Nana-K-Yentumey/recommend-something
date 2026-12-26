@@ -1,31 +1,30 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2, Context } from "aws-lambda";
-import { CANONICAL_GENRES } from "./genres";
 import { HttpError, isTimeout } from "./http";
+import { allowRequest } from "./limiter";
+import { pickItem } from "./pick";
+import { parseRegion, parseRequest, type RecommendRequest } from "./request";
 import { anilist } from "./sources/anilist";
 import { books } from "./sources/books";
-import { tmdb } from "./sources/tmdb";
-import type { MediaType, RequestType, Source } from "./sources/types";
+import { comics } from "./sources/comics";
+import { fetchServices, tmdb } from "./sources/tmdb";
+import type { MediaItem, MediaType, Source } from "./sources/types";
 
-const SOURCES: Source[] = [tmdb, anilist, books];
-const ENABLED: MediaType[] = SOURCES.flatMap((source) => source.types);
-const REQUEST_TYPES: RequestType[] = [...ENABLED, "any"];
-const DEFAULT_REGION = "US";
-const REGION_PATTERN = /^[A-Za-z]{2}$/;
-const MAX_GENRES = 5;
+const SOURCES: Source[] = [tmdb, anilist, comics, books];
 
 // Upstream calls stop this long before Lambda's own timeout, so there is
 // always time left to send our own 503 or 504 instead of Lambda cutting us off.
 const RESPONSE_MARGIN_MS = 1000;
 // Used when there's no Lambda context (tests, local runs).
 const DEFAULT_BUDGET_MS = 9000;
+// Kept back from the first type's pool, so another type can still be tried.
+const FALLBACK_MS = 2500;
+// The first type is cut off this much earlier still, because its timeout fires
+// a little late and must not use up the time the second needs.
+const TIMER_SLACK_MS = 250;
+// Titles to try when the source finds that a picked one is unusable.
+const MAX_PICKS = 3;
 
 const RETRY_MESSAGE = "Couldn't find one right now. Tap to retry.";
-
-interface RecommendRequest {
-  type: RequestType;
-  region: string;
-  genres: string[];
-}
 
 const json = (statusCode: number, body: unknown): APIGatewayProxyResultV2 => ({
   statusCode,
@@ -33,47 +32,97 @@ const json = (statusCode: number, body: unknown): APIGatewayProxyResultV2 => ({
   body: JSON.stringify(body),
 });
 
-const isRequestType = (value: unknown): value is RequestType =>
-  REQUEST_TYPES.includes(value as RequestType);
+const randomOf = <T>(values: T[]): T => values[Math.floor(Math.random() * values.length)]!;
 
-const isCanonicalGenre = (value: unknown): value is string =>
-  typeof value === "string" && CANONICAL_GENRES.includes(value);
+// Every media type has a source.
+const sourceOf = (type: MediaType): Source =>
+  SOURCES.find((source) => source.types.includes(type))!;
 
-/**
- * Validates the request body. `type` is the contract, so an unknown type is a
- * 400. `region` and `genres` only narrow the pick, so bad values fall back to
- * the default region and unknown genres are dropped.
- */
-export function parseRequest(raw: string | undefined): RecommendRequest | { error: string } {
-  let body: unknown = {};
-  if (raw) {
-    try {
-      body = JSON.parse(raw);
-    } catch {
-      return { error: "Invalid JSON body" };
-    }
+/** Gives a title with nowhere to watch or buy it a web search, after its source's own link. */
+function withSearchLink(item: MediaItem): MediaItem {
+  if (item.links.some((link) => link.kind !== "info")) return item;
+  const query = [item.title, item.year, item.type].filter(Boolean).join(" ");
+  const url = `https://www.google.com/search?${new URLSearchParams({ q: query })}`;
+  return { ...item, links: [...item.links, { label: "Search the web", kind: "info", url }] };
+}
+
+/** One title of a type, or null if there is none the user hasn't excluded. */
+async function recommendType(
+  type: MediaType,
+  request: RecommendRequest,
+  poolDeadline: number,
+  deadline: number
+): Promise<MediaItem | null> {
+  const { genres, region, weights, services } = request;
+  const exclude = new Set(request.exclude);
+  const source = sourceOf(type);
+  const pool = await source.fetchPool(type, genres, region, poolDeadline, {
+    weights,
+    exclude,
+    services,
+  });
+  for (let attempt = 0; attempt < MAX_PICKS; attempt++) {
+    const pick = pickItem(pool, weights, exclude, Math.random);
+    if (!pick) break;
+    const item = await source.hydrate(pick, region, deadline);
+    if (item) return withSearchLink(item);
+    exclude.add(pick.id);
   }
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    return { error: "Body must be a JSON object" };
-  }
-  const { type, region, genres } = body as Record<string, unknown>;
-  if (type !== undefined && !isRequestType(type)) {
-    return { error: "Invalid type" };
-  }
-  return {
-    type: type ?? "any",
-    region:
-      typeof region === "string" && REGION_PATTERN.test(region)
-        ? region.toUpperCase()
-        : DEFAULT_REGION,
-    genres: Array.isArray(genres) ? genres.filter(isCanonicalGenre).slice(0, MAX_GENRES) : [],
-  };
+  console.warn("recommend: nothing left", { type, genres, services });
+  return null;
 }
 
 function upstreamFailure(error: unknown) {
   if (isTimeout(error)) return { status: 504, kind: "timeout" };
   if (error instanceof HttpError) return { status: 503, kind: `upstream ${error.status}` };
   return { status: 503, kind: "error" };
+}
+
+async function recommend(
+  request: RecommendRequest,
+  deadline: number
+): Promise<APIGatewayProxyResultV2> {
+  const first = randomOf(request.types);
+  const others = request.types.filter((type) => type !== first);
+  // Another source is the better bet, since the first one may be down.
+  const elsewhere = others.filter((type) => sourceOf(type) !== sourceOf(first));
+  const attempts = [first];
+  if (others.length > 0) attempts.push(randomOf(elsewhere.length > 0 ? elsewhere : others));
+
+  let status = 503;
+  for (const [index, type] of attempts.entries()) {
+    if (index > 0 && deadline - Date.now() < FALLBACK_MS) break;
+    const isLast = index === attempts.length - 1;
+    try {
+      const poolDeadline = isLast
+        ? deadline
+        : deadline - FALLBACK_MS - TIMER_SLACK_MS;
+      const item = await recommendType(type, request, poolDeadline, deadline);
+      if (item) return json(200, item);
+      status = 503;
+    } catch (error) {
+      // The one place upstream failures are logged. The cause goes to
+      // CloudWatch; the client only gets a status and a retry message.
+      const failure = upstreamFailure(error);
+      const context = { type, genres: request.genres };
+      console.error(`recommend failed (${failure.kind})`, context, error);
+      status = failure.status;
+    }
+  }
+  return json(status, { error: RETRY_MESSAGE });
+}
+
+async function listServices(region: string, deadline: number): Promise<APIGatewayProxyResultV2> {
+  try {
+    let services = await fetchServices(region, deadline);
+    // TMDB answers an unknown region with an empty list.
+    if (services.length === 0) services = await fetchServices(parseRegion(undefined), deadline);
+    return json(200, { services });
+  } catch (error) {
+    const failure = upstreamFailure(error);
+    console.error(`services failed (${failure.kind})`, { region }, error);
+    return json(failure.status, { error: "Couldn't load streaming services. Try again." });
+  }
 }
 
 export const handler = async (
@@ -83,33 +132,15 @@ export const handler = async (
   const deadline =
     Date.now() +
     (context ? context.getRemainingTimeInMillis() - RESPONSE_MARGIN_MS : DEFAULT_BUDGET_MS);
-  if (event.requestContext.http.method !== "POST" || event.rawPath !== "/recommend") {
-    return json(404, { error: "Not found" });
+  const { method, sourceIp } = event.requestContext.http;
+  if (!allowRequest(sourceIp)) return json(429, { error: "Too many requests. Try again in a minute." });
+
+  const route = `${method} ${event.rawPath}`;
+  if (route === "GET /services") {
+    return listServices(parseRegion(event.queryStringParameters?.region), deadline);
   }
-
-  const request = parseRequest(event.body);
-  if ("error" in request) return json(400, { error: request.error });
-
-  const type: MediaType =
-    request.type === "any"
-      ? ENABLED[Math.floor(Math.random() * ENABLED.length)]!
-      : request.type;
-  // parseRequest only lets through types that a source serves.
-  const source = SOURCES.find((candidate) => candidate.types.includes(type))!;
-
-  try {
-    const pool = await source.fetchPool(type, request.genres, request.region, deadline);
-    if (pool.length === 0) {
-      console.warn("recommend: empty pool", { type, genres: request.genres });
-      return json(503, { error: RETRY_MESSAGE });
-    }
-    const pick = pool[Math.floor(Math.random() * pool.length)]!;
-    return json(200, await source.hydrate(pick, request.region, deadline));
-  } catch (error) {
-    // The one place upstream failures are logged. The cause goes to
-    // CloudWatch; the client only gets a status and a retry message.
-    const failure = upstreamFailure(error);
-    console.error(`recommend failed (${failure.kind})`, { type, genres: request.genres }, error);
-    return json(failure.status, { error: RETRY_MESSAGE });
-  }
+  if (route !== "POST /recommend") return json(404, { error: "Not found" });
+  const request = parseRequest(event);
+  if ("error" in request) return json(request.status, { error: request.error });
+  return recommend(request, deadline);
 };

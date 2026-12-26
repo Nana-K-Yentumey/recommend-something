@@ -72,3 +72,22 @@ test("skips the retry when the first attempt used up the deadline", async () => 
   await expect(fetchJson("https://x.test", {}, { deadline })).rejects.toEqual(new HttpError(500));
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
+
+test("retries once when the body stops arriving", async () => {
+  const stalled = new Response(
+    new ReadableStream({
+      start: (controller) => controller.error(new DOMException("Timed out", "TimeoutError")),
+    })
+  );
+  fetchMock.mockResolvedValueOnce(stalled).mockResolvedValueOnce(reply(200, { ok: 4 }));
+  await expect(fetchJson("https://x.test")).resolves.toEqual({ ok: 4 });
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+test("passes on how long Retry-After says to wait", async () => {
+  const limited = (headers: HeadersInit) => new Response("{}", { status: 429, headers });
+  fetchMock.mockResolvedValueOnce(limited({ "retry-after": "30" }));
+  await expect(fetchJson("https://x.test")).rejects.toMatchObject({ retryAfterMs: 30_000 });
+  fetchMock.mockResolvedValueOnce(limited({}));
+  await expect(fetchJson("https://x.test")).rejects.toMatchObject({ retryAfterMs: null });
+});
