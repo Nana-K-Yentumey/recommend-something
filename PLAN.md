@@ -89,7 +89,7 @@ Library's subject tags are unreliable.
 - [x] Books in the app: "View on Google Books" link and Google attribution on
       the card, details and About screens, per the Google Books branding
       guidelines.
-- [ ] Deploy the Open Library contact and rerun `npm run smoke`.
+- [x] Deploy the Open Library contact and rerun `npm run smoke`.
 - [ ] AniList limit: on a 429, wait as long as `Retry-After` says, and serve
       another type when the request was for "any".
 - [ ] Type chips on the home screen: Anything, Watch (movie, series, anime)
