@@ -4,6 +4,8 @@ Taken from one reference screenshot: Pillowtalk's iOS home screen, found on
 Mobbin. It is kept locally in `design/references/` and is git-ignored,
 because it is another app's screenshot. The elements below are adapted to
 this app's job: show one recommendation and help you decide on it.
+[RESEARCH.md](RESEARCH.md) has the evidence behind the rules, and the tools we
+compared.
 
 ## What the reference does, and what we take from it
 
@@ -12,9 +14,9 @@ this app's job: show one recommendation and help you decide on it.
 | One large rounded card fills most of the screen | The recommendation is one full-height card with large corner radius |
 | Soft, blurred colour wash as the card background | The poster, blurred, fills the card; the sharp poster sits on top. Colours come from the title, not a fixed accent |
 | Small translucent pill at the top left with an icon and a label | Type pill: icon plus `movie`, `series`, `anime`, `manga`, `manhwa`, `comic` or `book` |
-| Small greeting line above a very large heading | Meta line (`2013, rated 8.4, 25 episodes`) above the title in a large heading |
+| Small greeting line above a very large heading | Two genres (left out on short screens) and a meta line (`2013, rated 8.4, 25 episodes`) above the title in a large heading |
 | Row of three circular translucent buttons with lowercase labels; the middle one larger | `save`, `seen it`, `not for me`: what you decide about the title. The poster and title open the details, and `trailer` is a pill at the top right |
-| Off-white floating round button at the bottom right | "Another one": the main action, in the same place before and after the first pick |
+| Off-white floating round button at the bottom right | The main action, in the same place before and after the first pick. The largest button, and labelled like the others: `pick one`, then `another` |
 | Next card peeking below the current one | The deck: the edges of the next two picks show under the card, in their own colours. "Another one" tosses the front card away. No swiping: left and right would seem to mean something |
 | Bottom tab bar with icon and lowercase label | `discover`, `saved` (with history) and `taste` |
 
@@ -34,15 +36,18 @@ this app's job: show one recommendation and help you decide on it.
   mid size for the meta line and small labels. Labels and pills in
   lowercase.
 - **Shape:** large radius for the card, full radius for pills and buttons.
-- **Motion:** one moment, the tossed card, and only because of a tap. It is off
-  when the phone asks for less motion.
+- **Motion:** one moment, the tossed card, and only because of a tap. Fastest at
+  the start, under 300 ms. Round buttons also give a little when pressed; rows and
+  chips only change colour. It is off when the phone asks for less motion.
+- **Vibration:** one per tap, never the only sign that something happened.
 - **Icon:** three fanned cards, the front one off-white.
 
 ## Screens
 
 - **Home:** the chips `anything`, `watch` and `read`, then the deck. Before the
   first pick the front card is the prompt, and the whole card is the button. A
-  back arrow returns to the pick before. An error is a message over the card,
+  back arrow returns to the pick before; it says `undo` when that also takes back
+  a mark. An error is a message over the card,
   which stays.
 - **Details:** opened from the poster or title. Full synopsis, genres, rating,
   length, every where-to-find-it link grouped by stream, rent, buy or read, the

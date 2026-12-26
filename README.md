@@ -221,6 +221,7 @@ narrow the pick, so bad values are dropped instead of failing the request.
 PLAN.md                      MVP roadmap, phase by phase
 PRIVACY.md                   what leaves the phone, and why
 design/DIRECTION.md          the look: layout, colour, type, motion
+design/RESEARCH.md           evidence for it, and the design tools compared
 api/
   template.yaml              SAM: function, Function URL, CORS, timeout
   package.json               scripts: test, typecheck, build, smoke

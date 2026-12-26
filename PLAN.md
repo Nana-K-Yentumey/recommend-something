@@ -145,6 +145,11 @@ three round buttons: `details`, `trailer` (only when there is one) and
 - [x] Second pass, with Phase 4: a deck of cards with the next picks' colours
       showing underneath, the front card tossed away by "another one", the
       Gabarito typeface, and colour from the poster kept visible.
+- [x] Third pass, from [design/RESEARCH.md](design/RESEARCH.md): a visible
+      label on the main button, genres on the card, a back arrow that says
+      `undo` after a mark, a quicker card toss, buttons that give when pressed,
+      one vibration per tap, and no two picks of one type in a row.
+- [ ] Judge that pass on the phone: the toss, the presses and the vibration.
 
 Done when: every screen uses the tokens and shared components, with no
 one-off colours or sizes left in screen files; the card renders correctly
