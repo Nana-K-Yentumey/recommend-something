@@ -155,6 +155,9 @@ three round buttons: `details`, `trailer` (only when there is one) and
       back. The buttons stay, for one-handed use and screen readers. The next
       card is fully drawn underneath, and cards leave more slowly.
 - [x] Judge the swiping and the new speed on the phone (December 26, 2026).
+- [x] Swipe hints: quiet icons at the sides of the card that respond to the
+      swipe, in place of the `skip` and `save` words on the poster.
+- [x] Judge the hints on the phone (December 26, 2026).
 
 Done when: every screen uses the tokens and shared components, with no
 one-off colours or sizes left in screen files; the card renders correctly

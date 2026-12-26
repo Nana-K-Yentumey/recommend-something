@@ -1,5 +1,5 @@
 import { useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
-import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   Easing,
@@ -15,8 +15,9 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets";
 
 import { CardFrame } from "@/components/card-frame";
+import { SwipeHints } from "@/components/swipe-hints";
 import type { MediaItem } from "@/lib/api";
-import { colors, MAX_FONT_SCALE, radius, size, space, type } from "@/lib/theme";
+import { colors, radius, size, space } from "@/lib/theme";
 
 const PEEKS = 2;
 
@@ -57,8 +58,6 @@ export interface DeckHandle {
 interface Drag {
   position: SharedValue<number>;
   x: SharedValue<number>;
-  /** Whether a finger moved it, so the words on it make sense. */
-  isSwipe: SharedValue<boolean>;
 }
 
 /**
@@ -73,7 +72,7 @@ export function Deck({
   renderCard,
   prompt,
   isLocked,
-  rightWord,
+  isSaved,
   onSwipe,
 }: {
   ref: Ref<DeckHandle>;
@@ -86,8 +85,8 @@ export function Deck({
   prompt: ReactNode;
   /** Set while a card is on its way, so nothing else moves it. */
   isLocked: boolean;
-  /** Said on the card while it is dragged to the right. */
-  rightWord: string;
+  /** Whether the front title is saved already. */
+  isSaved: boolean;
   /** The card is leaving already if another is there to replace it. */
   onSwipe: (side: Side) => void;
 }) {
@@ -96,9 +95,10 @@ export function Deck({
   const drag: Drag = {
     position: useSharedValue(0),
     x: useSharedValue(0),
-    isSwipe: useSharedValue(false),
   };
-  const { position, x, isSwipe } = drag;
+  const { position, x } = drag;
+  // How far a finger has pulled the card towards leaving: -1 is a skip, 1 a save.
+  const pull = useSharedValue(0);
   const away = width * 1.3;
   const hasNext = next.length > 0;
   const swipedAt = useRef<number | null>(null);
@@ -118,11 +118,12 @@ export function Deck({
       // Still far away, from the last card.
       x.set(0);
       position.set(turn);
-      isSwipe.set(true);
     },
     onUpdate: (event) => {
       "worklet";
       x.set(event.translationX);
+      const share = event.translationX / (width * SWIPE_DISTANCE);
+      pull.set(Math.max(-1, Math.min(1, share)));
     },
     onDeactivate: (event) => {
       "worklet";
@@ -135,6 +136,10 @@ export function Deck({
       // With nothing to replace it, the card waits in its place for the next.
       if (leaves && hasNext) x.set(withTiming(goesRight ? away : -away, timing(SWIPE_MS)));
       else x.set(withSpring(0, springBack));
+      // A flick can let go early, so its hint fills first. Then it fades with the
+      // card, to be back at rest for the next one.
+      if (leaves) pull.set(goesRight ? 1 : -1);
+      pull.set(withTiming(0, timing(SWIPE_MS)));
       if (leaves) scheduleOnRN(swiped, goesRight ? "right" : "left");
     },
   });
@@ -149,7 +154,6 @@ export function Deck({
       }
       x.set(0);
       position.set(turn);
-      isSwipe.set(false);
       x.set(withTiming(signOf(side) * away, timing(BUTTON_MS)));
       if (!isStill) await pause(BUTTON_MS);
     },
@@ -159,7 +163,6 @@ export function Deck({
     },
     async comeBack(side) {
       position.set(turn + 1);
-      isSwipe.set(false);
       x.set(signOf(side) * away);
       // By the next frame the card has been drawn, so none of the way is missed.
       requestAnimationFrame(() => x.set(withTiming(0, timing(BUTTON_MS))));
@@ -182,10 +185,10 @@ export function Deck({
           .map(({ key, content }, depth) => (
             <DeckCard key={key} position={turn + depth} isFront={depth === 0} drag={drag}>
               {content}
-              {depth === 0 && front && <SwipeWords drag={drag} rightWord={rightWord} />}
             </DeckCard>
           ))
           .reverse()}
+        {front && <SwipeHints pull={pull} isSaved={isSaved} />}
       </View>
     </GestureDetector>
   );
@@ -250,36 +253,6 @@ function DeckCard({
   );
 }
 
-/** What letting go would do, fading in as the card is dragged. */
-function SwipeWords({ drag, rightWord }: { drag: Drag; rightWord: string }) {
-  const { width } = useWindowDimensions();
-  const { x, isSwipe } = drag;
-  const reach = width * SWIPE_DISTANCE;
-  // Read here and not in a shared function: a style only follows the values it
-  // reads itself.
-  const skip = useAnimatedStyle(() => ({
-    opacity: isSwipe.get() ? Math.min(1, Math.max(0, -x.get() / reach)) : 0,
-  }));
-  const save = useAnimatedStyle(() => ({
-    opacity: isSwipe.get() ? Math.min(1, Math.max(0, x.get() / reach)) : 0,
-  }));
-  return (
-    // The buttons say the same to a screen reader.
-    <View style={styles.words} pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants">
-      <Animated.View style={[styles.word, styles.save, save]}>
-        <Text style={styles.wordText} maxFontSizeMultiplier={MAX_FONT_SCALE}>
-          {rightWord}
-        </Text>
-      </Animated.View>
-      <Animated.View style={[styles.word, styles.skip, skip]}>
-        <Text style={styles.wordText} maxFontSizeMultiplier={MAX_FONT_SCALE}>
-          skip
-        </Text>
-      </Animated.View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   deck: { flex: 1 },
   card: {
@@ -295,17 +268,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     backgroundColor: colors.background,
   },
-  words: { ...StyleSheet.absoluteFill, padding: space.lg },
-  word: {
-    position: "absolute",
-    top: "30%",
-    paddingHorizontal: space.lg,
-    paddingVertical: space.sm,
-    borderRadius: radius.full,
-    backgroundColor: colors.action,
-  },
-  // On the side that is still on the screen.
-  save: { left: space.lg },
-  skip: { right: space.lg },
-  wordText: { ...type.title, color: colors.actionText },
 });

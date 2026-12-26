@@ -176,7 +176,7 @@ export default function HomeScreen() {
           front={item}
           next={under}
           isLocked={busy}
-          rightWord={isItemSaved ? "saved" : "save"}
+          isSaved={isItemSaved}
           onSwipe={swipe}
           renderCard={(shown) => (
             <RecommendationCard
