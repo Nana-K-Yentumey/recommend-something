@@ -1,5 +1,7 @@
-import { expect, test } from "vitest";
-import { formatLength, pickTrailer, yearOf, type TmdbVideo } from "./tmdb";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { clearPools } from "../cache";
+import { fetchServices, formatLength, pickTrailer, tmdb, yearOf, type TmdbVideo } from "./tmdb";
+import type { MediaItem } from "./types";
 
 test("movie runtime as hours and minutes", () => {
   expect(formatLength("movie", { runtime: 136 })).toBe("2h 16m");
@@ -45,4 +47,167 @@ test("trailer: ignores other sites, other video types and bad ids", () => {
   expect(pickTrailer([video({ key: "not-an-id" })])).toBeNull();
   expect(pickTrailer([])).toBeNull();
   expect(pickTrailer(undefined)).toBeNull();
+});
+
+describe("requests", () => {
+  const fetchMock = vi.fn<typeof fetch>();
+  const reply = (body: unknown) => new Response(JSON.stringify(body));
+  const result = (id: number) => ({
+    id,
+    title: `Title ${id}`,
+    overview: "A story.",
+    poster_path: "/poster.jpg",
+    vote_average: 7.6,
+    popularity: 10,
+    genre_ids: [18],
+  });
+  const deadline = () => Date.now() + 9000;
+  const filters = { weights: {}, exclude: new Set<string>(), services: [] as number[] };
+  const params = (call = 0) => new URL(String(fetchMock.mock.calls[call]![0])).searchParams;
+
+  beforeEach(() => {
+    clearPools();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("TMDB_TOKEN", "test-token");
+    vi.spyOn(Math, "random").mockReturnValue(0); // always page 1
+    fetchMock.mockImplementation(async () => reply({ results: [result(1)], total_pages: 1 }));
+  });
+  afterEach(() => {
+    fetchMock.mockReset();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  test("movies are filtered by genre and by blocked keywords", async () => {
+    const [item] = await tmdb.fetchPool("movie", ["Horror"], "US", deadline(), filters);
+    expect(params().get("with_genres")).toBe("27");
+    expect(params().get("without_keywords")).toBe("155477,256466,298666");
+    expect(params().has("with_watch_providers")).toBe(false);
+    expect(item!.id).toBe("tmdb:movie:1");
+  });
+
+  test("series genres that TMDB lacks are found by keyword, and labelled", async () => {
+    const [item] = await tmdb.fetchPool("series", ["Horror"], "US", deadline(), filters);
+    expect(params().get("with_keywords")).toBe("315058");
+    expect(params().get("without_genres")).toBe("16");
+    expect(params().get("vote_count.gte")).toBe("100");
+    expect(params().has("with_genres")).toBe(false);
+    expect(item!.genres).toEqual(["Drama", "Horror"]);
+  });
+
+  test("asks for one of the supported genres, following the weights", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const weights = { Horror: 0.25, Family: 2 };
+    await tmdb.fetchPool("series", ["Mecha", "Horror", "Family"], "US", deadline(), {
+      ...filters,
+      weights,
+    });
+    expect(params().get("with_genres")).toBe("10751|10762");
+    expect(params().has("with_keywords")).toBe(false);
+  });
+
+  test("a type with none of the genres isn't filtered", async () => {
+    await tmdb.fetchPool("movie", ["Mecha"], "US", deadline(), filters);
+    expect(params().has("with_genres")).toBe(false);
+  });
+
+  test("free services, with ads or without, count as streaming and are listed once", async () => {
+    const link = "https://www.themoviedb.org/movie/1/watch";
+    const tubi = { provider_name: "Tubi TV" };
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ "watch/providers": { results: { US: { link, free: [tubi], ads: [tubi] } } } }))
+    );
+    const item = { id: "tmdb:movie:1", type: "movie" } as MediaItem;
+    const { links } = (await tmdb.hydrate(item, "US", deadline()))!;
+    expect(links.filter(({ kind }) => kind !== "info")).toEqual([
+      { label: "Tubi TV", url: link, kind: "stream" },
+    ]);
+  });
+
+  test("leaves anime to AniList, but keeps other animation and Japanese live action", async () => {
+    const results = [
+      { ...result(1), genre_ids: [16], original_language: "ja" },
+      { ...result(2), genre_ids: [16], original_language: "en" },
+      { ...result(3), genre_ids: [18], original_language: "ja" },
+    ];
+    fetchMock.mockResolvedValueOnce(reply({ results, total_pages: 1 }));
+    const pool = await tmdb.fetchPool("series", [], "US", deadline(), filters);
+    expect(pool.map((item) => item.id)).toEqual(["tmdb:series:2", "tmdb:series:3"]);
+  });
+
+  test("services limit titles to those in the region", async () => {
+    await tmdb.fetchPool("movie", [], "GB", deadline(), { ...filters, services: [337, 8] });
+    expect(params().get("with_watch_providers")).toBe("8|337");
+    expect(params().get("watch_region")).toBe("GB");
+    expect(params().get("with_watch_monetization_types")).toBe("flatrate|free|ads");
+  });
+
+  test("regions share a pool unless services are chosen", async () => {
+    const services = [8];
+    await tmdb.fetchPool("movie", [], "GB", deadline(), filters);
+    await tmdb.fetchPool("movie", [], "US", deadline(), filters);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await tmdb.fetchPool("movie", [], "GB", deadline(), { ...filters, services });
+    await tmdb.fetchPool("movie", [], "US", deadline(), { ...filters, services });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  test("lowers the rating floor, not the filters, when nothing is left", async () => {
+    fetchMock.mockImplementation(async (url) =>
+      String(url).includes("vote_average.gte=7")
+        ? reply({ results: [result(1)], total_pages: 1 })
+        : reply({ results: [result(2)], total_pages: 1 })
+    );
+    const exclude = new Set(["tmdb:movie:1"]);
+    const pool = await tmdb.fetchPool("movie", ["War"], "GB", deadline(), {
+      ...filters,
+      exclude,
+      services: [8],
+    });
+    expect(pool.map((item) => item.id)).toEqual(["tmdb:movie:2"]);
+    expect(params(1).get("vote_average.gte")).toBe("6");
+    expect(params(1).get("with_genres")).toBe("10752");
+    expect(params(1).get("with_watch_providers")).toBe("8");
+  });
+
+  test("services: most prominent first, without shops and resold channels", async () => {
+    const provider = (id: number, name: string, priority: number) => ({
+      provider_id: id,
+      provider_name: name,
+      logo_path: `/${id}.jpg`,
+      display_priorities: { GB: priority },
+    });
+    const many = Array.from({ length: 30 }, (_, i) => provider(1000 + i, `Service ${i}`, 50 + i));
+    fetchMock.mockImplementation(async () =>
+      reply({
+        results: [
+          ...many,
+          provider(258, "Criterion Channel", 4),
+          provider(2, "Apple TV Store", 2),
+          provider(10, "Amazon Video", 3),
+          provider(1825, "HBO Max Amazon Channel", 5),
+          provider(1899, "HBO Max", 157),
+          provider(8, "Netflix", 1),
+        ],
+      })
+    );
+    const services = await fetchServices("GB", deadline());
+    expect(services).toHaveLength(24);
+    expect(services.slice(0, 4)).toEqual([
+      { id: 8, name: "Netflix", logoUrl: "https://image.tmdb.org/t/p/w92/8.jpg" },
+      { id: 258, name: "Criterion Channel", logoUrl: "https://image.tmdb.org/t/p/w92/258.jpg" },
+      { id: 1899, name: "HBO Max", logoUrl: "https://image.tmdb.org/t/p/w92/1899.jpg" },
+      { id: 1000, name: "Service 0", logoUrl: "https://image.tmdb.org/t/p/w92/1000.jpg" },
+    ]);
+    await fetchServices("GB", deadline());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("services: a failure isn't cached", async () => {
+    fetchMock.mockImplementation(async () => new Response("{}", { status: 404 }));
+    await expect(fetchServices("FR", deadline())).rejects.toThrow("HTTP 404");
+    fetchMock.mockImplementation(async () => reply({ results: [] }));
+    expect(await fetchServices("FR", deadline())).toEqual([]);
+  });
 });

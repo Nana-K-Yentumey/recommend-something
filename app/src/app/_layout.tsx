@@ -1,34 +1,47 @@
+import { Gabarito_400Regular } from "@expo-google-fonts/gabarito/400Regular";
+import { Gabarito_600SemiBold } from "@expo-google-fonts/gabarito/600SemiBold";
+import { useFonts } from "expo-font";
 import { DarkTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { keepPicksReady } from "@/lib/ready-picks";
 import { loadSaved } from "@/lib/saved";
-import { colors } from "@/lib/theme";
+import { colors, font } from "@/lib/theme";
 
 SplashScreen.preventAutoHideAsync();
 
 const headerOptions = {
   headerStyle: { backgroundColor: colors.background },
   headerTintColor: colors.text,
+  headerTitleStyle: { fontFamily: font.bold },
   headerShadowVisible: false,
 };
 
 // Dark-only, to match app.json's userInterfaceStyle.
 export default function RootLayout() {
+  const [fontsLoaded, fontsError] = useFonts({ Gabarito_400Regular, Gabarito_600SemiBold });
+  // Without the fonts the app still works in the phone's own, so an error
+  // must not leave the splash screen up.
+  const ready = fontsLoaded || fontsError !== null;
+
   useEffect(() => {
     void loadSaved();
     return keepPicksReady();
   }, []);
 
+  useEffect(() => {
+    if (ready) SplashScreen.hide();
+  }, [ready]);
+
+  if (!ready) return null;
   return (
     <ThemeProvider value={{ ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.background } }}>
-      <AnimatedSplashOverlay />
       <Stack screenOptions={headerOptions}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="details" options={{ title: "details" }} />
         <Stack.Screen name="trailer" options={{ title: "trailer", presentation: "modal" }} />
+        <Stack.Screen name="region" options={{ title: "region" }} />
         <Stack.Screen name="about" options={{ title: "about" }} />
       </Stack>
     </ThemeProvider>

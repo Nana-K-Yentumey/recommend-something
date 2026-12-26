@@ -1,0 +1,1994 @@
+[
+  {
+    "slug": "saga",
+    "title": "Saga",
+    "creators": [
+      "Brian K. Vaughan",
+      "Fiona Staples"
+    ],
+    "year": 2012,
+    "genres": [
+      "Science Fiction",
+      "Fantasy",
+      "Romance",
+      "War"
+    ],
+    "olWork": "OL16799356W",
+    "coverId": 12679639,
+    "rating": 8.7,
+    "ratingCount": 68,
+    "length": null,
+    "synopsis": "Two soldiers from opposite sides of an endless galactic war fall in love and have a daughter. Hunted by both governments, the new family goes on the run across a universe that is as strange as it is dangerous."
+  },
+  {
+    "slug": "watchmen",
+    "title": "Watchmen",
+    "creators": [
+      "Alan Moore",
+      "Dave Gibbons"
+    ],
+    "year": 1987,
+    "genres": [
+      "Mystery",
+      "Psychological",
+      "Thriller"
+    ],
+    "olWork": "OL2897798W",
+    "coverId": 7774899,
+    "rating": 8.9,
+    "ratingCount": 246,
+    "length": "Standalone",
+    "synopsis": "In an alternate 1985 where costumed vigilantes changed history and then were outlawed, one of their own is murdered. A paranoid masked loner starts digging, and drags his retired colleagues back into a world on the brink of nuclear war."
+  },
+  {
+    "slug": "maus",
+    "title": "Maus I: A Survivor's Tale",
+    "creators": [
+      "Art Spiegelman"
+    ],
+    "year": 1986,
+    "genres": [
+      "History",
+      "War",
+      "Drama"
+    ],
+    "olWork": "OL2056818W",
+    "coverId": 10210168,
+    "rating": 9.0,
+    "ratingCount": 176,
+    "length": "Volume 1 of 2",
+    "synopsis": "A cartoonist records his father's memories of surviving as a Polish Jew under Nazi occupation, drawing Jews as mice and Germans as cats. The interviews also expose the prickly, painful bond between a son and a father who lived through it."
+  },
+  {
+    "slug": "sandman",
+    "title": "The Sandman: Preludes & Nocturnes",
+    "creators": [
+      "Neil Gaiman",
+      "Sam Kieth",
+      "Mike Dringenberg"
+    ],
+    "year": 1989,
+    "genres": [
+      "Fantasy",
+      "Horror",
+      "Supernatural"
+    ],
+    "olWork": "OL9200964W",
+    "coverId": 6626179,
+    "rating": 8.6,
+    "ratingCount": 81,
+    "length": "Volume 1 of 10",
+    "synopsis": "Captured by an occultist and held for decades, the lord of dreams finally breaks free to find his realm in ruins. To rebuild it he must track down three stolen tools of his office, through asylums, nightmares and Hell itself."
+  },
+  {
+    "slug": "bone",
+    "title": "Bone: Out from Boneville",
+    "creators": [
+      "Jeff Smith"
+    ],
+    "year": 1995,
+    "genres": [
+      "Fantasy",
+      "Adventure",
+      "Comedy",
+      "Family"
+    ],
+    "olWork": "OL265609W",
+    "coverId": 15684884,
+    "rating": 7.5,
+    "ratingCount": 19,
+    "length": "Volume 1 of 9",
+    "synopsis": "Three round little cousins are run out of their hometown and end up lost in a strange valley. What starts as a slapstick search for one another slowly opens into a sweeping fantasy of dragons, rat creatures and an old war."
+  },
+  {
+    "slug": "persepolis",
+    "title": "Persepolis: The Story of a Childhood",
+    "creators": [
+      "Marjane Satrapi"
+    ],
+    "year": 2000,
+    "genres": [
+      "History",
+      "War",
+      "Drama"
+    ],
+    "olWork": "OL20715162W",
+    "coverId": 12648922,
+    "rating": 8.5,
+    "ratingCount": 49,
+    "length": "Volume 1 of 2",
+    "synopsis": "A sharp-tongued girl grows up in Tehran while revolution and then war remake everything around her. Told in stark black and white, this memoir catches both the absurdity and the cost of living under a government that polices daily life."
+  },
+  {
+    "slug": "y-the-last-man",
+    "title": "Y: The Last Man, Unmanned",
+    "creators": [
+      "Brian K. Vaughan",
+      "Pia Guerra"
+    ],
+    "year": 2003,
+    "genres": [
+      "Science Fiction",
+      "Adventure",
+      "Thriller"
+    ],
+    "olWork": "OL5753149W",
+    "coverId": 883087,
+    "rating": 7.2,
+    "ratingCount": 12,
+    "length": "Volume 1 of 10",
+    "synopsis": "A mysterious plague kills every mammal with a Y chromosome except a young escape artist and his pet monkey. With a government agent and a geneticist beside him, he crosses a transformed world where many people want him for themselves."
+  },
+  {
+    "slug": "monstress",
+    "title": "Monstress: Awakening",
+    "creators": [
+      "Marjorie Liu",
+      "Sana Takeda"
+    ],
+    "year": 2016,
+    "genres": [
+      "Fantasy",
+      "Horror",
+      "War"
+    ],
+    "olWork": "OL20033584W",
+    "coverId": 8746080,
+    "rating": 9.5,
+    "ratingCount": 4,
+    "length": null,
+    "synopsis": "In a lavishly drawn matriarchal world scarred by war, a teenage survivor hunts for the truth about her dead mother. Something ancient and hungry lives inside her, and the powers who fear it are closing in from every side."
+  },
+  {
+    "slug": "sweet-tooth",
+    "title": "Sweet Tooth: Out of the Deep Woods",
+    "creators": [
+      "Jeff Lemire"
+    ],
+    "year": 2010,
+    "genres": [
+      "Science Fiction",
+      "Adventure",
+      "Drama"
+    ],
+    "olWork": "OL15931881W",
+    "coverId": 11277469,
+    "rating": 7.4,
+    "ratingCount": 7,
+    "length": null,
+    "synopsis": "Years after a plague wrecked civilization, a sheltered boy with antlers ventures out of the only forest he has ever known. A gruff drifter offers to guide him to a sanctuary for hybrid children, but trust comes at a risk."
+  },
+  {
+    "slug": "invincible",
+    "title": "Invincible: Family Matters",
+    "creators": [
+      "Robert Kirkman",
+      "Cory Walker"
+    ],
+    "year": 2003,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Science Fiction"
+    ],
+    "olWork": "OL21008180W",
+    "coverId": 844977,
+    "rating": 8.0,
+    "ratingCount": 11,
+    "length": "Volume 1 of 25",
+    "synopsis": "A teenager whose father is the planet's greatest hero finally develops powers of his own. Learning to fly, fight and keep up with school seems like a cheerful adventure, though this bright superhero story has much bigger plans."
+  },
+  {
+    "slug": "locke-and-key",
+    "title": "Locke & Key: Welcome to Lovecraft",
+    "creators": [
+      "Joe Hill",
+      "Gabriel Rodriguez"
+    ],
+    "year": 2008,
+    "genres": [
+      "Horror",
+      "Fantasy",
+      "Mystery"
+    ],
+    "olWork": "OL13453816W",
+    "coverId": 6671226,
+    "rating": 8.0,
+    "ratingCount": 23,
+    "length": "Volume 1 of 6",
+    "synopsis": "After a violent tragedy, three siblings move with their mother to their family's ancestral house in Massachusetts. The old place hides keys that unlock impossible abilities, and something trapped on the grounds is very eager to get hold of them."
+  },
+  {
+    "slug": "hellboy",
+    "title": "Hellboy: Seed of Destruction",
+    "creators": [
+      "Mike Mignola",
+      "John Byrne"
+    ],
+    "year": 1994,
+    "genres": [
+      "Horror",
+      "Supernatural",
+      "Action"
+    ],
+    "olWork": "OL5973388W",
+    "coverId": 9954590,
+    "rating": 9.0,
+    "ratingCount": 4,
+    "length": null,
+    "synopsis": "Summoned to Earth as an infant demon and raised by a kindly scholar, Hellboy now investigates the paranormal for a living. A doomed expedition and a plague of frogs lead him toward the people who first called him up."
+  },
+  {
+    "slug": "ms-marvel",
+    "title": "Ms. Marvel: No Normal",
+    "creators": [
+      "G. Willow Wilson",
+      "Adrian Alphona"
+    ],
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Comedy"
+    ],
+    "olWork": "OL19670109W",
+    "coverId": 10710114,
+    "rating": 7.6,
+    "ratingCount": 19,
+    "length": null,
+    "synopsis": "A Pakistani American teenager in Jersey City who writes superhero fan fiction suddenly gains shape-changing powers. Now she has to protect her neighborhood while juggling strict parents, loyal friends and her own idea of what a hero looks like."
+  },
+  {
+    "slug": "paper-girls",
+    "title": "Paper Girls",
+    "creators": [
+      "Brian K. Vaughan",
+      "Cliff Chiang"
+    ],
+    "year": 2016,
+    "genres": [
+      "Science Fiction",
+      "Mystery",
+      "Adventure"
+    ],
+    "olWork": "OL20026390W",
+    "coverId": 12715025,
+    "rating": 7.9,
+    "ratingCount": 32,
+    "length": "Volume 1 of 6",
+    "synopsis": "Early on the morning after Halloween in 1988, four twelve-year-old newspaper carriers run into something that should not exist. Their suburban route turns into a tangle of time travel, warring strangers and unnerving glimpses of who they might become."
+  },
+  {
+    "slug": "fables",
+    "title": "Fables: Legends in Exile",
+    "creators": [
+      "Bill Willingham",
+      "Lan Medina"
+    ],
+    "year": 2002,
+    "genres": [
+      "Fantasy",
+      "Mystery",
+      "Crime"
+    ],
+    "olWork": "OL5748322W",
+    "coverId": 12845484,
+    "rating": 8.8,
+    "ratingCount": 25,
+    "length": "Volume 1 of 22",
+    "synopsis": "Driven from their homelands by a mysterious conqueror, fairy tale characters live in secret in modern New York. When Snow White's sister vanishes from a blood-spattered apartment, the reformed Big Bad Wolf takes the case as their sheriff."
+  },
+  {
+    "slug": "scott-pilgrim",
+    "title": "Scott Pilgrim's Precious Little Life",
+    "creators": [
+      "Bryan Lee O'Malley"
+    ],
+    "year": 2004,
+    "genres": [
+      "Comedy",
+      "Romance",
+      "Music",
+      "Action"
+    ],
+    "olWork": "OL5859250W",
+    "coverId": 960258,
+    "rating": 8.0,
+    "ratingCount": 43,
+    "length": "Volume 1 of 6",
+    "synopsis": "A slacker bassist in Toronto falls for a mysterious American delivery girl who skates through his dreams. Dating her means defeating her seven evil exes in battles that play like video games, all between band practice and bad decisions."
+  },
+  {
+    "slug": "nimona",
+    "title": "Nimona",
+    "creators": [
+      "ND Stevenson"
+    ],
+    "year": 2015,
+    "genres": [
+      "Fantasy",
+      "Comedy",
+      "Adventure",
+      "Family"
+    ],
+    "olWork": "OL17274040W",
+    "coverId": 10541789,
+    "rating": 9.6,
+    "ratingCount": 14,
+    "length": "Standalone",
+    "synopsis": "A cheerfully destructive young shapeshifter appoints herself sidekick to a supervillain with surprisingly firm rules. Their schemes against a heroic institution start as comedy and grow into something tender and fierce about who gets labelled a monster."
+  },
+  {
+    "slug": "blankets",
+    "title": "Blankets",
+    "creators": [
+      "Craig Thompson"
+    ],
+    "year": 2003,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "olWork": "OL5754211W",
+    "coverId": 940324,
+    "rating": 8.0,
+    "ratingCount": 41,
+    "length": "Standalone",
+    "synopsis": "An artist looks back on a strict religious childhood in snowy Wisconsin, a shared bed with his little brother and an all-consuming first love. Flowing brushwork carries a gentle, searching memoir about faith, desire and growing up."
+  },
+  {
+    "slug": "descender",
+    "title": "Descender: Tin Stars",
+    "creators": [
+      "Jeff Lemire",
+      "Dustin Nguyen"
+    ],
+    "year": 2015,
+    "genres": [
+      "Science Fiction",
+      "Adventure",
+      "Drama"
+    ],
+    "olWork": "OL20006043W",
+    "coverId": 12649533,
+    "rating": 8.8,
+    "ratingCount": 10,
+    "length": "Volume 1 of 6",
+    "synopsis": "Ten years after giant machines devastated the planets and robots were outlawed across the galaxy, a child-like android wakes on an abandoned mining colony. Suddenly he is the most wanted being alive. Painted in luminous watercolor."
+  },
+  {
+    "slug": "walking-dead",
+    "title": "The Walking Dead: Days Gone Bye",
+    "creators": [
+      "Robert Kirkman",
+      "Tony Moore"
+    ],
+    "year": 2004,
+    "genres": [
+      "Horror",
+      "Drama",
+      "Thriller"
+    ],
+    "olWork": "OL8548335W",
+    "coverId": 9035039,
+    "rating": 8.8,
+    "ratingCount": 28,
+    "length": null,
+    "synopsis": "A small-town police officer wakes from a coma to find the dead walking and society gone. His search for his wife and son leads to a fragile camp of survivors, where the living prove every bit as dangerous."
+  },
+  {
+    "slug": "v-for-vendetta",
+    "title": "V for Vendetta",
+    "creators": [
+      "Alan Moore",
+      "David Lloyd"
+    ],
+    "year": 1988,
+    "genres": [
+      "Thriller",
+      "Science Fiction",
+      "Drama"
+    ],
+    "olWork": "OL2897797W",
+    "coverId": 12293384,
+    "rating": 8.5,
+    "ratingCount": 104,
+    "length": "Standalone",
+    "synopsis": "In a fascist Britain of surveillance and curfews, a masked anarchist begins a theatrical campaign against the regime. He rescues a young woman one night, and her education at his hands raises hard questions about freedom and violence."
+  },
+  {
+    "slug": "dark-knight-returns",
+    "title": "Batman: The Dark Knight Returns",
+    "creators": [
+      "Frank Miller",
+      "Klaus Janson"
+    ],
+    "year": 1986,
+    "genres": [
+      "Action",
+      "Crime",
+      "Drama"
+    ],
+    "olWork": "OL3577222W",
+    "coverId": 798170,
+    "rating": 8.4,
+    "ratingCount": 45,
+    "length": "Standalone",
+    "synopsis": "Ten years after hanging up the cape, a middle-aged Bruce Wayne watches Gotham sink into gang violence and puts it back on. His return divides the public, awakens old enemies and puts him on a collision course with Superman."
+  },
+  {
+    "slug": "batman-year-one",
+    "title": "Batman: Year One",
+    "creators": [
+      "Frank Miller",
+      "David Mazzucchelli"
+    ],
+    "year": 1987,
+    "genres": [
+      "Crime",
+      "Action"
+    ],
+    "olWork": "OL15016298W",
+    "coverId": 6462744,
+    "rating": 9.1,
+    "ratingCount": 19,
+    "length": "Standalone",
+    "synopsis": "A young Bruce Wayne comes home to a rotten city and fumbles toward becoming its masked protector. In parallel, an honest police lieutenant arrives to a corrupt department. It is a lean, grounded crime story about two beginnings."
+  },
+  {
+    "slug": "all-star-superman",
+    "title": "All-Star Superman",
+    "creators": [
+      "Grant Morrison",
+      "Frank Quitely"
+    ],
+    "year": 2007,
+    "genres": [
+      "Science Fiction",
+      "Action",
+      "Romance"
+    ],
+    "olWork": "OL15023038W",
+    "coverId": 11956378,
+    "rating": 8.5,
+    "ratingCount": 4,
+    "length": "Volume 1 of 2",
+    "synopsis": "Poisoned by too much sunlight, Superman learns that he is dying and sets about putting his affairs in order. Each chapter is a bright, inventive adventure that doubles as a warm study of what makes him good."
+  },
+  {
+    "slug": "hawkeye",
+    "title": "Hawkeye: My Life as a Weapon",
+    "creators": [
+      "Matt Fraction",
+      "David Aja"
+    ],
+    "year": 2013,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Crime"
+    ],
+    "olWork": "OL17577307W",
+    "coverId": 12739822,
+    "rating": 8.0,
+    "ratingCount": 10,
+    "length": null,
+    "synopsis": "What does the Avenger with no superpowers do on his days off? Mostly he gets into trouble with tracksuit-wearing landlords, adopts a dog and relies on a far more capable young archer, all in crisp, playful layouts."
+  },
+  {
+    "slug": "vision",
+    "title": "The Vision: Little Worse Than a Man",
+    "creators": [
+      "Tom King",
+      "Gabriel Hernandez Walta"
+    ],
+    "year": 2016,
+    "genres": [
+      "Psychological",
+      "Science Fiction",
+      "Thriller"
+    ],
+    "olWork": "OL20035755W",
+    "coverId": 12818804,
+    "rating": 8.7,
+    "ratingCount": 3,
+    "length": "Volume 1 of 2",
+    "synopsis": "An android Avenger builds himself a wife and two teenage children and moves them to a quiet Virginia suburb. Their earnest attempt at being normal curdles into an unsettling domestic tragedy, narrated with a sense of creeping doom."
+  },
+  {
+    "slug": "mister-miracle",
+    "title": "Mister Miracle",
+    "creators": [
+      "Tom King",
+      "Mitch Gerads"
+    ],
+    "year": 2019,
+    "genres": [
+      "Psychological",
+      "Drama",
+      "War"
+    ],
+    "olWork": "OL20160218W",
+    "coverId": 8805644,
+    "rating": 8.0,
+    "ratingCount": 6,
+    "length": "Standalone",
+    "synopsis": "The universe's greatest escape artist finds himself trapped by something he cannot wriggle out of: his own despair. Between a cosmic war and life in a small apartment with his warrior wife, reality itself starts to feel unreliable."
+  },
+  {
+    "slug": "squirrel-girl",
+    "title": "The Unbeatable Squirrel Girl: Squirrel Power",
+    "creators": [
+      "Ryan North",
+      "Erica Henderson"
+    ],
+    "year": 2015,
+    "genres": [
+      "Comedy",
+      "Action",
+      "Family"
+    ],
+    "olWork": "OL19348217W",
+    "coverId": 8460109,
+    "rating": 9.5,
+    "ratingCount": 4,
+    "length": null,
+    "synopsis": "Doreen Green has the powers of a squirrel, a talkative squirrel friend and a first year of college to get through. She solves cosmic threats with optimism and cleverness, with jokes tucked even into the page margins."
+  },
+  {
+    "slug": "black-hammer",
+    "title": "Black Hammer: Secret Origins",
+    "creators": [
+      "Jeff Lemire",
+      "Dean Ormston"
+    ],
+    "year": 2017,
+    "genres": [
+      "Science Fiction",
+      "Mystery",
+      "Drama"
+    ],
+    "olWork": "OL20052542W",
+    "coverId": 15121268,
+    "rating": 8.0,
+    "ratingCount": 7,
+    "length": null,
+    "synopsis": "A band of old-time superheroes has spent ten years stuck on a small farm in a town they cannot leave. Each copes differently with the exile, while the question of how to get home refuses to stay buried."
+  },
+  {
+    "slug": "transmetropolitan",
+    "title": "Transmetropolitan: Back on the Street",
+    "creators": [
+      "Warren Ellis",
+      "Darick Robertson"
+    ],
+    "year": 1998,
+    "genres": [
+      "Science Fiction",
+      "Comedy",
+      "Crime"
+    ],
+    "olWork": "OL2888312W",
+    "coverId": 7240501,
+    "rating": 8.8,
+    "ratingCount": 8,
+    "length": "Volume 1 of 10",
+    "synopsis": "A foul-tempered gonzo journalist is dragged down from his mountain hideout to write again in a delirious future city. Armed with little but spite and a nose for truth, he goes after anyone abusing power."
+  },
+  {
+    "slug": "criminal",
+    "title": "Criminal: Coward",
+    "creators": [
+      "Ed Brubaker",
+      "Sean Phillips"
+    ],
+    "year": 2007,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Drama"
+    ],
+    "olWork": "OL5753174W",
+    "coverId": 1464857,
+    "rating": null,
+    "ratingCount": 2,
+    "length": null,
+    "synopsis": "A professional pickpocket famous for never taking a risk is talked into one job he knows smells wrong. When it goes bad, his careful rules stop protecting him in this taut, shadowy piece of modern noir."
+  },
+  {
+    "slug": "fade-out",
+    "title": "The Fade Out",
+    "creators": [
+      "Ed Brubaker",
+      "Sean Phillips"
+    ],
+    "year": 2016,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "History"
+    ],
+    "olWork": "OL20019862W",
+    "coverId": 8830999,
+    "rating": null,
+    "ratingCount": 2,
+    "length": "Standalone",
+    "synopsis": "A blacklist-era Hollywood screenwriter wakes from a drunken night beside a dead starlet and helps the studio's cover story by saying nothing. Guilt pushes him to dig into what happened, through a town built on secrets."
+  },
+  {
+    "slug": "stray-bullets",
+    "title": "Stray Bullets: Innocence of Nihilism",
+    "creators": [
+      "David Lapham"
+    ],
+    "year": 1996,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "olWork": "OL8803588W",
+    "coverId": 738677,
+    "rating": null,
+    "ratingCount": 1,
+    "length": null,
+    "synopsis": "Interlocking stories follow ordinary kids, drifters and small-time crooks whose lives are knocked sideways by sudden violence. Jumping between years and drawn in clean black and white, the pieces slowly form a bruising, strangely funny whole."
+  },
+  {
+    "slug": "road-to-perdition",
+    "title": "Road to Perdition",
+    "creators": [
+      "Max Allan Collins",
+      "Richard Piers Rayner"
+    ],
+    "year": 1998,
+    "genres": [
+      "Crime",
+      "Action",
+      "History"
+    ],
+    "olWork": "OL98682W",
+    "coverId": 2787567,
+    "rating": 8.0,
+    "ratingCount": 4,
+    "length": "Standalone",
+    "synopsis": "In Depression-era Illinois, a feared mob enforcer's young son witnesses a killing, and the family pays for it. Father and son take to the road seeking revenge and safety, recalled years later by the boy."
+  },
+  {
+    "slug": "scalped",
+    "title": "Scalped: Indian Country",
+    "creators": [
+      "Jason Aaron",
+      "R. M. Guera"
+    ],
+    "year": 2007,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Western"
+    ],
+    "olWork": "OL9237535W",
+    "coverId": 1729413,
+    "rating": 9.3,
+    "ratingCount": 3,
+    "length": null,
+    "synopsis": "A young man returns to the South Dakota reservation he fled years ago and goes to work for its ruthless tribal boss. He carries a dangerous secret into a harsh neo-noir of poverty, loyalty and old grievances."
+  },
+  {
+    "slug": "southern-bastards",
+    "title": "Southern Bastards: Here Was a Man",
+    "creators": [
+      "Jason Aaron",
+      "Jason Latour"
+    ],
+    "year": 2014,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Sports"
+    ],
+    "olWork": "OL19986085W",
+    "coverId": 12487775,
+    "rating": 8.0,
+    "ratingCount": 3,
+    "length": null,
+    "synopsis": "An aging man comes back to clear out his family home in a small Alabama county where the high school football coach also runs the crime. He means to leave quickly, but his conscience and a big stick intervene."
+  },
+  {
+    "slug": "department-of-truth",
+    "title": "The Department of Truth",
+    "creators": [
+      "James Tynion IV",
+      "Martin Simmonds"
+    ],
+    "year": 2021,
+    "genres": [
+      "Thriller",
+      "Mystery",
+      "Supernatural"
+    ],
+    "olWork": "OL24315556W",
+    "coverId": 10833148,
+    "rating": null,
+    "ratingCount": 0,
+    "length": null,
+    "synopsis": "An FBI instructor discovers that if enough people believe a conspiracy theory, reality begins to bend to match it. Recruited by a secret agency that polices belief, he has to question everything, including his own memories."
+  },
+  {
+    "slug": "something-is-killing",
+    "title": "Something Is Killing the Children",
+    "creators": [
+      "James Tynion IV",
+      "Werther Dell'Edera"
+    ],
+    "year": 2020,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Supernatural"
+    ],
+    "olWork": "OL21668748W",
+    "coverId": 12705637,
+    "rating": 8.3,
+    "ratingCount": 7,
+    "length": null,
+    "synopsis": "Children are disappearing from a small Wisconsin town, and the few who return tell of impossible creatures. A strange young woman arrives who believes them, knows how to kill monsters and answers to an organization with rules."
+  },
+  {
+    "slug": "through-the-woods",
+    "title": "Through the Woods",
+    "creators": [
+      "Emily Carroll"
+    ],
+    "year": 2014,
+    "genres": [
+      "Horror",
+      "Supernatural",
+      "Mystery"
+    ],
+    "olWork": "OL17321978W",
+    "coverId": 9013404,
+    "rating": 7.8,
+    "ratingCount": 24,
+    "length": "Standalone",
+    "synopsis": "Five eerie tales of missing fathers, strange brides and visitors at the door, drawn in inky blacks and sudden reds. Each reads like an old fireside story that ends a moment before you feel safe again."
+  },
+  {
+    "slug": "gideon-falls",
+    "title": "Gideon Falls: The Black Barn",
+    "creators": [
+      "Jeff Lemire",
+      "Andrea Sorrentino"
+    ],
+    "year": 2018,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Psychological"
+    ],
+    "olWork": "OL19765032W",
+    "coverId": 12701194,
+    "rating": 7.5,
+    "ratingCount": 4,
+    "length": "Volume 1 of 6",
+    "synopsis": "A troubled young man sifting through city trash and a newly arrived small-town priest are haunted by the same impossible building. Their separate obsessions converge in a disorienting horror mystery with startling, fractured page layouts."
+  },
+  {
+    "slug": "swamp-thing",
+    "title": "Saga of the Swamp Thing",
+    "creators": [
+      "Alan Moore",
+      "Stephen Bissette",
+      "John Totleben"
+    ],
+    "year": 1987,
+    "genres": [
+      "Horror",
+      "Supernatural",
+      "Fantasy"
+    ],
+    "olWork": "OL4381054W",
+    "coverId": 710359,
+    "rating": 8.4,
+    "ratingCount": 9,
+    "length": null,
+    "synopsis": "Something that walks like a man rises from a Louisiana swamp, hunted by a corporation that wants its secrets. As it searches for what is left of its past, a plant-obsessed villain declares war on humankind."
+  },
+  {
+    "slug": "wicked-divine",
+    "title": "The Wicked + The Divine: The Faust Act",
+    "creators": [
+      "Kieron Gillen",
+      "Jamie McKelvie"
+    ],
+    "year": 2014,
+    "genres": [
+      "Fantasy",
+      "Music",
+      "Drama"
+    ],
+    "olWork": "OL19994058W",
+    "coverId": 12154751,
+    "rating": 7.5,
+    "ratingCount": 11,
+    "length": "Volume 1 of 9",
+    "synopsis": "Every ninety years, twelve gods are reborn as young people who are adored like pop stars and dead within two years. A devoted fan gets pulled into their circle just as one of them is accused of murder."
+  },
+  {
+    "slug": "once-and-future",
+    "title": "Once & Future: The King Is Undead",
+    "creators": [
+      "Kieron Gillen",
+      "Dan Mora"
+    ],
+    "year": 2020,
+    "genres": [
+      "Fantasy",
+      "Action",
+      "Horror"
+    ],
+    "olWork": "OL24321765W",
+    "coverId": 10840859,
+    "rating": null,
+    "ratingCount": 2,
+    "length": "Volume 1 of 5",
+    "synopsis": "A mild museum researcher learns that his grandmother is a retired monster hunter when nationalists use an ancient relic to raise King Arthur. The legend that returns is nothing like the storybook, and someone must stop him."
+  },
+  {
+    "slug": "east-of-west",
+    "title": "East of West: The Promise",
+    "creators": [
+      "Jonathan Hickman",
+      "Nick Dragotta"
+    ],
+    "year": 2013,
+    "genres": [
+      "Western",
+      "Science Fiction",
+      "Action"
+    ],
+    "olWork": "OL19704326W",
+    "coverId": 12750523,
+    "rating": 7.6,
+    "ratingCount": 10,
+    "length": "Volume 1 of 10",
+    "synopsis": "In a fractured alternate America where the Civil War never properly ended, three of the Four Horsemen return to bring on the apocalypse. The fourth, Death, has broken ranks and is riding after those who wronged him."
+  },
+  {
+    "slug": "on-a-sunbeam",
+    "title": "On a Sunbeam",
+    "creators": [
+      "Tillie Walden"
+    ],
+    "year": 2018,
+    "genres": [
+      "Science Fiction",
+      "Romance",
+      "Adventure"
+    ],
+    "olWork": "OL19755546W",
+    "coverId": 9254455,
+    "rating": 8.0,
+    "ratingCount": 12,
+    "length": "Standalone",
+    "synopsis": "A young woman joins a small crew that restores ruined buildings drifting through space. Chapters about her new found family alternate with memories of a boarding school romance, in a quiet, spacious story about going back for someone."
+  },
+  {
+    "slug": "the-incal",
+    "title": "The Incal",
+    "creators": [
+      "Alejandro Jodorowsky",
+      "Moebius"
+    ],
+    "year": 1981,
+    "genres": [
+      "Science Fiction",
+      "Adventure"
+    ],
+    "olWork": "OL19714308W",
+    "coverId": 10622894,
+    "rating": null,
+    "ratingCount": 2,
+    "length": "Standalone",
+    "synopsis": "A hapless private investigator in a decadent future city is handed a small glowing pyramid that everyone in the galaxy wants. What follows is a wild, mystical space opera, drawn with endless invention by a French master."
+  },
+  {
+    "slug": "valerian",
+    "title": "Valerian: The Empire of a Thousand Planets",
+    "creators": [
+      "Pierre Christin",
+      "Jean-Claude Mézières"
+    ],
+    "year": 1971,
+    "genres": [
+      "Science Fiction",
+      "Adventure"
+    ],
+    "olWork": "OL17453506W",
+    "coverId": 7609245,
+    "rating": null,
+    "ratingCount": 1,
+    "length": null,
+    "synopsis": "Two agents who police space and time visit a vast empire unknown to Earth and find its rulers hidden and its people restless. This classic French adventure brims with alien cities that influenced decades of screen science fiction."
+  },
+  {
+    "slug": "blacksad",
+    "title": "Blacksad",
+    "creators": [
+      "Juan Díaz Canales",
+      "Juanjo Guarnido"
+    ],
+    "year": 2000,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Thriller"
+    ],
+    "olWork": "OL15507163W",
+    "coverId": 6671224,
+    "rating": 7.0,
+    "ratingCount": 6,
+    "length": null,
+    "synopsis": "A weary feline private detective works the mean streets of a 1950s America populated by animals. When a former lover turns up dead, he follows the trail upward. Gorgeous watercolor art gives the noir real weight."
+  },
+  {
+    "slug": "asterix",
+    "title": "Asterix the Gaul",
+    "creators": [
+      "René Goscinny",
+      "Albert Uderzo"
+    ],
+    "year": 1961,
+    "genres": [
+      "Comedy",
+      "Adventure",
+      "Family",
+      "History"
+    ],
+    "olWork": "OL267622W",
+    "coverId": 706882,
+    "rating": 8.3,
+    "ratingCount": 19,
+    "length": null,
+    "synopsis": "One small village in Gaul still holds out against Julius Caesar, thanks to a druid's strength potion and a wily little warrior. When the Romans try to learn the recipe, they get far more trouble than magic."
+  },
+  {
+    "slug": "tintin",
+    "title": "Tintin in Tibet",
+    "creators": [
+      "Hergé"
+    ],
+    "year": 1960,
+    "genres": [
+      "Adventure",
+      "Family"
+    ],
+    "olWork": "OL151071W",
+    "coverId": 491669,
+    "rating": 7.1,
+    "ratingCount": 7,
+    "length": null,
+    "synopsis": "Convinced by a vivid dream that a friend survived a plane crash in the Himalayas, a young reporter sets off against all advice. With a grumbling sea captain and his dog, he climbs in a moving tale of loyalty."
+  },
+  {
+    "slug": "corto",
+    "title": "Corto Maltese: The Ballad of the Salt Sea",
+    "creators": [
+      "Hugo Pratt"
+    ],
+    "year": 1967,
+    "genres": [
+      "Adventure",
+      "War",
+      "History"
+    ],
+    "olWork": "OL19349774W",
+    "coverId": 8462087,
+    "rating": null,
+    "ratingCount": 0,
+    "length": null,
+    "synopsis": "In the South Pacific on the eve of the First World War, a laconic sailor is found tied to a raft and drawn into piracy, kidnapping and shifting alliances. A founding work of literary European comics."
+  },
+  {
+    "slug": "calvin",
+    "title": "Calvin and Hobbes",
+    "creators": [
+      "Bill Watterson"
+    ],
+    "year": 1987,
+    "genres": [
+      "Comedy",
+      "Family",
+      "Slice of Life"
+    ],
+    "olWork": "OL16050250W",
+    "coverId": 6916758,
+    "rating": 8.9,
+    "ratingCount": 21,
+    "length": null,
+    "synopsis": "A six-year-old with a runaway imagination and his tiger, stuffed to everyone else and very much alive to him, wage war on bath time, homework and boredom. Short strips that are funny for children and wiser for adults."
+  },
+  {
+    "slug": "moomin",
+    "title": "Moomin: The Complete Comic Strip",
+    "creators": [
+      "Tove Jansson"
+    ],
+    "year": 2006,
+    "genres": [
+      "Comedy",
+      "Family",
+      "Fantasy"
+    ],
+    "olWork": "OL2196060W",
+    "coverId": 943964,
+    "rating": 8.0,
+    "ratingCount": 7,
+    "length": "Volume 1 of 5",
+    "synopsis": "The gentle, round Moomin family and their eccentric friends stumble through get-rich schemes, unwanted guests and holidays gone sideways. These newspaper strips are sweeter than most and sly about adult foibles."
+  },
+  {
+    "slug": "hilda",
+    "title": "Hilda and the Troll",
+    "creators": [
+      "Luke Pearson"
+    ],
+    "year": 2013,
+    "genres": [
+      "Fantasy",
+      "Adventure",
+      "Family"
+    ],
+    "olWork": "OL17112701W",
+    "coverId": 7870254,
+    "rating": 9.3,
+    "ratingCount": 6,
+    "length": null,
+    "synopsis": "A curious blue-haired girl lives in a wild landscape where giants and odd creatures are part of the neighborhood. While sketching a rock that looks like a troll, she dozes off and finds herself in a snowy predicament."
+  },
+  {
+    "slug": "amulet",
+    "title": "Amulet: The Stonekeeper",
+    "creators": [
+      "Kazu Kibuishi"
+    ],
+    "year": 2008,
+    "genres": [
+      "Fantasy",
+      "Adventure",
+      "Family"
+    ],
+    "olWork": "OL8842598W",
+    "coverId": 2420582,
+    "rating": 9.0,
+    "ratingCount": 48,
+    "length": "Volume 1 of 9",
+    "synopsis": "After losing their father, a girl and her younger brother move to an old family house where their mother is snatched by a tentacled creature. A magic stone offers help in a hidden world, though its motives are unclear."
+  },
+  {
+    "slug": "new-kid",
+    "title": "New Kid",
+    "creators": [
+      "Jerry Craft"
+    ],
+    "year": 2019,
+    "genres": [
+      "Family",
+      "Comedy",
+      "Slice of Life"
+    ],
+    "olWork": "OL20152649W",
+    "coverId": 8797317,
+    "rating": 7.6,
+    "ratingCount": 17,
+    "length": null,
+    "synopsis": "A seventh grader who would rather be at art school starts at a fancy private academy where he is one of few students of color. His sketchbook and dry wit help him navigate two very different worlds."
+  },
+  {
+    "slug": "smile",
+    "title": "Smile",
+    "creators": [
+      "Raina Telgemeier"
+    ],
+    "year": 2010,
+    "genres": [
+      "Family",
+      "Slice of Life",
+      "Comedy"
+    ],
+    "olWork": "OL8756330W",
+    "coverId": 9147132,
+    "rating": 8.8,
+    "ratingCount": 104,
+    "length": "Standalone",
+    "synopsis": "A sixth grader trips, knocks out her front teeth and begins years of braces, surgery and headgear. Meanwhile there are crushes, an earthquake and friends who may not be friends at all, in this warm, funny memoir."
+  },
+  {
+    "slug": "el-deafo",
+    "title": "El Deafo",
+    "creators": [
+      "Cece Bell"
+    ],
+    "year": 2014,
+    "genres": [
+      "Family",
+      "Slice of Life",
+      "Comedy"
+    ],
+    "olWork": "OL17095216W",
+    "coverId": 7337268,
+    "rating": 7.8,
+    "ratingCount": 23,
+    "length": "Standalone",
+    "synopsis": "After an illness leaves her deaf, a little girl goes to school wearing a bulky hearing device that lets her hear the teacher anywhere. She imagines herself a superhero, but what she really wants is a true friend."
+  },
+  {
+    "slug": "prince-and-dressmaker",
+    "title": "The Prince and the Dressmaker",
+    "creators": [
+      "Jen Wang"
+    ],
+    "year": 2018,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Family"
+    ],
+    "olWork": "OL19731287W",
+    "coverId": 8765380,
+    "rating": 9.0,
+    "ratingCount": 14,
+    "length": "Standalone",
+    "synopsis": "A young prince in belle époque Paris hires a talented seamstress to make him spectacular gowns for his secret nights out. Her career and his reputation soon pull against each other in a generous, sparkling fairy tale."
+  },
+  {
+    "slug": "tea-dragon",
+    "title": "The Tea Dragon Society",
+    "creators": [
+      "K. O'Neill"
+    ],
+    "year": 2017,
+    "genres": [
+      "Fantasy",
+      "Slice of Life",
+      "Family"
+    ],
+    "olWork": "OL19720042W",
+    "coverId": 8973155,
+    "rating": 8.8,
+    "ratingCount": 16,
+    "length": "Volume 1 of 3",
+    "synopsis": "A young blacksmith's apprentice rescues a tiny lost creature and learns the fading art of caring for dragons that grow tea leaves. It is a soft, unhurried story about craft, memory and new friendship."
+  },
+  {
+    "slug": "lumberjanes",
+    "title": "Lumberjanes: Beware the Kitten Holy",
+    "creators": [
+      "ND Stevenson",
+      "Grace Ellis",
+      "Brooke Allen"
+    ],
+    "year": 2015,
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Fantasy",
+      "Family"
+    ],
+    "olWork": "OL17200328W",
+    "coverId": 7368687,
+    "rating": 8.0,
+    "ratingCount": 15,
+    "length": null,
+    "synopsis": "Five best friends at a summer camp for hardcore lady types sneak out and run into supernatural foxes, riddles and worse. Badges, puns and fierce loyalty carry a bright, noisy adventure that trusts its girls completely."
+  },
+  {
+    "slug": "giant-days",
+    "title": "Giant Days",
+    "creators": [
+      "John Allison",
+      "Lissa Treiman"
+    ],
+    "year": 2015,
+    "genres": [
+      "Comedy",
+      "Slice of Life"
+    ],
+    "olWork": "OL20715177W",
+    "coverId": 9395952,
+    "rating": 8.3,
+    "ratingCount": 6,
+    "length": null,
+    "synopsis": "Three very different young women become friends in their first weeks at an English university. Flu, exes, bad decisions and drama nobody needed arrive on schedule in a sharp comedy about working out who you are."
+  },
+  {
+    "slug": "check-please",
+    "title": "Check, Please!: Hockey",
+    "creators": [
+      "Ngozi Ukazu"
+    ],
+    "year": 2018,
+    "genres": [
+      "Sports",
+      "Romance",
+      "Comedy",
+      "Slice of Life"
+    ],
+    "olWork": "OL19752380W",
+    "coverId": 10237470,
+    "rating": 7.7,
+    "ratingCount": 7,
+    "length": "Volume 1 of 2",
+    "synopsis": "A former junior figure skater and devoted baker joins his college hockey team, where he is terrified of being checked. His cheerful video diary follows teammates, pie and a slow-burning crush on the intense team captain."
+  },
+  {
+    "slug": "heartstopper",
+    "title": "Heartstopper",
+    "creators": [
+      "Alice Oseman"
+    ],
+    "year": 2019,
+    "genres": [
+      "Romance",
+      "Slice of Life",
+      "Drama"
+    ],
+    "olWork": "OL20354498W",
+    "coverId": 9020805,
+    "rating": 8.7,
+    "ratingCount": 186,
+    "length": null,
+    "synopsis": "At a British boys' school, a quiet, openly gay student is seated beside a friendly rugby player a year above. Their easy friendship deepens into something neither expected, told with great tenderness and small fluttering details."
+  },
+  {
+    "slug": "laura-dean",
+    "title": "Laura Dean Keeps Breaking Up with Me",
+    "creators": [
+      "Mariko Tamaki",
+      "Rosemary Valero-O'Connell"
+    ],
+    "year": 2019,
+    "genres": [
+      "Romance",
+      "Drama",
+      "Slice of Life"
+    ],
+    "olWork": "OL19914053W",
+    "coverId": 15093329,
+    "rating": 8.7,
+    "ratingCount": 6,
+    "length": "Standalone",
+    "synopsis": "A teenager in Berkeley is thrilled and miserable dating the most popular girl at school, who keeps dumping her and returning. Meanwhile a real friend needs her. A beautifully drawn look at what love should not cost."
+  },
+  {
+    "slug": "this-one-summer",
+    "title": "This One Summer",
+    "creators": [
+      "Mariko Tamaki",
+      "Jillian Tamaki"
+    ],
+    "year": 2014,
+    "genres": [
+      "Drama",
+      "Slice of Life"
+    ],
+    "olWork": "OL17094879W",
+    "coverId": 15162176,
+    "rating": 8.0,
+    "ratingCount": 13,
+    "length": "Standalone",
+    "synopsis": "Two girls who meet every year at a lake cottage find this summer different, with tense parents and older teenagers' troubles nearby. Rendered in deep indigo, it captures the uneasy edge between childhood and what comes next."
+  },
+  {
+    "slug": "american-born-chinese",
+    "title": "American Born Chinese",
+    "creators": [
+      "Gene Luen Yang"
+    ],
+    "year": 2006,
+    "genres": [
+      "Comedy",
+      "Fantasy",
+      "Drama"
+    ],
+    "olWork": "OL8994750W",
+    "coverId": 6712856,
+    "rating": 8.0,
+    "ratingCount": 25,
+    "length": "Standalone",
+    "synopsis": "Three stories run side by side: a boy longing to fit in at school, the legendary Monkey King and a teenager mortified by his cousin's visit. Their surprising convergence speaks frankly about identity and shame."
+  },
+  {
+    "slug": "boxers",
+    "title": "Boxers",
+    "creators": [
+      "Gene Luen Yang"
+    ],
+    "year": 2013,
+    "genres": [
+      "History",
+      "War",
+      "Drama"
+    ],
+    "olWork": "OL17332999W",
+    "coverId": 7411146,
+    "rating": 7.2,
+    "ratingCount": 5,
+    "length": "Volume 1 of 2",
+    "synopsis": "In late nineteenth-century China, a village boy who has watched foreigners and their converts abuse his neighbors learns to call on the old gods. His uprising begins as justice and grows steadily harder to defend."
+  },
+  {
+    "slug": "fun-home",
+    "title": "Fun Home: A Family Tragicomic",
+    "creators": [
+      "Alison Bechdel"
+    ],
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Psychological"
+    ],
+    "olWork": "OL1835957W",
+    "coverId": 12366765,
+    "rating": 8.1,
+    "ratingCount": 56,
+    "length": "Standalone",
+    "synopsis": "The author revisits a childhood beside the family funeral home and a meticulous, distant father who died soon after she came out. Layered with literary allusion, the memoir keeps circling the question of who he really was."
+  },
+  {
+    "slug": "best-we-could-do",
+    "title": "The Best We Could Do",
+    "creators": [
+      "Thi Bui"
+    ],
+    "year": 2017,
+    "genres": [
+      "History",
+      "War",
+      "Drama"
+    ],
+    "olWork": "OL19668251W",
+    "coverId": 8781760,
+    "rating": 9.0,
+    "ratingCount": 14,
+    "length": "Standalone",
+    "synopsis": "Becoming a mother sends the author back through her parents' lives in Vietnam and the family's escape by boat. Washed in rust-orange, this memoir weighs what parents endure against what their children inherit."
+  },
+  {
+    "slug": "they-called-us-enemy",
+    "title": "They Called Us Enemy",
+    "creators": [
+      "George Takei",
+      "Justin Eisinger",
+      "Steven Scott",
+      "Harmony Becker"
+    ],
+    "year": 2019,
+    "genres": [
+      "History",
+      "War",
+      "Family"
+    ],
+    "olWork": "OL19880287W",
+    "coverId": 10552030,
+    "rating": 8.2,
+    "ratingCount": 19,
+    "length": "Standalone",
+    "synopsis": "The actor recalls being five years old when his family was forced from their home into camps for Japanese Americans. A child's sense of adventure sits beside an adult's understanding of what his parents suffered."
+  },
+  {
+    "slug": "march",
+    "title": "March: Book One",
+    "creators": [
+      "John Lewis",
+      "Andrew Aydin",
+      "Nate Powell"
+    ],
+    "year": 2013,
+    "genres": [
+      "History",
+      "Drama"
+    ],
+    "olWork": "OL18143575W",
+    "coverId": 9245189,
+    "rating": 8.9,
+    "ratingCount": 21,
+    "length": "Volume 1 of 3",
+    "synopsis": "A civil rights leader and congressman looks back from an Alabama farm boyhood to the lunch counter sit-ins of Nashville. Vivid black and white art makes the training, fear and discipline of nonviolent protest immediate."
+  },
+  {
+    "slug": "palestine",
+    "title": "Palestine",
+    "creators": [
+      "Joe Sacco"
+    ],
+    "year": 1996,
+    "genres": [
+      "Documentary",
+      "History",
+      "War"
+    ],
+    "olWork": "OL5876901W",
+    "coverId": 791627,
+    "rating": 7.0,
+    "ratingCount": 4,
+    "length": "Standalone",
+    "synopsis": "A cartoonist spends weeks in the West Bank and Gaza in the early 1990s, listening to people describe life under occupation. Dense, restless drawings put the reporter's own doubts and blunders on the page too."
+  },
+  {
+    "slug": "pyongyang",
+    "title": "Pyongyang: A Journey in North Korea",
+    "creators": [
+      "Guy Delisle"
+    ],
+    "year": 2005,
+    "genres": [
+      "Documentary",
+      "Comedy"
+    ],
+    "olWork": "OL16026699W",
+    "coverId": 6873537,
+    "rating": 7.4,
+    "ratingCount": 19,
+    "length": "Standalone",
+    "synopsis": "A Canadian animator sent to work in North Korea is escorted everywhere by guides and translators. His deadpan sketches of monuments, empty hotels and official enthusiasm add up to a wry, unnerving travel diary."
+  },
+  {
+    "slug": "photographer",
+    "title": "The Photographer",
+    "creators": [
+      "Emmanuel Guibert",
+      "Didier Lefèvre",
+      "Frédéric Lemercier"
+    ],
+    "year": 2009,
+    "genres": [
+      "Documentary",
+      "War",
+      "Adventure"
+    ],
+    "olWork": "OL14993217W",
+    "coverId": 6301331,
+    "rating": null,
+    "ratingCount": 1,
+    "length": "Standalone",
+    "synopsis": "In 1986 a French photojournalist crosses into Soviet-occupied Afghanistan with a Doctors Without Borders team. His real contact sheets are woven between drawn panels, recording a punishing journey and the medicine practiced at the end of it."
+  },
+  {
+    "slug": "aya",
+    "title": "Aya",
+    "creators": [
+      "Marguerite Abouet",
+      "Clément Oubrerie"
+    ],
+    "year": 2007,
+    "genres": [
+      "Comedy",
+      "Romance",
+      "Slice of Life"
+    ],
+    "olWork": "OL8914841W",
+    "coverId": 943968,
+    "rating": null,
+    "ratingCount": 2,
+    "length": null,
+    "synopsis": "In late 1970s Ivory Coast, a level-headed young woman wants to become a doctor while her friends chase nights out and boyfriends. A warm, colorful neighborhood comedy full of gossip, family schemes and complications."
+  },
+  {
+    "slug": "rabbi-cat",
+    "title": "The Rabbi's Cat",
+    "creators": [
+      "Joann Sfar"
+    ],
+    "year": 2005,
+    "genres": [
+      "Comedy",
+      "Fantasy",
+      "History"
+    ],
+    "olWork": "OL5736839W",
+    "coverId": 226917,
+    "rating": 7.0,
+    "ratingCount": 6,
+    "length": null,
+    "synopsis": "In 1930s Algiers, a rabbi's cat swallows a parrot and gains the power of speech, which he uses mainly to lie and argue theology. A loose, witty fable about faith, family and a changing Jewish community."
+  },
+  {
+    "slug": "chicken-with-plums",
+    "title": "Chicken with Plums",
+    "creators": [
+      "Marjane Satrapi"
+    ],
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Music",
+      "Romance"
+    ],
+    "olWork": "OL5735184W",
+    "coverId": 6300958,
+    "rating": null,
+    "ratingCount": 1,
+    "length": "Standalone",
+    "synopsis": "In 1958 Tehran, a celebrated musician finds his beloved instrument broken and, unable to replace its sound, takes to his bed to die. The final days unfold memories of love, family and regret with rueful humor."
+  },
+  {
+    "slug": "logicomix",
+    "title": "Logicomix",
+    "creators": [
+      "Apostolos Doxiadis",
+      "Christos Papadimitriou",
+      "Alecos Papadatos",
+      "Annie Di Donna"
+    ],
+    "year": 2009,
+    "genres": [
+      "History",
+      "Drama",
+      "Psychological"
+    ],
+    "olWork": "OL965998W",
+    "coverId": 6285319,
+    "rating": 8.4,
+    "ratingCount": 28,
+    "length": "Standalone",
+    "synopsis": "Bertrand Russell's lifelong search for the foundations of mathematics becomes an adventure of obsession, war and fear of madness. Its Greek creators appear too, debating how to tell the story of some very difficult ideas."
+  },
+  {
+    "slug": "sabrina",
+    "title": "Sabrina",
+    "creators": [
+      "Nick Drnaso"
+    ],
+    "year": 2018,
+    "genres": [
+      "Mystery",
+      "Psychological",
+      "Thriller"
+    ],
+    "olWork": "OL19485974W",
+    "coverId": 8758495,
+    "rating": 7.5,
+    "ratingCount": 4,
+    "length": "Standalone",
+    "synopsis": "A young woman disappears, and her grieving boyfriend goes to stay with an old friend in the military. As conspiracy theorists seize on the case, flat, quiet panels build a chilling portrait of modern paranoia."
+  },
+  {
+    "slug": "asterios",
+    "title": "Asterios Polyp",
+    "creators": [
+      "David Mazzucchelli"
+    ],
+    "year": 2009,
+    "genres": [
+      "Drama",
+      "Romance",
+      "Psychological"
+    ],
+    "olWork": "OL8134931W",
+    "coverId": 5984628,
+    "rating": 8.5,
+    "ratingCount": 17,
+    "length": "Standalone",
+    "synopsis": "A lauded architect who has never built anything loses his apartment to fire and takes a bus as far as his cash allows. Color and line shift with each character as he reexamines his marriage and himself."
+  },
+  {
+    "slug": "ghost-world",
+    "title": "Ghost World",
+    "creators": [
+      "Daniel Clowes"
+    ],
+    "year": 1997,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Slice of Life"
+    ],
+    "olWork": "OL5735251W",
+    "coverId": 791370,
+    "rating": 7.1,
+    "ratingCount": 19,
+    "length": "Standalone",
+    "synopsis": "Two sharp, bored best friends drift through the summer after high school, mocking the oddballs of their faded town. Under the sarcasm, plans for the future are quietly pulling them apart."
+  },
+  {
+    "slug": "jimmy",
+    "title": "Jimmy Corrigan, the Smartest Kid on Earth",
+    "creators": [
+      "Chris Ware"
+    ],
+    "year": 2000,
+    "genres": [
+      "Drama",
+      "Psychological"
+    ],
+    "olWork": "OL2841431W",
+    "coverId": 229234,
+    "rating": 6.9,
+    "ratingCount": 11,
+    "length": "Standalone",
+    "synopsis": "A painfully shy middle-aged man receives a letter from the father he has never met and goes to see him. Meticulous, inventive pages move between that awkward weekend and a lonely boyhood generations earlier."
+  },
+  {
+    "slug": "here",
+    "title": "Here",
+    "creators": [
+      "Richard McGuire"
+    ],
+    "year": 2014,
+    "genres": [
+      "History",
+      "Drama"
+    ],
+    "olWork": "OL17321997W",
+    "coverId": 13438463,
+    "rating": 9.0,
+    "ratingCount": 8,
+    "length": "Standalone",
+    "synopsis": "Every spread shows the same corner of one room, with windows opening onto other years from deep prehistory to the far future. Small family moments gather into a surprisingly moving meditation on time."
+  },
+  {
+    "slug": "arrival",
+    "title": "The Arrival",
+    "creators": [
+      "Shaun Tan"
+    ],
+    "year": 2006,
+    "genres": [
+      "Fantasy",
+      "Drama",
+      "Family"
+    ],
+    "olWork": "OL5934430W",
+    "coverId": 1230299,
+    "rating": 9.6,
+    "ratingCount": 11,
+    "length": "Standalone",
+    "synopsis": "Without a single word, a man leaves his family for a new country where the writing, food and animals are baffling. Sepia drawings like old photographs make the immigrant's confusion and hope universal."
+  },
+  {
+    "slug": "daytripper",
+    "title": "Daytripper",
+    "creators": [
+      "Fábio Moon",
+      "Gabriel Bá"
+    ],
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Fantasy",
+      "Romance"
+    ],
+    "olWork": "OL16096270W",
+    "coverId": 6927903,
+    "rating": 8.0,
+    "ratingCount": 8,
+    "length": "Standalone",
+    "synopsis": "A Brazilian obituary writer who dreams of being a novelist is visited at different ages, at moments that shape his life. Each chapter turns on mortality, and together they ask what makes days count."
+  },
+  {
+    "slug": "essex-county",
+    "title": "Essex County",
+    "creators": [
+      "Jeff Lemire"
+    ],
+    "year": 2009,
+    "genres": [
+      "Drama",
+      "Sports",
+      "Slice of Life"
+    ],
+    "olWork": "OL22373595W",
+    "coverId": 10455348,
+    "rating": 9.7,
+    "ratingCount": 6,
+    "length": "Standalone",
+    "synopsis": "Linked stories from a rural Ontario farming community follow an orphaned boy, two aging hockey-playing brothers and a traveling nurse. Spare, scratchy art finds the grief and tenderness that connect them across generations."
+  },
+  {
+    "slug": "stitches",
+    "title": "Stitches",
+    "creators": [
+      "David Small"
+    ],
+    "year": 2009,
+    "genres": [
+      "Drama",
+      "Psychological"
+    ],
+    "olWork": "OL2979890W",
+    "coverId": 6294568,
+    "rating": 7.4,
+    "ratingCount": 10,
+    "length": "Standalone",
+    "synopsis": "A boy raised in a silent, angry household wakes from an operation barely able to speak, with no one telling him why. This stark memoir uses fluid gray washes to show a childhood and a way out."
+  },
+  {
+    "slug": "cant-we-talk",
+    "title": "Can't We Talk About Something More Pleasant?",
+    "creators": [
+      "Roz Chast"
+    ],
+    "year": 2014,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "olWork": "OL17071444W",
+    "coverId": 7312632,
+    "rating": 8.8,
+    "ratingCount": 5,
+    "length": "Standalone",
+    "synopsis": "A New Yorker cartoonist chronicles the last years of her very elderly parents, who would much rather not discuss what is coming. Cartoons, notes and photos make an honest, anxious and frequently hilarious memoir."
+  },
+  {
+    "slug": "hark",
+    "title": "Hark! A Vagrant",
+    "creators": [
+      "Kate Beaton"
+    ],
+    "year": 2011,
+    "genres": [
+      "Comedy",
+      "History"
+    ],
+    "olWork": "OL16420202W",
+    "coverId": 7414668,
+    "rating": 8.2,
+    "ratingCount": 18,
+    "length": "Standalone",
+    "synopsis": "Historical figures, literary heroines and old book covers get gleefully taken apart in short, loose-lined strips. Napoleon, the Brontës and Canadian politicians all receive the same affectionate irreverence, with notes explaining the joke's source."
+  },
+  {
+    "slug": "ducks",
+    "title": "Ducks: Two Years in the Oil Sands",
+    "creators": [
+      "Kate Beaton"
+    ],
+    "year": 2022,
+    "genres": [
+      "Drama",
+      "History",
+      "Slice of Life"
+    ],
+    "olWork": "OL27043624W",
+    "coverId": 12554333,
+    "rating": 9.2,
+    "ratingCount": 8,
+    "length": "Standalone",
+    "synopsis": "To pay off student loans, a young woman from Cape Breton takes work at Alberta's remote oil camps. Her memoir records the money, loneliness, camaraderie and harassment of a place most people never see."
+  },
+  {
+    "slug": "my-favorite-thing",
+    "title": "My Favorite Thing Is Monsters",
+    "creators": [
+      "Emil Ferris"
+    ],
+    "year": 2017,
+    "genres": [
+      "Mystery",
+      "Horror",
+      "History"
+    ],
+    "olWork": "OL17929982W",
+    "coverId": 8263418,
+    "rating": 9.7,
+    "ratingCount": 6,
+    "length": "Volume 1 of 2",
+    "synopsis": "In 1960s Chicago, a ten-year-old who sees herself as a werewolf investigates the death of her upstairs neighbor. Drawn as her ballpoint sketchbook, it moves through monster magazines, family secrets and wartime Germany."
+  },
+  {
+    "slug": "roller-girl",
+    "title": "Roller Girl",
+    "creators": [
+      "Victoria Jamieson"
+    ],
+    "year": 2015,
+    "genres": [
+      "Sports",
+      "Family",
+      "Comedy"
+    ],
+    "olWork": "OL17342469W",
+    "coverId": 11327078,
+    "rating": 8.9,
+    "ratingCount": 54,
+    "length": "Standalone",
+    "synopsis": "A twelve-year-old signs up for roller derby summer camp expecting her best friend to come too, and ends up alone. Bruises, new teammates and a changing friendship make a lively story about sticking with something hard."
+  },
+  {
+    "slug": "pretty-deadly",
+    "title": "Pretty Deadly: The Shrike",
+    "creators": [
+      "Kelly Sue DeConnick",
+      "Emma Ríos"
+    ],
+    "year": 2014,
+    "genres": [
+      "Western",
+      "Fantasy",
+      "Supernatural"
+    ],
+    "olWork": "OL17582507W",
+    "coverId": 7865725,
+    "rating": 6.3,
+    "ratingCount": 6,
+    "length": null,
+    "synopsis": "Death's daughter rides a horse made of smoke through a mythic frontier, seeking vengeance for those who call her. A girl in a feathered cloak and an old blind man carry a story many want."
+  },
+  {
+    "slug": "bitter-root",
+    "title": "Bitter Root: Family Business",
+    "creators": [
+      "David F. Walker",
+      "Chuck Brown",
+      "Sanford Greene"
+    ],
+    "year": 2019,
+    "genres": [
+      "Action",
+      "Horror",
+      "History",
+      "Supernatural"
+    ],
+    "olWork": "OL20150743W",
+    "coverId": 8794907,
+    "rating": null,
+    "ratingCount": 0,
+    "length": null,
+    "synopsis": "During the Harlem Renaissance, a family of monster hunters fights a plague that turns hateful people into literal beasts. Short-handed and arguing over whether to cure or kill, they face something worse than before."
+  },
+  {
+    "slug": "usagi",
+    "title": "Usagi Yojimbo: The Ronin",
+    "creators": [
+      "Stan Sakai"
+    ],
+    "year": 1987,
+    "genres": [
+      "Action",
+      "Adventure",
+      "History"
+    ],
+    "olWork": "OL3407188W",
+    "coverId": 710296,
+    "rating": 8.0,
+    "ratingCount": 4,
+    "length": null,
+    "synopsis": "A masterless rabbit samurai wanders feudal Japan taking bodyguard work and righting wrongs along the way. Clean, lively art and careful attention to folklore make these adventures welcoming to readers of almost any age."
+  },
+  {
+    "slug": "nice-house",
+    "title": "The Nice House on the Lake",
+    "creators": [
+      "James Tynion IV",
+      "Álvaro Martínez Bueno"
+    ],
+    "year": 2022,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Psychological"
+    ],
+    "olWork": "OL25919688W",
+    "coverId": 12705638,
+    "rating": 7.0,
+    "ratingCount": 4,
+    "length": "Volume 1 of 2",
+    "synopsis": "A charismatic friend invites people from across his life to a luxurious lakeside house for a week. Soon after they arrive, the news shows the world ending, and their host owes them some very strange explanations."
+  },
+  {
+    "slug": "kent-state",
+    "title": "Kent State: Four Dead in Ohio",
+    "creators": [
+      "Derf Backderf"
+    ],
+    "year": 2020,
+    "genres": [
+      "History",
+      "Documentary"
+    ],
+    "olWork": "OL21875930W",
+    "coverId": 10485730,
+    "rating": null,
+    "ratingCount": 1,
+    "length": "Standalone",
+    "synopsis": "Carefully researched chapters follow several students and a young Guardsman in the days before the 1970 campus shootings. Knowing what is coming makes their ordinary plans, arguments and worries all the harder to read."
+  },
+  {
+    "slug": "berlin",
+    "title": "Berlin: City of Stones",
+    "creators": [
+      "Jason Lutes"
+    ],
+    "year": 2000,
+    "genres": [
+      "History",
+      "Drama",
+      "Romance"
+    ],
+    "olWork": "OL8571227W",
+    "coverId": 944748,
+    "rating": null,
+    "ratingCount": 0,
+    "length": "Volume 1 of 3",
+    "synopsis": "In 1928, an art student arrives in the German capital and meets a world-weary journalist. Around them, ordinary Berliners are pushed toward the extremes of left and right in a patient, richly observed chronicle."
+  },
+  {
+    "slug": "trenches",
+    "title": "It Was the War of the Trenches",
+    "creators": [
+      "Jacques Tardi"
+    ],
+    "year": 1993,
+    "genres": [
+      "War",
+      "History",
+      "Drama"
+    ],
+    "olWork": "OL17556605W",
+    "coverId": 7814808,
+    "rating": null,
+    "ratingCount": 2,
+    "length": "Standalone",
+    "synopsis": "Short, unrelenting episodes put ordinary French soldiers in the mud of the First World War. There are no heroes or grand strategy here, only fear, absurd orders and meticulously drawn ruin."
+  },
+  {
+    "slug": "anyas-ghost",
+    "title": "Anya's Ghost",
+    "creators": [
+      "Vera Brosgol"
+    ],
+    "year": 2011,
+    "genres": [
+      "Supernatural",
+      "Mystery",
+      "Family"
+    ],
+    "olWork": "OL15746656W",
+    "coverId": 6897277,
+    "rating": 7.8,
+    "ratingCount": 27,
+    "length": "Standalone",
+    "synopsis": "A self-conscious teenager falls down a well and meets the ghost of a girl who died there long ago. Her new friend helps with tests and crushes, until the help begins to feel like something else."
+  },
+  {
+    "slug": "beautiful-darkness",
+    "title": "Beautiful Darkness",
+    "creators": [
+      "Fabien Vehlmann",
+      "Kerascoët"
+    ],
+    "year": 2014,
+    "genres": [
+      "Horror",
+      "Fantasy",
+      "Psychological"
+    ],
+    "olWork": "OL20189861W",
+    "coverId": 8838772,
+    "rating": null,
+    "ratingCount": 0,
+    "length": "Standalone",
+    "synopsis": "Tiny, sweet-looking people are forced out into the forest and must learn to survive among insects, birds and one another. Lovely watercolors sit against startling cruelty in this dark French fable meant for grown readers."
+  }
+]

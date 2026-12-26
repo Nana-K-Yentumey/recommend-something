@@ -1,6 +1,5 @@
 // Mirrored by app/src/lib/api.ts. Keep the two in sync.
-export type MediaType = "movie" | "series" | "anime" | "manga" | "book";
-export type RequestType = MediaType | "any";
+export type MediaType = "movie" | "series" | "anime" | "manga" | "comic" | "book";
 
 export interface MediaLink {
   label: string;
@@ -33,19 +32,33 @@ export interface Trailer {
   thumbnailUrl: string;
 }
 
+export interface PoolFilters {
+  /** Canonical genre -> how much the user likes it; 1 when absent. */
+  weights: Record<string, number>;
+  /** Ids that won't be picked, so a source can tell when it needs fresh titles. */
+  exclude: ReadonlySet<string>;
+  /** TMDB provider ids. Movies and series only. */
+  services: number[];
+}
+
 export interface Source {
   types: MediaType[];
   /**
-   * Cheap candidates: length is null and links is empty.
-   * deadline (epoch ms) is when the whole request must be done; pass it to
-   * every fetchJson call.
+   * Cheap candidates: length and links may still be missing, and excluded ids
+   * may still be present. genres means "any of"; a source that has none of
+   * them doesn't filter. deadline (epoch ms) is when the pool must be done;
+   * pass it to every fetchJson call.
    */
   fetchPool(
     type: MediaType,
     genres: string[],
     region: string,
-    deadline: number
+    deadline: number,
+    filters: PoolFilters
   ): Promise<MediaItem[]>;
-  /** Fills in length and links for the one item that was picked. */
-  hydrate(item: MediaItem, region: string, deadline: number): Promise<MediaItem>;
+  /**
+   * Fills in length and links for the one item that was picked. Null means
+   * the title turned out to be unusable, so another should be picked.
+   */
+  hydrate(item: MediaItem, region: string, deadline: number): Promise<MediaItem | null>;
 }

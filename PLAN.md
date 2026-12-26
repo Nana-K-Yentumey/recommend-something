@@ -3,12 +3,12 @@
 Goal: tap one button, get ONE movie, series, anime, manga, comic or book
 matched to your taste, plus where to find it. Android on Google Play first.
 
-Stack: Expo SDK 58 + Expo Router on the phone (AsyncStorage for saved titles
-and ready picks; Zustand joins in Phase 4), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
+Stack: Expo SDK 58 + Expo Router on the phone (AsyncStorage for
+everything the user saves or chooses), one AWS Lambda (Node 24, Function URL, SAM + esbuild) holding the
 API keys. Sources: TMDB (movies, series; JustWatch credit), AniList (anime,
-manga, manhwa, manhua; ~30 req/min), Open Library (books, with ratings),
-Google Books (fallback for books, and comic details; ~1,000 req/day reported,
-not documented).
+manga, manhwa, manhua; ~30 req/min), Open Library (books, with ratings,
+and comic covers), Google Books (fallback for books; ~1,000 req/day reported,
+not documented), and our own list of comics.
 
 ## In parallel, start now
 
@@ -55,11 +55,9 @@ Library's subject tags are unreliable.
       MANHUA on the card instead of MANGA. Can ship first.
 - [x] Create a Google Books API key (anonymous requests get 429) and add it
       as a `NoEcho` SAM parameter, like `TmdbToken`.
-- [ ] Trial with the key: retest `q=dune`; check ISBN lookups for about 30
-      comic series return large covers and synopses; check whether a country
-      parameter fixes region-specific buy links (the Lambda runs in
-      eu-west-1); measure how often ratings are present. If ISBN lookups
-      fail, rethink the comic source before building it.
+- [x] Trial the comic sources with real series. Open Library matched 20 of 20
+      with covers and ratings; Google Books had large covers for 13. So comics
+      use Open Library, and no Google Books client is shared.
 - [x] Move `cleanText` to a shared module for Google's HTML synopses.
 - [x] Source for `book` behind the `fetchPool`/`hydrate` interface. Changed
       from Google Books to Open Library with Google Books as the fallback,
@@ -69,37 +67,40 @@ Library's subject tags are unreliable.
       (`api/src/sources/books.ts`): it allows identified apps 3 requests a
       second instead of 1. It is a stack parameter read from `.env.local`, so
       the address stays out of this public repository.
-- [ ] Google Books client shared by books and comics (split it out of
-      `books.ts` when comics need it).
-- [ ] Comic seed list (`api/src/sources/comics.json`, 150 to 300 series):
-      title, creators, year, canonical genres, ISBN-13 of volume 1. Start
-      from award winners (Eisner, Harvey) and well-known classics.
-- [ ] Comic source: `fetchPool` filters the seed by genre with no network
-      call; `hydrate` looks up the ISBN on Google Books for cover, synopsis,
-      buy, preview and Google Books links.
-- [ ] Tests that every seed entry has a valid ISBN-13 checksum, known
-      canonical genres and a unique id; manual `npm run check-comics` that
-      flags seed entries Google Books no longer resolves or that lack a cover.
+- [x] Comic list (`api/src/sources/comics.json`): 102 series and graphic
+      novels, each volume 1 or complete, with our own synopses and an Open
+      Library work and cover checked by hand. Smaller than the 150 to 300
+      first planned, because every entry is reviewed by eye; add more any time.
+- [x] Comic source: picks from the list with no network call, so it can't fail
+      and takes a few milliseconds.
+- [x] Tests that every comic has canonical genres and a unique id, and a manual
+      `npm run check-comics` that finds works or covers Open Library has lost.
 - [x] Keep two picks ready on the phone, so a tap doesn't wait for the API
       (`app/src/lib/ready-picks.ts`). Tested on a phone.
-- [ ] In-memory cache per source (a few minutes) to protect AniList and
-      Books quotas. Log how often it is used, to tune the time.
-- [ ] Pick pages within the real page count (TMDB `total_pages`, AniList
-      `pageInfo.lastPage`) to remove the page-1 bias.
+- [x] In-memory cache of candidate titles (`api/src/cache.ts`): 10 minutes, up
+      to 3 pages for each search, never Google Books data. No hit logging: it
+      is only worth adding if a source starts limiting us.
+- [x] Pick pages within the real page count, to remove the page-1 bias. AniList
+      only reports it correctly for a page past the end, so it is learnt there.
 - [x] Books in the app: "View on Google Books" link and Google attribution on
       the card, details and About screens, per the Google Books branding
       guidelines.
-- [ ] Deploy the Open Library contact and rerun `npm run smoke`.
-- [ ] AniList limit: on a 429, wait as long as `Retry-After` says, and serve
-      another type when the request was for "any".
-- [ ] Type chips on the home screen: Anything, Watch (movie, series, anime)
-      and Read (manga, comic, book). Changing the chip drops ready picks of
+- [x] Deploy the Open Library contact and rerun `npm run smoke`.
+- [x] AniList limit: on a 429, wait as long as `Retry-After` says. When any
+      source fails, another of the user's types is served instead.
+- [x] Type chips on the home screen: anything, watch (movie, series, anime)
+      and read (manga, comic, book). Changing the chip drops ready picks of
       the wrong type.
-- [ ] "Search the web" link, built from the title and year, for titles with
+- [x] "Search the web" link, built from the title and year, for titles with
       nowhere to stream, rent, buy or read.
-- [ ] Check 50 anime and manga picks for adult titles; repeat every release.
-- [ ] Add `comic` to the app's types, with its link labels, and to
-      `QUICK_TYPES` in `ready-picks.ts` if it is fast.
+- [x] Check anime and manga picks for adult titles: none in 92, in a run of 160
+      picks of every type on December 26, 2026. Repeat every release.
+- [x] Add `comic` to the app's types, as one of the quick ones.
+- [x] Skip sequels and later seasons of anime and manga: they are no place to
+      start. TMDB and Open Library don't say which titles are sequels.
+- [x] Fix the lookup of a book's English edition, which never worked: the
+      request left out a field Open Library needs, so some books had a foreign
+      title.
 
 Done when: `book` and `comic` each return an item with cover, synopsis and a
 link to its source; a comic is always volume 1 of its series; and "any" can
@@ -136,9 +137,14 @@ three round buttons: `details`, `trailer` (only when there is one) and
       grouped by stream, rent, buy or read, the source link and its
       attribution.
 - [x] Trailer: plays in YouTube's own player (embedded, not downloaded).
+- [x] Trailer picture on Android: the player had no height, so only the sound
+      came through. Fixed and seen working on the phone on December 26, 2026.
 - [x] Save: bookmark button stores the item on the phone (AsyncStorage);
       Saved screen lists and removes them. Pulled forward from Phase 5.
 - [x] Restyle the About screen to match.
+- [x] Second pass, with Phase 4: a deck of cards with the next picks' colours
+      showing underneath, the front card tossed away by "another one", the
+      Gabarito typeface, and colour from the poster kept visible.
 
 Done when: every screen uses the tokens and shared components, with no
 one-off colours or sizes left in screen files; the card renders correctly
@@ -147,37 +153,51 @@ and saved titles survive an app restart.
 
 ## Phase 4: Taste profile
 
-- [ ] First-run screens: pick types, then at least 3 canonical genres for each.
-- [ ] Favourites screen (can be skipped): search and pick up to 5 titles.
-      Needs `GET /search?type=&q=` in the API, for every source. A
-      favourite's genres start with a higher weight.
-- [ ] Region: use the phone's, ask once if it has none, and let settings
-      change it. Needs `GET /regions` in the API.
-- [ ] Profile in Zustand + AsyncStorage; settings screen to edit it, with a
-      reset button that asks first. Editing it drops the ready picks. Version
-      the stored profile, so later changes can migrate it.
-- [ ] API accepts `types: MediaType[]`; app sends the profile with each
-      request. Lambda stays stateless; no accounts, no database.
+- [x] Taste tab: types, favourite genres, streaming services and region, saved
+      as they are tapped, with a reset that asks first. It replaces the
+      first-run screens: the first tap gives a pick with no questions, and
+      everything here is optional. One list of genres covers all types, instead
+      of at least 3 for each.
+- [x] Types that have none of the chosen genres are left out, so choosing only
+      Mecha gives only anime and manga.
+- [x] "Where do you watch?": movies and series only from the chosen services.
+      New, because picks on services you don't have are the most common
+      complaint about similar apps. Needs `GET /services` in the API.
+- [x] Region: the phone's, changeable in the taste tab. The list of countries
+      is in the app (`app/src/lib/regions.ts`), so no `GET /regions`.
+- [x] Editing the taste drops ready picks that no longer fit.
+- [x] API accepts `types`; the app sends the taste with each request. The
+      Lambda stays stateless; no accounts, no database.
+- [x] Keep the app's own small store (`app/src/lib/stored.ts`) instead of adding
+      Zustand, whose storage add-on can lose a change made before it has read
+      what is stored.
+
+Cut: the favourites search. It needed a search of every source and a screen of
+its own, and saving a title already does its job: a saved title's genres come up
+more often.
 
 Done when: choosing only anime + Mecha gives only Mecha anime, and choices
 survive an app restart.
 
 ## Phase 5: Feedback, scoring, no repeats
 
-- [ ] Card feedback: Starting it, Seen it, Not interested, in the Phase 3 card style.
-      Each adjusts local genre weights, within limits so no genre disappears
-      or takes over.
-- [ ] History screen: Saved, Started, Seen and Not interested, each with an
-      undo that makes the title available again.
-- [ ] App sends the last ~200 shown IDs; API excludes them from the pool. The
-      ready picks count as shown, or two could repeat.
-- [ ] API scores pool items by genre match, rating and popularity percentile,
-      then picks at random among the top few. Titles recommended from a
-      favourite, or sharing its genres, score higher.
-- [ ] Fallback when filtering leaves nothing: relax the rating floors, then
-      drop the genres, then use the source's popular list.
-- [ ] Tests for the scoring: excluded titles never return, a heavier genre
-      wins more often, and the fallback runs.
+- [x] Card feedback: "seen it" and "not for me". Each moves on to the next pick
+      and adjusts genre weights, within limits so no genre disappears or takes
+      over. No "starting it": save already covers it.
+- [x] A back button for the pick before, which also undoes its mark.
+- [x] History, next to saved titles: the last 100 picks, with an undo that makes
+      a title available again and takes back its effect on the weights.
+- [x] Titles marked seen or not for me never come back. Others stay away for
+      the next 100 picks. The app sends up to 500 ids to leave out, and checks
+      the answer itself.
+- [x] API picks at random, weighted by rating, genre weights and a little by
+      popularity (`api/src/pick.ts`). Simpler than the ranked score first
+      planned: there is too little feedback per person to tune one.
+- [x] When filtering leaves nothing: another page, then lower rating floors,
+      then another type. Chosen genres, services and hidden titles are never
+      dropped silently; the app says to choose fewer limits.
+- [x] Tests for the scoring: excluded titles never return, a heavier genre wins
+      more often, and the fallback runs.
 
 Done when: 30 taps in a row give no repeats, and results lean toward liked
 genres.
@@ -185,16 +205,18 @@ genres.
 ## Phase 6: Release readiness
 
 - [ ] Move to a development build (`expo-dev-client`, EAS).
-- [ ] Real app name, Android package ID, slug, scheme, icon and splash. The
-      package ID can't change after the first Play upload.
-- [ ] Privacy policy and Play Data safety form. The app has no accounts, but it
-      does send data to our API: the region and the requested type today, the
-      taste profile (Phase 4) and shown IDs (Phase 5) later.
-- [ ] Decide how long a saved Google Books title may be kept: its terms limit
-      storage to the response's cache header, and saved titles have no expiry.
-- [ ] Clearer error states, loading skeletons, accessibility labels, 48 dp
-      touch targets, and a vibration on the main button (`expo-haptics`).
-- [ ] API hardening: reject bodies over 64 KB and cap the shown IDs.
+- [x] App name, slug, scheme, icon and splash.
+- [ ] Android package ID, which can't change after the first Play upload.
+- [x] Privacy policy: [PRIVACY.md](PRIVACY.md).
+- [ ] Play Data safety form, matching the privacy policy.
+- [x] Saved Google Books titles are stored as little more than a title and a
+      link, because Google limits how long its results may be kept.
+- [x] Errors keep the card on screen and say what to do; accessibility labels
+      and announcements; 48 dp touch targets; haptics on Android. No loading
+      skeleton: a pick is nearly always ready, and otherwise the last card stays.
+- [x] API hardening: reject bodies over 64 KB, cap the ids to leave out, limit
+      each address to 60 requests a minute, and delete logs after 14 days.
+- [x] App tests (`npm test` in `app/`), run by CI.
 - [ ] Soak test: 50 taps on Wi-Fi and 50 on mobile data, with no crashes or
       repeats.
 - [ ] Play listing: icon, feature graphic, screenshots and descriptions.

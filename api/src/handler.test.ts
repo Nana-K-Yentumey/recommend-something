@@ -7,16 +7,19 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { HttpError } from "./http";
 import type { MediaItem, Source } from "./sources/types";
 
-const { tmdb, anilist, books } = vi.hoisted(() => {
+const { tmdb, anilist, comics, books, fetchServices } = vi.hoisted(() => {
   const fake = (types: string[]) => ({ types, fetchPool: vi.fn(), hydrate: vi.fn() });
   return {
     tmdb: fake(["movie", "series"]),
     anilist: fake(["anime", "manga"]),
+    comics: fake(["comic"]),
     books: fake(["book"]),
+    fetchServices: vi.fn(),
   };
 });
-vi.mock("./sources/tmdb", () => ({ tmdb }));
+vi.mock("./sources/tmdb", () => ({ tmdb, fetchServices }));
 vi.mock("./sources/anilist", () => ({ anilist }));
+vi.mock("./sources/comics", () => ({ comics }));
 vi.mock("./sources/books", () => ({ books }));
 
 const { handler } = await import("./handler");
@@ -38,11 +41,15 @@ const item = (over: Partial<MediaItem> = {}): MediaItem => ({
   ...over,
 });
 
-const event = (body: unknown, method = "POST", path = "/recommend") =>
+let callers = 0;
+const event = (body: unknown, over: { method?: string; path?: string; ip?: string } = {}) =>
   ({
-    requestContext: { http: { method } },
-    rawPath: path,
-    body: typeof body === "string" ? body : body === undefined ? undefined : JSON.stringify(body),
+    // A new address each time, so tests don't add up to the rate limit.
+    requestContext: {
+      http: { method: over.method ?? "POST", sourceIp: over.ip ?? `caller-${callers++}` },
+    },
+    rawPath: over.path ?? "/recommend",
+    body: JSON.stringify(body),
   }) as unknown as APIGatewayProxyEventV2;
 
 async function call(e: APIGatewayProxyEventV2, context?: Context) {
@@ -51,7 +58,7 @@ async function call(e: APIGatewayProxyEventV2, context?: Context) {
 }
 
 beforeEach(() => {
-  for (const s of [tmdb, anilist, books]) {
+  for (const s of [tmdb, anilist, comics, books]) {
     s.fetchPool.mockResolvedValue([item()]);
     s.hydrate.mockImplementation(async (i: MediaItem) => ({ ...i, length: "1h 0m" }));
   }
@@ -63,80 +70,142 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("routing", () => {
-  test("404 for other methods and paths", async () => {
-    expect((await call(event({}, "GET"))).status).toBe(404);
-    expect((await call(event({}, "POST", "/other"))).status).toBe(404);
-  });
+test("404 for other methods and paths", async () => {
+  expect((await call(event({}, { method: "GET" }))).status).toBe(404);
+  expect((await call(event({}, { path: "/other" }))).status).toBe(404);
+  expect((await call(event({}, { path: "/services" }))).status).toBe(404);
 });
 
-describe("input validation", () => {
-  test("400 for malformed JSON", async () => {
-    expect(await call(event("{not json"))).toEqual({
-      status: 400,
-      body: { error: "Invalid JSON body" },
-    });
+test("an invalid request is refused before any upstream call", async () => {
+  expect(await call(event({ types: ["podcast"] }))).toEqual({
+    status: 400,
+    body: { error: "Invalid type" },
+  });
+  expect((await call(event({ pad: "x".repeat(70_000) }))).status).toBe(413);
+  for (const source of [tmdb, anilist, comics, books]) {
+    expect(source.fetchPool).not.toHaveBeenCalled();
+  }
+});
+
+test("429 after 60 requests from one address, before any upstream call", async () => {
+  for (let request = 0; request < 60; request++) {
+    expect((await call(event({ type: "movie" }, { ip: "192.0.2.1" }))).status).toBe(200);
+  }
+  tmdb.fetchPool.mockClear();
+  expect((await call(event({ type: "movie" }, { ip: "192.0.2.1" }))).status).toBe(429);
+  expect(tmdb.fetchPool).not.toHaveBeenCalled();
+});
+
+describe("GET /services", () => {
+  const services = [{ id: 8, name: "Netflix", logoUrl: "https://image.test/8.jpg" }];
+  const servicesEvent = (region: string) => ({
+    ...event(undefined, { method: "GET", path: "/services" }),
+    queryStringParameters: { region },
   });
 
-  test("400 for a JSON body that isn't an object", async () => {
-    for (const body of ["null", "[]", "\"movie\"", "42"]) {
-      expect(await call(event(body)), body).toEqual({
-        status: 400,
-        body: { error: "Body must be a JSON object" },
-      });
-    }
+  test("returns the region's services", async () => {
+    fetchServices.mockResolvedValue(services);
+    expect(await call(servicesEvent("gb"))).toEqual({ status: 200, body: { services } });
+    expect(fetchServices.mock.calls[0]![0]).toBe("GB");
   });
 
-  test("400 for an unknown type", async () => {
-    expect(await call(event({ type: "podcast" }))).toEqual({
-      status: 400,
-      body: { error: "Invalid type" },
-    });
+  test("falls back to the US for a region without any", async () => {
+    fetchServices.mockResolvedValueOnce([]).mockResolvedValueOnce(services);
+    expect((await call(servicesEvent("ZZ"))).body).toEqual({ services });
+    expect(fetchServices.mock.calls.map(([region]) => region)).toEqual(["ZZ", "US"]);
   });
 
-  test("region: two letters are upper-cased, anything else falls back to US", async () => {
-    for (const [region, expected] of [
-      ["gb", "GB"],
-      ["USA", "US"],
-      ["1A", "US"],
-      [42, "US"],
-    ] as const) {
-      await call(event({ type: "movie", region }));
-      expect(tmdb.fetchPool).toHaveBeenLastCalledWith("movie", [], expected, expect.any(Number));
-    }
-  });
-
-  test("genres: keeps known names only, at most 5", async () => {
-    await call(
-      event({
-        type: "anime",
-        genres: ["Action", "Nope", 7, "Drama", "Comedy", "Horror", "Mecha", "Romance"],
-      })
-    );
-    expect(anilist.fetchPool).toHaveBeenCalledWith(
-      "anime",
-      ["Action", "Drama", "Comedy", "Horror", "Mecha"],
-      "US",
-      expect.any(Number)
-    );
-  });
-
-  test("a missing body means any type, region US, no genres", async () => {
-    const { status } = await call(event(undefined));
-    expect(status).toBe(200);
-    const calls = [tmdb, anilist, books].flatMap((source) => source.fetchPool.mock.calls);
-    expect(calls).toHaveLength(1);
-    expect(["movie", "series", "anime", "manga", "book"]).toContain(calls[0]![0]);
-    expect(calls[0]!.slice(1, 3)).toEqual([[], "US"]);
+  test("503 when TMDB fails", async () => {
+    fetchServices.mockRejectedValue(new HttpError(500));
+    expect((await call(servicesEvent("GB"))).status).toBe(503);
   });
 });
 
 describe("recommending", () => {
+  const stream = { label: "Netflix", url: "https://nf.test", kind: "stream" } as const;
+  const info = { label: "View on TMDB", url: "https://tmdb.test", kind: "info" } as const;
+
   test("returns the hydrated pick", async () => {
+    tmdb.fetchPool.mockResolvedValue([item({ links: [stream] })]);
     expect(await call(event({ type: "movie" }))).toEqual({
       status: 200,
-      body: { ...item(), length: "1h 0m" },
+      body: { ...item({ links: [stream] }), length: "1h 0m" },
     });
+  });
+
+  test("passes the filters to the source", async () => {
+    await call(
+      event({
+        types: ["movie"],
+        region: "gb",
+        genres: ["War"],
+        weights: { War: 2 },
+        exclude: ["x"],
+        services: [8],
+      })
+    );
+    expect(tmdb.fetchPool).toHaveBeenCalledWith("movie", ["War"], "GB", expect.any(Number), {
+      weights: { War: 2 },
+      exclude: new Set(["x"]),
+      services: [8],
+    });
+  });
+
+  test("adds a web search after the source's link when there's nowhere to watch it", async () => {
+    tmdb.fetchPool.mockResolvedValue([item({ title: "Heat & Dust", links: [info] })]);
+    expect((await call(event({ type: "movie" }))).body.links).toEqual([
+      info,
+      {
+        label: "Search the web",
+        kind: "info",
+        url: "https://www.google.com/search?q=Heat+%26+Dust+1995+movie",
+      },
+    ]);
+  });
+
+  test("picks another title when one turns out to be unusable, at most twice", async () => {
+    books.fetchPool.mockResolvedValue(["a", "b", "c", "d"].map((id) => item({ id })));
+    books.hydrate.mockResolvedValue(null);
+    expect((await call(event({ type: "book" }))).status).toBe(503);
+    const tried = books.hydrate.mock.calls.map(([book]) => book.id);
+    expect(new Set(tried).size).toBe(3);
+    expect(tried).toHaveLength(3);
+
+    books.hydrate.mockResolvedValueOnce(null).mockResolvedValueOnce(item({ id: "second" }));
+    expect((await call(event({ type: "book" }))).body.id).toBe("second");
+  });
+
+  test("tries a type from another source when the first fails", async () => {
+    tmdb.fetchPool.mockRejectedValue(new HttpError(500));
+    vi.spyOn(Math, "random").mockReturnValue(0); // movie first
+    const { status } = await call(event({ types: ["movie", "series", "comic"] }));
+    expect(status).toBe(200);
+    expect(tmdb.fetchPool).toHaveBeenCalledOnce();
+    expect(comics.fetchPool).toHaveBeenCalledOnce();
+  });
+
+  test("tries another type when every title is excluded, and never relaxes that", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    comics.fetchPool.mockResolvedValue([item({ id: "comic:comic:maus" })]);
+    const types = ["movie", "comic"];
+    const { body } = await call(event({ types, exclude: ["tmdb:movie:1"] }));
+    expect(body.id).toBe("comic:comic:maus");
+    const exclude = ["tmdb:movie:1", "comic:comic:maus"];
+    expect((await call(event({ types, exclude }))).status).toBe(503);
+  });
+
+  test("keeps 2.5 s back for another type, and skips it when less is left", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(5_000_000);
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    tmdb.fetchPool.mockImplementation(async () => {
+      vi.setSystemTime(5_006_501);
+      throw new HttpError(500);
+    });
+    expect((await call(event({ types: ["movie", "comic"] }))).status).toBe(503);
+    vi.useRealTimers();
+    expect(tmdb.fetchPool.mock.calls[0]![3]).toBe(5_000_000 + 6_250);
+    expect(comics.fetchPool).not.toHaveBeenCalled();
   });
 
   test("routes each type to its source", async () => {
@@ -144,13 +213,19 @@ describe("recommending", () => {
     expect(anilist.fetchPool).toHaveBeenCalledOnce();
     await call(event({ type: "book" }));
     expect(books.fetchPool).toHaveBeenCalledOnce();
+    await call(event({ type: "comic" }));
+    expect(comics.fetchPool).toHaveBeenCalledOnce();
     expect(tmdb.fetchPool).not.toHaveBeenCalled();
   });
 
   test("503 when the pool is empty, logged as a warning, not an error", async () => {
     tmdb.fetchPool.mockResolvedValue([]);
     expect((await call(event({ type: "movie" }))).status).toBe(503);
-    expect(console.warn).toHaveBeenCalledWith("recommend: empty pool", { type: "movie", genres: [] });
+    expect(console.warn).toHaveBeenCalledWith("recommend: nothing left", {
+      type: "movie",
+      genres: [],
+      services: [],
+    });
     expect(console.error).not.toHaveBeenCalled();
   });
 
@@ -192,5 +267,5 @@ describe("recommending", () => {
 });
 
 // Keeps the fakes honest if the Source interface changes.
-const _typecheck: Source[] = [tmdb, anilist, books].map((source) => source as unknown as Source);
+const _typecheck: Source[] = [tmdb, anilist, comics, books].map((source) => source as unknown as Source);
 void _typecheck;

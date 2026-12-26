@@ -43,6 +43,22 @@ export const GENRES: Record<string, GenreDef> = {
   Western: genre(["Western"], ["Western"], [], ["western"]),
 };
 
+// TMDB has no TV genre for these, so series are found by keyword instead:
+// horror, romance, and thriller or suspense. "|" means OR.
+export const TMDB_TV_KEYWORDS: Record<string, string> = {
+  Horror: "315058",
+  Romance: "9840",
+  Thriller: "316362|12565",
+};
+
+// AniList has no genre for these, but does have a tag.
+export const ANILIST_TAGS: Record<string, string> = {
+  Crime: "Crime",
+  Family: "Family Life",
+  History: "Historical",
+  War: "War",
+};
+
 export const CANONICAL_GENRES = Object.keys(GENRES);
 
 // AniList genres that mark adult content. Never requested; items carrying
@@ -67,4 +83,9 @@ export function toCanonical(source: GenreSource, names: string[]): string[] {
     if (definition[source].some((sourceName) => names.includes(sourceName))) canonical.add(name);
   }
   return [...canonical];
+}
+
+/** The item with a genre added, if it isn't there already. */
+export function withGenre<T extends { genres: string[] }>(item: T, genre: string): T {
+  return item.genres.includes(genre) ? item : { ...item, genres: [...item.genres, genre] };
 }

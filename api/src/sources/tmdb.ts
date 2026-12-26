@@ -1,17 +1,67 @@
-﻿import { sourceNames, toCanonical } from "../genres";
+import { cachedPool, type LoadedPage } from "../cache";
+import { sourceNames, TMDB_TV_KEYWORDS, toCanonical, withGenre } from "../genres";
 import { fetchJson } from "../http";
+import { pickGenre } from "../pick";
 import { youtubeTrailer } from "../trailers";
-import type { MediaItem, MediaLink, MediaType, Source, Trailer } from "./types";
+import type { MediaItem, MediaLink, MediaType, PoolFilters, Source, Trailer } from "./types";
 
 const BASE = "https://api.themoviedb.org/3";
 const POSTER_BASE = "https://image.tmdb.org/t/p/w500";
+const LOGO_BASE = "https://image.tmdb.org/t/p/w92";
 // Pool filters: well rated, with enough votes for the rating to mean something.
-const MIN_VOTE_AVERAGE = "7";
-const MIN_VOTE_COUNT = "500";
+// The second floor is for when the first leaves nothing.
+const FLOORS = [
+  { minAverage: "7", minVotes: "500" },
+  { minAverage: "6", minVotes: "100" },
+];
+// Few series carry a genre's keyword, so they need fewer votes.
+const KEYWORD_MIN_VOTES = "100";
 // Random page in 1..MAX_PAGE of the popularity-sorted results.
 const MAX_PAGE = 20;
 
 type TmdbKind = "movie" | "tv";
+
+// From /genre/movie/list and /genre/tv/list. TMDB doesn't renumber genres, and
+// looking them up would add a request that can fail.
+const GENRE_IDS: Record<TmdbKind, Record<string, number>> = {
+  movie: {
+    Action: 28,
+    Adventure: 12,
+    Animation: 16,
+    Comedy: 35,
+    Crime: 80,
+    Documentary: 99,
+    Drama: 18,
+    Family: 10751,
+    Fantasy: 14,
+    History: 36,
+    Horror: 27,
+    Music: 10402,
+    Mystery: 9648,
+    Romance: 10749,
+    "Science Fiction": 878,
+    Thriller: 53,
+    War: 10752,
+    Western: 37,
+  },
+  tv: {
+    "Action & Adventure": 10759,
+    Animation: 16,
+    Comedy: 35,
+    Crime: 80,
+    Documentary: 99,
+    Drama: 18,
+    Family: 10751,
+    Kids: 10762,
+    Mystery: 9648,
+    "Sci-Fi & Fantasy": 10765,
+    "War & Politics": 10768,
+    Western: 37,
+  },
+};
+
+// Keywords for erotic movies that include_adult lets through.
+const BLOCKED_MOVIE_KEYWORDS = "155477,256466,298666";
 
 interface DiscoverResult {
   id: number;
@@ -24,14 +74,27 @@ interface DiscoverResult {
   vote_average: number;
   popularity: number;
   genre_ids?: number[];
+  original_language?: string;
 }
 
 interface DiscoverResponse {
   results: DiscoverResult[];
+  total_pages: number;
 }
 
-interface GenreListResponse {
-  genres: { id: number; name: string }[];
+interface ProviderListResponse {
+  results: {
+    provider_id: number;
+    provider_name: string;
+    logo_path: string;
+    display_priorities: Record<string, number>;
+  }[];
+}
+
+export interface StreamingService {
+  id: number;
+  name: string;
+  logoUrl: string;
 }
 
 interface ProviderEntry {
@@ -41,6 +104,8 @@ interface ProviderEntry {
 interface RegionProviders {
   link?: string;
   flatrate?: ProviderEntry[];
+  free?: ProviderEntry[];
+  ads?: ProviderEntry[];
   rent?: ProviderEntry[];
   buy?: ProviderEntry[];
 }
@@ -69,23 +134,6 @@ function kindOf(type: MediaType): TmdbKind {
   if (type === "movie") return "movie";
   if (type === "series") return "tv";
   throw new Error(`TMDB does not serve ${type}`);
-}
-
-// TMDB genre id -> name, fetched once per warm Lambda.
-const genreCache = new Map<TmdbKind, Promise<Map<number, string>>>();
-
-function genreNames(kind: TmdbKind, deadline: number): Promise<Map<number, string>> {
-  let cached = genreCache.get(kind);
-  if (!cached) {
-    cached = fetchJson<GenreListResponse>(
-      `${BASE}/genre/${kind}/list?language=en`,
-      authInit(),
-      { retries: 0, deadline } // optional data: don't spend the time budget on it
-    ).then((list) => new Map(list.genres.map((genre) => [genre.id, genre.name] as const)));
-    cached.catch(() => genreCache.delete(kind)); // failed: retry on the next call
-    genreCache.set(kind, cached);
-  }
-  return cached;
 }
 
 export function formatLength(kind: TmdbKind, details: DetailsResponse): string | null {
@@ -129,69 +177,104 @@ export function yearOf(date: string | undefined): number | null {
   return Number.isInteger(year) && year > 0 ? year : null;
 }
 
+const genreSource = (kind: TmdbKind) => (kind === "movie" ? "tmdbMovie" : "tmdbTv");
+
+function toItem(result: DiscoverResult, type: MediaType): MediaItem | null {
+  if (!result.overview || !result.poster_path) return null;
+  const kind = kindOf(type);
+  // Anime is its own type, from AniList.
+  if (result.original_language === "ja" && result.genre_ids?.includes(GENRE_IDS[kind].Animation!)) {
+    return null;
+  }
+  const names = Object.entries(GENRE_IDS[kind])
+    .filter(([, id]) => result.genre_ids?.includes(id))
+    .map(([name]) => name);
+  return {
+    id: `tmdb:${type}:${result.id}`,
+    type,
+    title: result.title ?? result.name ?? "Untitled",
+    year: yearOf(result.release_date ?? result.first_air_date),
+    synopsis: result.overview,
+    posterUrl: `${POSTER_BASE}${result.poster_path}`,
+    genres: toCanonical(genreSource(kind), names),
+    rating: Math.round(result.vote_average * 10) / 10,
+    popularity: result.popularity,
+    length: null,
+    links: [],
+    // The app only labels by origin for comics, so TMDB doesn't need it.
+    origin: null,
+    trailer: null,
+  };
+}
+
+/** The /discover filters for one genre, or null if TMDB can't filter by it. */
+function genreParams(kind: TmdbKind, genre: string): Record<string, string> | null {
+  const names = sourceNames([genre], genreSource(kind));
+  if (names.length > 0) {
+    // "|" means OR.
+    return { with_genres: names.map((name) => GENRE_IDS[kind][name]).join("|") };
+  }
+  const keywords = kind === "tv" ? TMDB_TV_KEYWORDS[genre] : undefined;
+  if (!keywords) return null;
+  return {
+    with_keywords: keywords,
+    // Many of the matches are anime, which has its own type.
+    without_genres: String(GENRE_IDS.tv.Animation),
+    "vote_count.gte": KEYWORD_MIN_VOTES,
+  };
+}
+
+function serviceParams(services: number[], region: string): Record<string, string> {
+  if (services.length === 0) return {};
+  return {
+    with_watch_providers: [...services].sort((a, b) => a - b).join("|"),
+    watch_region: region,
+    with_watch_monetization_types: "flatrate|free|ads",
+  };
+}
+
 async function fetchPool(
   type: MediaType,
   genres: string[],
-  _region: string,
-  deadline: number
+  region: string,
+  deadline: number,
+  { weights, exclude, services }: PoolFilters
 ): Promise<MediaItem[]> {
   const kind = kindOf(type);
-  const key = kind === "movie" ? "tmdbMovie" : "tmdbTv";
-  // Genres are a bonus: if the list fails, log it and don't filter.
-  const genreMap = await genreNames(kind, deadline).catch((error: unknown) => {
-    console.warn(`tmdb: genre list for ${kind} failed, not filtering by genre`, error);
-    return new Map<number, string>();
-  });
+  // One genre per request: TMDB would require both a genre and a keyword.
+  const supported = genres.filter((name) => genreParams(kind, name));
+  const genre = pickGenre(supported, weights, Math.random);
 
-  const params = new URLSearchParams({
-    sort_by: "popularity.desc",
-    "vote_average.gte": MIN_VOTE_AVERAGE,
-    "vote_count.gte": MIN_VOTE_COUNT,
-    include_adult: "false",
-    language: "en-US",
-  });
-  const wanted = new Set(sourceNames(genres, key));
-  const ids = [...genreMap]
-    .filter(([, name]) => wanted.has(name))
-    .map(([id]) => id);
-  if (ids.length > 0) params.set("with_genres", ids.join("|")); // "|" means OR
-
-  const getPage = (page: number) => {
-    params.set("page", String(page));
-    return fetchJson<DiscoverResponse>(
-      `${BASE}/discover/${kind}?${params}`,
-      authInit(),
-      { deadline }
-    );
-  };
-  const page = 1 + Math.floor(Math.random() * MAX_PAGE);
-  let list = await getPage(page);
-  // A genre filter shrinks the result set, so a random page can be past the end.
-  if (list.results.length === 0 && page > 1) list = await getPage(1);
-
-  return list.results
-    .filter((result) => result.overview && result.poster_path)
-    .map((result) => {
-      const names = (result.genre_ids ?? [])
-        .map((id) => genreMap.get(id))
-        .filter((name): name is string => !!name);
-      return {
-        id: `tmdb:${type}:${result.id}`,
-        type,
-        title: result.title ?? result.name ?? "Untitled",
-        year: yearOf(result.release_date ?? result.first_air_date),
-        synopsis: result.overview,
-        posterUrl: `${POSTER_BASE}${result.poster_path}`,
-        genres: toCanonical(key, names),
-        rating: Math.round(result.vote_average * 10) / 10,
-        popularity: result.popularity,
-        length: null,
-        links: [],
-        // The app only labels by origin for comics, so TMDB doesn't need it.
-        origin: null,
-        trailer: null,
-      };
+  for (const floor of FLOORS) {
+    const params = new URLSearchParams({
+      sort_by: "popularity.desc",
+      "vote_average.gte": floor.minAverage,
+      "vote_count.gte": floor.minVotes,
+      include_adult: "false",
+      language: "en-US",
+      ...(kind === "movie" && { without_keywords: BLOCKED_MOVIE_KEYWORDS }),
+      ...(genre && genreParams(kind, genre)),
+      ...serviceParams(services, region),
     });
+    const loadPage = async (page: number, loadDeadline: number): Promise<LoadedPage> => {
+      const list = await fetchJson<DiscoverResponse>(
+        `${BASE}/discover/${kind}?${params}&page=${page}`,
+        authInit(),
+        { deadline: loadDeadline }
+      );
+      const items = list.results.flatMap((result) => toItem(result, type) ?? []);
+      return {
+        // A series found by keyword doesn't list that genre, so add it.
+        items: genre ? items.map((item) => withGenre(item, genre)) : items,
+        lastPage: list.total_pages,
+      };
+    };
+    // The genre is in the key too, because it's added to the items.
+    const key = `tmdb|${kind}|${genre}|${params}`;
+    const pool = await cachedPool(key, MAX_PAGE, exclude, deadline, loadPage);
+    if (pool.length > 0) return pool;
+  }
+  return [];
 }
 
 async function hydrate(
@@ -218,8 +301,11 @@ async function hydrate(
   const links: MediaLink[] = [];
   const providers = details["watch/providers"]?.results?.[region];
   if (providers?.link) {
+    const { flatrate = [], free = [], ads = [] } = providers;
+    // A service can be listed as both free and free with ads.
+    const streams = new Map([...flatrate, ...free, ...ads].map((entry) => [entry.provider_name, entry]));
     for (const [linkKind, entries] of [
-      ["stream", providers.flatrate],
+      ["stream", [...streams.values()]],
       ["rent", providers.rent],
       ["buy", providers.buy],
     ] as const) {
@@ -243,3 +329,51 @@ async function hydrate(
 }
 
 export const tmdb: Source = { types: ["movie", "series"], fetchPool, hydrate };
+
+const MAX_SERVICES = 24;
+// TMDB's list doesn't say how a provider charges. Left out: shops that only
+// rent and sell, and cheaper tiers with ads.
+const NOT_A_SERVICE =
+  /store$|^(amazon video|google play movies|youtube|fandango at home|rakuten tv|curzon home cinema)$|^justwatch|with ads$/i;
+// A service resold inside another one, such as "HBO Max Amazon Channel".
+const RESOLD = / (amazon|apple tv|roku premium) channel$/i;
+
+// Changes rarely, so a region is fetched once per warm Lambda.
+const serviceCache = new Map<string, Promise<StreamingService[]>>();
+
+async function loadServices(region: string, deadline: number): Promise<StreamingService[]> {
+  const params = new URLSearchParams({ watch_region: region, language: "en-US" });
+  const { results } = await fetchJson<ProviderListResponse>(
+    `${BASE}/watch/providers/movie?${params}`,
+    authInit(),
+    { deadline }
+  );
+  // A service ranks as high as its best resold channel: TMDB puts HBO Max
+  // itself 157th in the US, but its Amazon channel 17th.
+  const ranks = new Map<string, number>();
+  for (const { provider_name, display_priorities } of results) {
+    const name = provider_name.trim().replace(RESOLD, "");
+    const rank = display_priorities[region] ?? Number.MAX_SAFE_INTEGER;
+    ranks.set(name, Math.min(rank, ranks.get(name) ?? rank));
+  }
+  return results
+    .map((provider) => ({
+      id: provider.provider_id,
+      name: provider.provider_name.trim(),
+      logoUrl: `${LOGO_BASE}${provider.logo_path}`,
+    }))
+    .filter(({ name }) => !NOT_A_SERVICE.test(name) && !RESOLD.test(name))
+    .sort((a, b) => ranks.get(a.name)! - ranks.get(b.name)!)
+    .slice(0, MAX_SERVICES);
+}
+
+/** The most prominent streaming services in a region; empty if TMDB has none there. */
+export function fetchServices(region: string, deadline: number): Promise<StreamingService[]> {
+  let cached = serviceCache.get(region);
+  if (!cached) {
+    cached = loadServices(region, deadline);
+    cached.catch(() => serviceCache.delete(region)); // failed: retry on the next call
+    serviceCache.set(region, cached);
+  }
+  return cached;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CANONICAL_GENRES, GENRES, sourceNames, toCanonical } from "./genres";
+import { CANONICAL_GENRES, GENRES, sourceNames, toCanonical, withGenre } from "./genres";
 
 describe("sourceNames", () => {
   test("maps canonical genres to one source's names", () => {
@@ -46,4 +46,10 @@ test("every canonical genre is served by at least one source", () => {
     const total = def.tmdbMovie.length + def.tmdbTv.length + def.anilist.length + def.books.length;
     expect(total, name).toBeGreaterThan(0);
   }
+});
+
+test("withGenre adds a genre once", () => {
+  const item = { genres: ["Drama"] };
+  expect(withGenre(item, "War").genres).toEqual(["Drama", "War"]);
+  expect(withGenre(item, "Drama")).toBe(item);
 });

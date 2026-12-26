@@ -1,17 +1,21 @@
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 
 import { GoogleCredit } from "@/components/google-credit";
+import { ListLink } from "@/components/list-link";
 import { RoundButton } from "@/components/round-button";
 import { TypePill } from "@/components/type-pill";
 import type { MediaItem, MediaLink } from "@/lib/api";
+import { coverCache } from "@/lib/covers";
 import { JUSTWATCH_CREDIT } from "@/lib/credits";
 import { findCurrent } from "@/lib/current";
+import { useHistory } from "@/lib/history";
 import { metaLine, typeLabel } from "@/lib/labels";
 import { openLink } from "@/lib/links";
 import { toggleSaved, useSaved } from "@/lib/saved";
-import { colors, radius, space, type } from "@/lib/theme";
+import { useTaste } from "@/lib/taste";
+import { colors, radius, size, space, type } from "@/lib/theme";
 
 const GROUPS: { kind: MediaLink["kind"]; title: string }[] = [
   { kind: "stream", title: "stream" },
@@ -25,9 +29,10 @@ const POSTER_WIDTH = 120;
 // not region-specific.
 const fromJustWatch = (item: MediaItem) => item.type === "movie" || item.type === "series";
 
-const isReadable = (item: MediaItem) => item.type === "manga" || item.type === "book";
+const isReadable = (item: MediaItem) =>
+  item.type === "manga" || item.type === "comic" || item.type === "book";
 
-// Said when there are no stream, rent or buy links. Books and manga often have
+// Said when there are no stream, rent or buy links. Things to read often have
 // none, and their source link is enough.
 function noLinksMessage(item: MediaItem): string | null {
   if (isReadable(item)) return null;
@@ -43,11 +48,33 @@ function linkGroups(item: MediaItem) {
   })).filter((group) => group.links.length > 0);
 }
 
+/** "Picked because you like mystery and drama.", when that is why. */
+function reason(item: MediaItem, favourites: string[]): string | null {
+  const shared = item.genres.filter((genre) => favourites.includes(genre));
+  if (shared.length === 0) return null;
+  return `Picked because you like ${shared.join(" and ").toLowerCase()}.`;
+}
+
+function share(item: MediaItem): void {
+  const link = item.links.find(({ kind }) => kind === "info");
+  Share.share({ message: link ? `${item.title}\n${link.url}` : item.title }).catch(
+    // Closing the web's share sheet lands here too, and needs no message.
+    (error: unknown) => {
+      if (__DEV__) console.warn("Couldn't share", error);
+    }
+  );
+}
+
 export default function DetailsScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const savedItems = useSaved();
+  const history = useHistory();
+  const { genres: favourites } = useTaste();
   const savedItem = savedItems.find((entry) => entry.id === id);
-  const item = (typeof id === "string" ? findCurrent(id) : undefined) ?? savedItem;
+  const item = 
+    (typeof id === "string" ? findCurrent(id) : undefined) ??
+    savedItem ??
+    history.find((entry) => entry.item.id === id)?.item;
 
   if (!item) {
     return (
@@ -59,7 +86,8 @@ export default function DetailsScreen() {
   }
 
   const groups = linkGroups(item);
-  const info = item.links.find((link) => link.kind === "info");
+  const pages = item.links.filter((link) => link.kind === "info");
+  const why = reason(item, favourites);
   const saved = savedItem !== undefined;
 
   return (
@@ -67,14 +95,21 @@ export default function DetailsScreen() {
       <Stack.Screen options={{ title: "details" }} />
       <View style={styles.header}>
         {item.posterUrl && (
-          <Image source={{ uri: item.posterUrl }} style={styles.poster} contentFit="cover" />
+          <Image 
+            source={{ uri: item.posterUrl }}
+            cachePolicy={coverCache(item)}
+            style={styles.poster}
+            contentFit="cover"
+          />
         )}
         <View style={styles.headerText}>
           <TypePill label={typeLabel(item)} />
-          <Text style={styles.title}>{item.title}</Text>
+          <Text style={styles.title} accessibilityRole="header">
+            {item.title}
+          </Text>
           <Text style={styles.meta}>{metaLine(item)}</Text>
           {item.genres.length > 0 && (
-            <Text style={styles.meta}>{item.genres.join(", ")}</Text>
+            <Text style={styles.meta}>{item.genres.join(", ").toLowerCase()}</Text>
           )}
         </View>
       </View>
@@ -96,11 +131,15 @@ export default function DetailsScreen() {
           onPress={() => toggleSaved(item)}
           active={saved}
         />
+        <RoundButton icon="share" label="share" onPress={() => share(item)} />
       </View>
 
-      <Text style={styles.body}>{item.synopsis}</Text>
+      {why && <Text style={styles.why}>{why}</Text>}
+      {item.synopsis !== "" && <Text style={styles.body}>{item.synopsis}</Text>}
 
-      <Text style={styles.section}>where to find it</Text>
+      <Text style={styles.section} accessibilityRole="header">
+        where to find it
+      </Text>
       {groups.length > 0 ? (
         groups.map((group) => (
           <View key={group.kind} style={styles.group}>
@@ -123,11 +162,16 @@ export default function DetailsScreen() {
       ) : (
         noLinksMessage(item) && <Text style={styles.meta}>{noLinksMessage(item)}</Text>
       )}
-      {info && (
-        <Pressable onPress={() => openLink(info.url)} accessibilityRole="link" style={styles.infoLink}>
-          <Text style={styles.link}>{info.label}</Text>
-        </Pressable>
-      )}
+      <View style={styles.pages}>
+        {pages.map((page) => (
+          <ListLink
+            key={page.url}
+            label={page.label}
+            icon="open"
+            onPress={() => openLink(page.url)}
+          />
+        ))}
+      </View>
       <GoogleCredit item={item} style={styles.googleCredit} />
       {fromJustWatch(item) && groups.length > 0 && (
         <Text style={styles.attribution}>{JUSTWATCH_CREDIT}</Text>
@@ -146,21 +190,22 @@ const styles = StyleSheet.create({
   title: { ...type.title, color: colors.text },
   meta: { ...type.label, color: colors.textSecondary },
   actions: { flexDirection: "row", gap: space.lg, marginVertical: space.lg },
+  why: { ...type.body, color: colors.text, marginBottom: space.md },
   body: { ...type.body, color: colors.textSecondary },
   section: { ...type.heading, color: colors.text, marginTop: space.xl },
   group: { marginTop: space.md },
-  groupTitle: { ...type.caption, color: colors.textMuted },
+  groupTitle: { ...type.label, color: colors.textSecondary },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, marginTop: space.sm },
   chip: {
     backgroundColor: colors.glass,
     borderRadius: radius.full,
-    paddingVertical: space.sm,
+    minHeight: size.touch,
+    justifyContent: "center",
     paddingHorizontal: space.md,
   },
   chipPressed: { backgroundColor: colors.glassPressed },
   chipText: { ...type.label, color: colors.text },
-  infoLink: { marginTop: space.lg },
-  link: { ...type.label, color: colors.link },
+  pages: { marginTop: space.md },
   googleCredit: { marginTop: space.md },
   attribution: { ...type.caption, color: colors.textMuted, marginTop: space.md },
 });
