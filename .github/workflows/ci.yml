@@ -47,7 +47,8 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
       # Expo generates this git-ignored file on `expo start`; tsc needs it for
-      # the CSS module types.
+      # Expo's own types.
       - run: echo '/// <reference types="expo/types" />' > expo-env.d.ts
       - run: npx tsc --noEmit
       - run: npx expo lint
+      - run: npm test
