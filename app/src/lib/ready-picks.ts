@@ -33,6 +33,10 @@ const TASTE_SETTLE_MS = 800;
 // How many titles to ask for before giving up on getting one that is new.
 const MAX_ATTEMPTS = 3;
 
+// With fewer types than this, leaving one out would leave the API no other
+// type to turn to when a source is down.
+const MIN_TYPES_TO_VARY = 3;
+
 // The API keeps only the first 500.
 const MAX_EXCLUDED = 500;
 
@@ -63,6 +67,12 @@ function quickTypes(taste: Taste): MediaType[] {
   const allowed = allowedTypes(taste);
   const quick = allowed.filter((type) => type !== "book");
   return quick.length > 0 ? quick : allowed;
+}
+
+/** The types without that of the pick it will follow, so two in a row differ. */
+function variedTypes(types: MediaType[], before: MediaItem): MediaType[] {
+  if (types.length < MIN_TYPES_TO_VARY) return types;
+  return types.filter((type) => type !== before.type);
 }
 
 function isFresh(pick: ReadyPick): boolean {
@@ -201,7 +211,8 @@ async function refill() {
     while (usablePicks().length < READY_TARGET && !inBackground() && !tasteTimer) {
       const [inFlight] = loads;
       const taste = tasteStore.get();
-      const types = usablePicks().length === 0 ? quickTypes(taste) : allowedTypes(taste);
+      const last = usablePicks().at(-1);
+      const types = last ? variedTypes(allowedTypes(taste), last.item) : quickTypes(taste);
       await (inFlight ?? startLoad(types)).done;
       failures = 0;
     }
