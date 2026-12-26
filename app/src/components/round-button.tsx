@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
 
 import { Icon, type IconName } from "@/components/icon";
+import { PressSurface } from "@/components/press-surface";
 import { colors, MAX_FONT_SCALE, size, space, type } from "@/lib/theme";
 
 /** A translucent circle with an icon and a lowercase label under it. */
@@ -29,7 +30,8 @@ export function RoundButton({
     >
       {({ pressed }) => (
         <>
-          <View
+          <PressSurface
+            pressed={pressed}
             style={[
               styles.circle,
               pressed && styles.circlePressed,
@@ -37,7 +39,7 @@ export function RoundButton({
             ]}
           >
             <Icon name={icon} color={active ? colors.actionText : colors.text} />
-          </View>
+          </PressSurface>
           <Text style={styles.label} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
             {label}
           </Text>
@@ -48,7 +50,7 @@ export function RoundButton({
 }
 
 const styles = StyleSheet.create({
-  wrapper: { alignItems: "center", gap: space.sm },
+  wrapper: { alignItems: "center", gap: space.xs },
   circle: {
     width: size.roundButton,
     height: size.roundButton,

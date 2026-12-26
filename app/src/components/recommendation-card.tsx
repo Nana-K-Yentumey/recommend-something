@@ -10,8 +10,8 @@ import { TypePill } from "@/components/type-pill";
 import type { MediaItem } from "@/lib/api";
 import { coverCache } from "@/lib/covers";
 import type { Mark } from "@/lib/history";
-import { metaLine, typeLabel } from "@/lib/labels";
-import { colors, MAX_FONT_SCALE, radius, size, space, type } from "@/lib/theme";
+import { genreLine, metaLine, typeLabel } from "@/lib/labels";
+import { colors, MAX_FONT_SCALE, radius, space, type } from "@/lib/theme";
 
 // Below this window height the full-size title leaves no room for the poster.
 const SHORT_SCREEN = 720;
@@ -41,6 +41,7 @@ export function RecommendationCard({
 }) {
   const short = useWindowDimensions().height < SHORT_SCREEN;
   const meta = metaLine(item);
+  const genres = genreLine(item);
   return (
     <CardFrame colouredBy={item}>
       <View style={styles.topRow}>
@@ -64,7 +65,7 @@ export function RecommendationCard({
       <Pressable
         onPress={onDetails}
         accessibilityRole="button"
-        accessibilityLabel={`${item.title}, ${typeLabel(item)}, ${meta}`}
+        accessibilityLabel={[item.title, typeLabel(item), genres, meta].filter(Boolean).join(", ")}
         accessibilityHint="Opens the details and where to find it"
         style={styles.about}
       >
@@ -79,6 +80,11 @@ export function RecommendationCard({
             />
           )}
         </View>
+        {genres !== "" && !short && (
+          <Text style={styles.genres} maxFontSizeMultiplier={MAX_FONT_SCALE} numberOfLines={1}>
+            {genres}
+          </Text>
+        )}
         {meta !== "" && (
           <Text style={styles.meta} maxFontSizeMultiplier={MAX_FONT_SCALE} numberOfLines={1}>
             {meta}
@@ -144,15 +150,15 @@ const styles = StyleSheet.create({
   about: { flex: 1 },
   posterArea: { flex: 1, marginVertical: space.md },
   poster: { flex: 1 },
+  genres: { ...type.meta, color: colors.text },
   meta: { ...type.meta, color: colors.textSecondary, marginBottom: space.xs },
   titleRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   title: { ...type.display, color: colors.text, flex: 1 },
   actions: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginTop: space.lg,
-    // Lines the small circles up with the middle of the next button.
-    minHeight: size.nextButton,
+    // Puts the labels on one line; the main button stands taller.
+    alignItems: "flex-end",
+    marginTop: space.md,
   },
 });

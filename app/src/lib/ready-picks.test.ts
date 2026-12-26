@@ -221,12 +221,21 @@ describe("a tap with nothing ready", () => {
 });
 
 describe("requests", () => {
-  test("ask for quick types first, then for any allowed type", async () => {
+  test("ask for quick types first, then for any type but that of the pick before", async () => {
     await startWithDeck();
     expect(sentRequests().map((request) => request.types)).toEqual([
       ["movie", "series", "anime", "manga", "comic"],
-      ["movie", "series", "anime", "manga", "comic", "book"],
+      ["series", "anime", "manga", "comic", "book"],
     ]);
+  });
+
+  test("may repeat a type when only two are allowed", async () => {
+    const { taste } = startApp();
+    taste.updateTaste({ types: ["movie", "series"] });
+    await settle();
+    const app = await startWithDeck();
+    expect(app.taste.tasteStore.get().types).toEqual(["movie", "series"]);
+    expect(sentRequests()[1]?.types).toEqual(["movie", "series"]);
   });
 
   test("ask for books when nothing else is allowed", async () => {
