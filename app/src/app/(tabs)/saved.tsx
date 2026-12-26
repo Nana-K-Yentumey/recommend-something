@@ -1,59 +1,68 @@
-import { Image } from "expo-image";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Icon } from "@/components/icon";
-import { openDetails } from "@/lib/current";
-import { metaLine, typeLabel } from "@/lib/labels";
+import { IconButton } from "@/components/icon-button";
+import { TabRow } from "@/components/tab-row";
+import { TitleRow } from "@/components/title-row";
+import { setMark, useHistory, type HistoryEntry } from "@/lib/history";
 import { toggleSaved, useSaved } from "@/lib/saved";
-import { colors, radius, space, type } from "@/lib/theme";
+import { colors, space, type } from "@/lib/theme";
 
-const THUMBNAIL_WIDTH = 64;
+const LISTS = ["saved", "history"] as const;
+
+const EMPTY = {
+  saved: "Tap save on a card to keep it here for later.",
+  history: "Every pick you're shown is listed here, so you can go back to one.",
+};
 
 export default function SavedScreen() {
+  const [list, setList] = useState<(typeof LISTS)[number]>("saved");
   const saved = useSaved();
+  const history = useHistory();
+  const entries: HistoryEntry[] =
+    list === "history" ? history : saved.map((item) => ({ item, mark: null, at: 0 }));
+
   return (
     <SafeAreaView style={styles.screen} edges={["top"]}>
-      <Text style={styles.heading}>saved</Text>
+      <View style={styles.bar}>
+        <TabRow values={LISTS} selected={list} onSelect={setList} />
+      </View>
       <FlatList
-        data={saved}
-        keyExtractor={(item) => item.id}
+        // A new list starts at its own top, not where the other was scrolled to.
+        key={list}
+        data={entries}
+        keyExtractor={({ item }) => item.id}
         contentContainerStyle={styles.list}
-        ListEmptyComponent={
-          <Text style={styles.empty}>Tap save on a card to keep it here for later.</Text>
+        ListEmptyComponent={<Text style={styles.empty}>{EMPTY[list]}</Text>}
+        renderItem={({ item: { item, mark } }) =>
+          list === "saved" ? (
+            <TitleRow
+              item={item}
+              action={
+                <IconButton
+                  icon="saved"
+                  label={`Remove ${item.title} from saved`}
+                  onPress={() => toggleSaved(item)}
+                />
+              }
+            />
+          ) : (
+            <TitleRow
+              item={item}
+              note={mark === "seen" ? "seen it" : mark === "hidden" ? "not for me" : undefined}
+              action={
+                mark && (
+                  <IconButton
+                    icon="undo"
+                    label={`Let ${item.title} be picked again`}
+                    onPress={() => setMark(item, null)}
+                  />
+                )
+              }
+            />
+          )
         }
-        renderItem={({ item }) => (
-          <View style={styles.row}>
-            <Pressable
-              onPress={() => openDetails(item)}
-              accessibilityRole="button"
-              accessibilityLabel={`${item.title}, details`}
-              style={({ pressed }) => [styles.details, pressed && styles.pressed]}
-            >
-              {item.posterUrl ? (
-                <Image source={{ uri: item.posterUrl }} style={styles.thumbnail} contentFit="cover" />
-              ) : (
-                <View style={styles.thumbnail} />
-              )}
-              <View style={styles.rowText}>
-                <Text style={styles.kind}>{typeLabel(item)}</Text>
-                <Text style={styles.title} numberOfLines={2}>
-                  {item.title}
-                </Text>
-                <Text style={styles.meta}>{metaLine(item)}</Text>
-              </View>
-            </Pressable>
-            {/* Beside the row's button, not inside it: screen readers can't reach a nested one. */}
-            <Pressable
-              onPress={() => toggleSaved(item)}
-              accessibilityRole="button"
-              accessibilityLabel={`Remove ${item.title} from saved`}
-              hitSlop={space.md}
-            >
-              <Icon name="saved" />
-            </Pressable>
-          </View>
-        )}
       />
     </SafeAreaView>
   );
@@ -61,33 +70,7 @@ export default function SavedScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  heading: { ...type.title, color: colors.text, paddingHorizontal: space.lg, paddingTop: space.md },
-  list: { padding: space.lg, gap: space.md },
-  empty: { ...type.body, color: colors.textSecondary, marginTop: space.xl },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-    padding: space.sm,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  details: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-    borderRadius: radius.sm,
-  },
-  pressed: { backgroundColor: colors.glass },
-  thumbnail: {
-    width: THUMBNAIL_WIDTH,
-    aspectRatio: 2 / 3,
-    borderRadius: radius.sm,
-    backgroundColor: colors.glass,
-  },
-  rowText: { flex: 1, gap: space.xs },
-  kind: { ...type.caption, color: colors.textMuted },
-  title: { ...type.heading, color: colors.text },
-  meta: { ...type.caption, color: colors.textSecondary },
+  bar: { paddingHorizontal: space.md, paddingVertical: space.sm },
+  list: { padding: space.md, paddingBottom: space.xxl, gap: space.md },
+  empty: { ...type.body, color: colors.textSecondary, padding: space.sm },
 });

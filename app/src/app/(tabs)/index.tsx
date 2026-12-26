@@ -1,79 +1,167 @@
-import { Link, router } from "expo-router";
-import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { useRef, useState } from "react";
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { FloatingAction } from "@/components/floating-action";
-import { CardFrame, RecommendationCard } from "@/components/recommendation-card";
-import { errorMessage } from "@/lib/api";
-import type { MediaItem } from "@/lib/api";
+import { CardFrame } from "@/components/card-frame";
+import { Deck } from "@/components/deck";
+import { IconButton } from "@/components/icon-button";
+import { NextButton } from "@/components/next-button";
+import { RecommendationCard } from "@/components/recommendation-card";
+import { TabRow } from "@/components/tab-row";
+import { errorMessage, type MediaItem } from "@/lib/api";
 import { openDetails } from "@/lib/current";
-import { takePick } from "@/lib/ready-picks";
+import { feelChoice, feelNext } from "@/lib/haptics";
+import { setMark, useMark, type Mark } from "@/lib/history";
+import { typeLabel } from "@/lib/labels";
+import { takePick, useReadyPicks } from "@/lib/ready-picks";
 import { toggleSaved, useSaved } from "@/lib/saved";
-import { colors, space, type } from "@/lib/theme";
+import { isTasteSet, updateTaste, useTaste, type Mode } from "@/lib/taste";
+import { colors, MAX_FONT_SCALE, radius, space, type } from "@/lib/theme";
 
-type State =
-  | { status: "idle" }
-  | { status: "loading"; previous: MediaItem | null }
-  | { status: "error"; message: string }
-  | { status: "done"; item: MediaItem };
+// A second tap this soon after a card lands was meant for the one before it.
+const SETTLE_MS = 400;
+
+const MODES: readonly Mode[] = ["anything", "watch", "read"];
+
+interface Dealt {
+  item: MediaItem | null;
+  /** Counts the cards shown, so the deck knows when one is replaced. */
+  turn: number;
+  /** The card before this one, and whether leaving it was a choice to undo. */
+  previous: { item: MediaItem; marked: boolean } | null;
+}
 
 export default function HomeScreen() {
-  const [state, setState] = useState<State>({ status: "idle" });
-  const savedItems = useSaved();
+  const [dealt, setDealt] = useState<Dealt>({ item: null, turn: 0, previous: null });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const ready = useReadyPicks();
+  const saved = useSaved();
+  const taste = useTaste();
+  const { item, previous } = dealt;
+  const mark = useMark(item?.id ?? "");
+  const landedAt = useRef(0);
+  const hasLanded = () => Date.now() - landedAt.current > SETTLE_MS;
 
-  async function pick() {
-    setState((current) => ({
-      status: "loading",
-      previous: current.status === "done" ? current.item : null,
-    }));
+  function announce(shown: MediaItem) {
+    AccessibilityInfo.announceForAccessibility(`${shown.title}, ${typeLabel(shown)}`);
+  }
+
+  async function showNext(marked = mark !== null) {
+    if (!hasLanded()) return;
+    setBusy(true);
+    setError(null);
     try {
-      setState({ status: "done", item: await takePick() });
-    } catch (error) {
-      setState({ status: "error", message: errorMessage(error) });
+      const pick = await takePick();
+      landedAt.current = Date.now();
+      setDealt((now) => ({
+        item: pick,
+        turn: now.turn + 1,
+        previous: now.item && { item: now.item, marked },
+      }));
+      feelNext();
+      announce(pick);
+    } catch (reason) {
+      // The card stays: it may be a title the user hasn't saved yet.
+      const message = errorMessage(reason, isTasteSet(taste));
+      setError(message);
+      AccessibilityInfo.announceForAccessibility(message);
+    } finally {
+      setBusy(false);
     }
   }
 
-  // While the next pick loads, keep showing the last card instead of a blank.
-  const shown =
-    state.status === "done" ? state.item : state.status === "loading" ? state.previous : null;
+  function choose(choice: Mark) {
+    if (!item || !hasLanded()) return;
+    feelChoice();
+    if (mark === choice) {
+      setMark(item, null);
+      return;
+    }
+    setMark(item, choice);
+    void showNext(true);
+  }
+
+  function goBack() {
+    if (!previous) return;
+    if (previous.marked) setMark(previous.item, null);
+    setDealt((now) => ({ item: previous.item, turn: now.turn + 1, previous: null }));
+    setError(null);
+    announce(previous.item);
+  }
+
+  const nextButton = (
+    <NextButton
+      label={item ? "Another one" : "I'm bored, pick something"}
+      onPress={() => void showNext()}
+      busy={busy}
+    />
+  );
 
   return (
     <SafeAreaView style={styles.screen} edges={["top"]}>
-      <View style={styles.cardArea}>
-        {shown ? (
-          <RecommendationCard
-            item={shown}
-            saved={savedItems.some((item) => item.id === shown.id)}
-            onDetails={() => openDetails(shown)}
-            onTrailer={() =>
-              shown.trailer &&
-              router.push({ pathname: "/trailer", params: { videoId: shown.trailer.videoId } })
-            }
-            onToggleSave={() => toggleSaved(shown)}
-          />
-        ) : (
-          <CardFrame>
-            <View style={styles.prompt}>
-              <Text style={styles.promptLead}>bored?</Text>
-              <Text style={styles.promptTitle}>{"let's find you one good thing."}</Text>
-              <Text style={styles.promptHint}>
-                {state.status === "error"
-                  ? state.message
-                  : "a movie, series, anime, manga or book, and where to find it."}
-              </Text>
-            </View>
-            <Link href="/about" style={styles.about}>
-              about and credits
-            </Link>
-          </CardFrame>
+      <View style={styles.bar}>
+        <TabRow values={MODES} selected={taste.mode} onSelect={(value) => updateTaste({ mode: value })} />
+        {previous && !busy && (
+          <IconButton icon="undo" label={`Back to ${previous.item.title}`} onPress={goBack} />
         )}
-        <FloatingAction
-          icon="next"
-          label={shown ? "Another one" : "I'm bored"}
-          onPress={pick}
-          busy={state.status === "loading"}
-        />
+      </View>
+      <View style={styles.deck}>
+        <Deck turn={dealt.turn} next={item ? ready : ready.slice(1)}>
+          {item ? (
+            <RecommendationCard
+              item={item}
+              saved={saved.some((entry) => entry.id === item.id)}
+              mark={mark}
+              busy={busy}
+              nextButton={nextButton}
+              onDetails={() => openDetails(item)}
+              onTrailer={() =>
+                item.trailer &&
+                router.push({ pathname: "/trailer", params: { videoId: item.trailer.videoId } })
+              }
+              onToggleSave={() => {
+                feelChoice();
+                toggleSaved(item);
+              }}
+              onMark={choose}
+            />
+          ) : (
+            // Coloured by the pick on its way, without giving it away.
+            <CardFrame colouredBy={ready[0]}>
+              <Pressable
+                onPress={() => void showNext()}
+                disabled={busy}
+                // The round button says the same thing to a screen reader.
+                accessible={false}
+                style={styles.prompt}
+              >
+                <Text
+                  style={styles.promptTitle}
+                  accessibilityRole="header"
+                  // Already huge, and any bigger it doesn't fit a small phone.
+                  maxFontSizeMultiplier={1}
+                >
+                  {"bored? here's one good thing."}
+                </Text>
+                <Text style={styles.promptHint} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+                  Something to watch or read, and where to find it.
+                </Text>
+              </Pressable>
+              <View style={styles.promptAction}>{nextButton}</View>
+            </CardFrame>
+          )}
+        </Deck>
+        {error && (
+          <Pressable
+            onPress={() => void showNext()}
+            accessibilityRole="button"
+            style={styles.error}
+          >
+            <Text style={styles.errorText}>{error}</Text>
+          </Pressable>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -81,10 +169,28 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  cardArea: { flex: 1, padding: space.sm },
-  prompt: { flex: 1, justifyContent: "flex-end", gap: space.md, paddingBottom: space.xxl },
-  promptLead: { ...type.meta, color: colors.textSecondary },
-  promptTitle: { ...type.display, color: colors.text },
+  bar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    // The back button comes and goes without moving the deck.
+    minHeight: 64,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+  },
+  deck: { flex: 1, paddingHorizontal: space.sm, paddingBottom: space.sm },
+  prompt: { flex: 1, justifyContent: "flex-end", gap: space.md, paddingBottom: space.lg },
+  promptTitle: { ...type.display, fontSize: 56, lineHeight: 56, letterSpacing: -1.2, color: colors.text },
   promptHint: { ...type.body, color: colors.textSecondary },
-  about: { ...type.label, color: colors.textMuted, marginBottom: space.md },
+  promptAction: { alignItems: "flex-end" },
+  error: {
+    position: "absolute",
+    top: space.md,
+    left: space.lg,
+    right: space.lg,
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.action,
+  },
+  errorText: { ...type.label, color: colors.actionText },
 });

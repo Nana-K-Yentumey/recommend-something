@@ -1,29 +1,30 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Icon, type IconName } from "@/components/icon";
-import { colors, size, space, type } from "@/lib/theme";
+import { colors, MAX_FONT_SCALE, size, space, type } from "@/lib/theme";
 
 /** A translucent circle with an icon and a lowercase label under it. */
 export function RoundButton({
   icon,
   label,
   onPress,
-  large = false,
-  active = false,
+  active,
+  disabled = false,
 }: {
   icon: IconName;
   label: string;
   onPress: () => void;
-  large?: boolean;
+  /** Set for buttons that stay on or off; leave out for one-off actions. */
   active?: boolean;
+  disabled?: boolean;
 }) {
-  const diameter = large ? size.roundButtonLarge : size.roundButton;
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
+      accessibilityState={{ selected: active, disabled }}
       style={styles.wrapper}
     >
       {({ pressed }) => (
@@ -31,17 +32,15 @@ export function RoundButton({
           <View
             style={[
               styles.circle,
-              { width: diameter, height: diameter, borderRadius: diameter / 2 },
-              { backgroundColor: active ? colors.glassActive : pressed ? colors.glassPressed : colors.glass },
+              pressed && styles.circlePressed,
+              active && styles.circleActive,
             ]}
           >
-            <Icon
-              name={icon}
-              size={large ? size.iconLarge : size.icon}
-              color={active ? colors.actionText : colors.text}
-            />
+            <Icon name={icon} color={active ? colors.actionText : colors.text} />
           </View>
-          <Text style={styles.label}>{label}</Text>
+          <Text style={styles.label} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+            {label}
+          </Text>
         </>
       )}
     </Pressable>
@@ -50,6 +49,15 @@ export function RoundButton({
 
 const styles = StyleSheet.create({
   wrapper: { alignItems: "center", gap: space.sm },
-  circle: { alignItems: "center", justifyContent: "center" },
+  circle: {
+    width: size.roundButton,
+    height: size.roundButton,
+    borderRadius: size.roundButton / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.glass,
+  },
+  circlePressed: { backgroundColor: colors.glassPressed },
+  circleActive: { backgroundColor: colors.action },
   label: { ...type.label, color: colors.textSecondary },
 });

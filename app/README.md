@@ -27,6 +27,7 @@ the file directly.
 ```bash
 npx tsc --noEmit
 npx expo lint
+npm test
 npx expo-doctor
 ```
 

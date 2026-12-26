@@ -1,120 +1,158 @@
-import { Image, type ImageProps } from "expo-image";
+import { Image } from "expo-image";
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
+import { CardFrame } from "@/components/card-frame";
 import { GoogleCredit } from "@/components/google-credit";
+import { Icon } from "@/components/icon";
 import { RoundButton } from "@/components/round-button";
 import { TypePill } from "@/components/type-pill";
 import type { MediaItem } from "@/lib/api";
 import { coverCache } from "@/lib/covers";
+import type { Mark } from "@/lib/history";
 import { metaLine, typeLabel } from "@/lib/labels";
-import { colors, radius, size, space, type } from "@/lib/theme";
+import { colors, MAX_FONT_SCALE, radius, size, space, type } from "@/lib/theme";
 
-// High enough that the backdrop reads as colour, not as a second poster.
-const BACKDROP_BLUR = 60;
-
-/** The full-height card: rounded, dark, with room for a backdrop. */
-export function CardFrame({
-  backdropUrl,
-  backdropCache,
-  children,
-}: {
-  backdropUrl?: string | null;
-  backdropCache?: ImageProps["cachePolicy"];
-  children: ReactNode;
-}) {
-  return (
-    <View style={styles.card}>
-      {backdropUrl && (
-        <>
-          <Image
-            source={{ uri: backdropUrl }}
-            cachePolicy={backdropCache}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            blurRadius={BACKDROP_BLUR}
-          />
-          <View style={[StyleSheet.absoluteFill, styles.scrim]} />
-        </>
-      )}
-      <View style={styles.content}>{children}</View>
-    </View>
-  );
-}
+// Below this window height the full-size title leaves no room for the poster.
+const SHORT_SCREEN = 720;
+// Longer titles than this don't fit three lines at full size.
+const LONG_TITLE = 24;
 
 export function RecommendationCard({
   item,
   saved,
+  mark,
+  busy,
+  nextButton,
   onDetails,
   onTrailer,
   onToggleSave,
+  onMark,
 }: {
   item: MediaItem;
   saved: boolean;
+  mark: Mark | null;
+  busy: boolean;
+  nextButton: ReactNode;
   onDetails: () => void;
   onTrailer: () => void;
   onToggleSave: () => void;
+  onMark: (mark: Mark) => void;
 }) {
+  const short = useWindowDimensions().height < SHORT_SCREEN;
   const meta = metaLine(item);
   return (
-    <CardFrame backdropUrl={item.posterUrl} backdropCache={coverCache(item)}>
+    <CardFrame colouredBy={item}>
       <View style={styles.topRow}>
         <TypePill label={typeLabel(item)} />
         <GoogleCredit item={item} />
-      </View>
-      <View style={styles.posterArea}>
-        {item.posterUrl && (
-          <Image
-            source={{ uri: item.posterUrl }}
-            cachePolicy={coverCache(item)}
-            style={styles.poster}
-            contentFit="contain"
-            transition={200}
-            accessibilityLabel={`Poster for ${item.title}`}
-          />
-        )}
-      </View>
-      {meta !== "" && <Text style={styles.meta}>{meta}</Text>}
-      <Text style={styles.title} numberOfLines={3}>
-        {item.title}
-      </Text>
-      <View style={styles.actions}>
-        <RoundButton icon="details" label="details" onPress={onDetails} />
         {item.trailer && (
-          <RoundButton icon="trailer" label="trailer" onPress={onTrailer} large />
+          <Pressable
+            onPress={onTrailer}
+            accessibilityRole="button"
+            accessibilityLabel="Watch the trailer"
+            hitSlop={space.sm}
+            style={({ pressed }) => [styles.trailer, pressed && styles.trailerPressed]}
+          >
+            <Icon name="trailer" size={20} />
+            <Text style={styles.trailerText} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+              trailer
+            </Text>
+          </Pressable>
         )}
+      </View>
+      <Pressable
+        onPress={onDetails}
+        accessibilityRole="button"
+        accessibilityLabel={`${item.title}, ${typeLabel(item)}, ${meta}`}
+        accessibilityHint="Opens the details and where to find it"
+        style={styles.about}
+      >
+        <View style={styles.posterArea}>
+          {item.posterUrl && (
+            <Image
+              source={{ uri: item.posterUrl }}
+              cachePolicy={coverCache(item)}
+              style={styles.poster}
+              contentFit="contain"
+              transition={200}
+            />
+          )}
+        </View>
+        {meta !== "" && (
+          <Text style={styles.meta} maxFontSizeMultiplier={MAX_FONT_SCALE} numberOfLines={1}>
+            {meta}
+          </Text>
+        )}
+        <View style={styles.titleRow}>
+          <Text
+            style={[styles.title, (short || item.title.length > LONG_TITLE) && type.displaySmall]}
+            numberOfLines={short ? 2 : 3}
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+          >
+            {item.title}
+          </Text>
+          <Icon name="details" color={colors.textSecondary} />
+        </View>
+      </Pressable>
+      <View style={styles.actions}>
         <RoundButton
           icon={saved ? "saved" : "save"}
           label={saved ? "saved" : "save"}
           onPress={onToggleSave}
           active={saved}
         />
+        <RoundButton
+          icon="seen"
+          label="seen it"
+          onPress={() => onMark("seen")}
+          active={mark === "seen"}
+          disabled={busy}
+        />
+        <RoundButton
+          icon="hide"
+          label="not for me"
+          onPress={() => onMark("hidden")}
+          active={mark === "hidden"}
+          disabled={busy}
+        />
+        {nextButton}
       </View>
     </CardFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flex: 1,
-    borderRadius: radius.card,
-    overflow: "hidden",
-    backgroundColor: colors.surface,
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: space.sm,
   },
-  scrim: { backgroundColor: colors.scrim },
-  content: { flex: 1, padding: space.lg },
-  topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  posterArea: { flex: 1, marginVertical: space.lg },
-  poster: { flex: 1, borderRadius: radius.md },
-  meta: { ...type.meta, color: colors.textSecondary, marginBottom: space.sm },
-  title: { ...type.display, color: colors.text },
+  trailer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.xs,
+    paddingVertical: space.sm,
+    paddingLeft: space.sm,
+    paddingRight: space.md,
+    borderRadius: radius.full,
+    backgroundColor: colors.pill,
+  },
+  trailerPressed: { backgroundColor: colors.glassPressed },
+  trailerText: { ...type.label, color: colors.text },
+  about: { flex: 1 },
+  posterArea: { flex: 1, marginVertical: space.md },
+  poster: { flex: 1 },
+  meta: { ...type.meta, color: colors.textSecondary, marginBottom: space.xs },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  title: { ...type.display, color: colors.text, flex: 1 },
   actions: {
     flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "flex-end",
-    gap: space.xl,
-    marginTop: space.xl,
-    // Keeps the row above the floating action button in the card's corner.
-    marginBottom: size.floatingAction,
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginTop: space.lg,
+    // Lines the small circles up with the middle of the next button.
+    minHeight: size.nextButton,
   },
 });

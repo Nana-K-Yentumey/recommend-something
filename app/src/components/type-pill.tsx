@@ -1,12 +1,14 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, radius, space, type } from "@/lib/theme";
+import { colors, MAX_FONT_SCALE, radius, space, type } from "@/lib/theme";
 
-/** Small translucent pill naming the kind of title, e.g. "anime". */
+/** Small dark pill naming the kind of title, e.g. "anime". */
 export function TypePill({ label }: { label: string }) {
   return (
     <View style={styles.pill}>
-      <Text style={styles.text}>{label}</Text>
+      <Text style={styles.text} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -14,7 +16,7 @@ export function TypePill({ label }: { label: string }) {
 const styles = StyleSheet.create({
   pill: {
     alignSelf: "flex-start",
-    backgroundColor: colors.glass,
+    backgroundColor: colors.pill,
     borderRadius: radius.full,
     paddingVertical: space.sm,
     paddingHorizontal: space.md,

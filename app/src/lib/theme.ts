@@ -7,17 +7,20 @@ export const colors = {
   text: "#fff",
   textSecondary: "rgba(255, 255, 255, 0.72)",
   textMuted: "rgba(255, 255, 255, 0.5)",
-  // Pills and round buttons sit on the blurred poster, so they are white at
+  // Round buttons sit on the blurred poster, so they are white at
   // low opacity rather than a solid colour.
   glass: "rgba(255, 255, 255, 0.16)",
   glassPressed: "rgba(255, 255, 255, 0.28)",
-  glassActive: "rgba(255, 255, 255, 0.9)",
-  // The floating "another one" button.
+  // The "another one" button, and whatever is switched on.
   action: "#f2f0ea",
   actionText: "#111",
-  // Darkens the bottom of the poster so white text stays readable.
-  scrim: "rgba(0, 0, 0, 0.55)",
-  link: "#9cc8ff",
+  // Two layers over the blurred poster. The second only darkens the lower part,
+  // where the text is, so the poster's colour survives further up. Together
+  // they keep white text readable even over a white poster.
+  scrim: "rgba(0, 0, 0, 0.5)",
+  scrimBelow: "linear-gradient(180deg, rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, 0.5) 60%)",
+  // Behind labels at the top of the card, above the darker part.
+  pill: "rgba(0, 0, 0, 0.45)",
   error: "#ff8a80",
 };
 
@@ -33,24 +36,40 @@ export const space = {
 export const radius = {
   sm: 12,
   md: 20,
-  card: 44,
+  card: 40,
   full: 999,
 };
 
-export const type = {
-  display: { fontSize: 40, lineHeight: 44, fontWeight: "600" as const, letterSpacing: -0.5 },
-  title: { fontSize: 28, lineHeight: 32, fontWeight: "600" as const },
-  heading: { fontSize: 18, lineHeight: 24, fontWeight: "600" as const },
-  body: { fontSize: 16, lineHeight: 24, fontWeight: "400" as const },
-  meta: { fontSize: 17, lineHeight: 22, fontWeight: "400" as const },
-  label: { fontSize: 14, lineHeight: 18, fontWeight: "500" as const },
-  caption: { fontSize: 12, lineHeight: 16, fontWeight: "400" as const },
+// Gabarito, in two weights. The weight is part of the family name: Android
+// ignores fontWeight on a custom font.
+export const font = {
+  regular: "Gabarito_400Regular",
+  bold: "Gabarito_600SemiBold",
 };
 
+export const type = {
+  display: { fontFamily: font.bold, fontSize: 42, lineHeight: 44, letterSpacing: -0.6 },
+  // The display size on phones too short for it.
+  displaySmall: { fontFamily: font.bold, fontSize: 32, lineHeight: 34, letterSpacing: -0.4 },
+  title: { fontFamily: font.bold, fontSize: 30, lineHeight: 34, letterSpacing: -0.3 },
+  heading: { fontFamily: font.bold, fontSize: 19, lineHeight: 24 },
+  body: { fontFamily: font.regular, fontSize: 17, lineHeight: 26 },
+  meta: { fontFamily: font.regular, fontSize: 17, lineHeight: 22 },
+  label: { fontFamily: font.regular, fontSize: 15, lineHeight: 18 },
+  caption: { fontFamily: font.regular, fontSize: 13, lineHeight: 17 },
+};
+
+// Text beside fixed-size controls grows with the system setting up to this,
+// so the card's buttons never get pushed off a small screen.
+export const MAX_FONT_SCALE = 1.35;
+
 export const size = {
-  roundButton: 64,
-  roundButtonLarge: 84,
-  floatingAction: 64,
+  roundButton: 56,
+  nextButton: 76,
+  // The smallest comfortable touch target on Android.
+  touch: 48,
   icon: 26,
   iconLarge: 34,
+  // How far each card in the deck shows below the one in front.
+  deckStep: 12,
 };

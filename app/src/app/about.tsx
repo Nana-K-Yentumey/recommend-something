@@ -15,20 +15,29 @@ export default function AboutScreen() {
         contentFit="contain"
         accessibilityLabel="TMDB logo"
       />
-      <Text style={styles.heading}>credits</Text>
+      <Text style={styles.heading} accessibilityRole="header">
+        credits
+      </Text>
       {CREDITS.map((line) => (
         <Text key={line} style={styles.text}>
           {line}
         </Text>
       ))}
+      <Text style={styles.heading} accessibilityRole="header">
+        your data
+      </Text>
+      <Text style={styles.text}>
+        There is no account. What you save, hide and choose stays on this phone. To find a pick, the
+        app sends your choices and the ids of titles to skip, and nothing that says who you are.
+      </Text>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.lg },
+  content: { padding: space.lg, paddingBottom: space.xxl },
   logo: { ...LOGO, alignSelf: "flex-start", marginBottom: space.lg },
-  heading: { ...type.title, color: colors.text, marginBottom: space.md },
+  heading: { ...type.title, color: colors.text, marginTop: space.md, marginBottom: space.md },
   text: { ...type.body, color: colors.textSecondary, marginBottom: space.md },
 });
