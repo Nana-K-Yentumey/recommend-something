@@ -1,4 +1,4 @@
-# Recommend Something: app
+# Unbored: app
 
 Expo (SDK 58) + Expo Router app. Tap one button, get one recommendation from
 the API in `../api`. See [../README.md](../README.md) for the whole project

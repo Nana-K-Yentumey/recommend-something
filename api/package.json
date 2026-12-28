@@ -1,7 +1,7 @@
 {
   "name": "api",
   "version": "1.0.0",
-  "description": "Recommend Something API: one Lambda that picks a movie, series, anime, manga, comic or book from TMDB, AniList, Open Library, Google Books and a built-in comics list",
+  "description": "Unbored API: one Lambda that picks a movie, series, anime, manga, comic or book from TMDB, AniList, Open Library, Google Books and a built-in comics list",
   "private": true,
   "main": "dist/handler.mjs",
   "scripts": {

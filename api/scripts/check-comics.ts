@@ -9,7 +9,7 @@ interface Entry {
   coverId: number;
 }
 
-const HEADERS = { "user-agent": "RecommendSomething/0.1" };
+const HEADERS = { "user-agent": "Unbored/0.1" };
 const PACE_MS = 1000; // Open Library's limit for apps that don't say who to contact
 const TIMEOUT_MS = 30_000;
 // Open Library answers a missing cover with a tiny placeholder.

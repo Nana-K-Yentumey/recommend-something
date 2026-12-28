@@ -76,7 +76,7 @@ interface GoogleSearch {
 // contact: https://openlibrary.org/developers/api
 function openLibraryInit(): RequestInit {
   const contact = process.env.OPEN_LIBRARY_CONTACT;
-  const userAgent = contact ? `RecommendSomething/0.1 (${contact})` : "RecommendSomething/0.1";
+  const userAgent = contact ? `Unbored/0.1 (${contact})` : "Unbored/0.1";
   return { headers: { "user-agent": userAgent, accept: "application/json" } };
 }
 
