@@ -1,6 +1,6 @@
 # Privacy policy
 
-Recommend Something, last updated December 26, 2026.
+Unbored, last updated December 28, 2026.
 
 There are no accounts, no ads and no analytics in this app, and nothing it
 sends says who you are.

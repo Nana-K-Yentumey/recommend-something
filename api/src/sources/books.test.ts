@@ -186,7 +186,7 @@ describe("requests", () => {
     fetchMock.mockResolvedValueOnce(reply({}, 503)).mockResolvedValueOnce(reply({ items: [volume()] }));
     await books.fetchPool("book", ["Western"], "US", deadline(), filters);
     const [openLibrary, google] = fetchMock.mock.calls.map(([, init]) => JSON.stringify(init!.headers));
-    expect(openLibrary).toContain("RecommendSomething/0.1 (contact@example.org)");
+    expect(openLibrary).toContain("Unbored/0.1 (contact@example.org)");
     expect(google).not.toContain("contact@example.org");
   });
 

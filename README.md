@@ -1,4 +1,4 @@
-# Recommend Something
+# Unbored
 
 An app with one button: tap it and get one movie, series, anime, manga, comic or
 book to try, with a poster, a synopsis, its rating and where to find it. Android

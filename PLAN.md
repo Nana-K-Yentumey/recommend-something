@@ -1,4 +1,4 @@
-# Recommend Something: MVP plan
+# Unbored: MVP plan
 
 Goal: tap one button, get ONE movie, series, anime, manga, comic or book
 matched to your taste, plus where to find it. Android on Google Play first.
@@ -218,7 +218,8 @@ genres.
 ## Phase 6: Release readiness
 
 - [ ] Move to a development build (`expo-dev-client`, EAS).
-- [x] App name, slug, scheme, icon and splash.
+- [x] App name, slug, scheme, icon and splash. Renamed from Recommend Something
+      to Unbored on December 28, 2026; the GitHub repo keeps its old name.
 - [ ] Android package ID, which can't change after the first Play upload.
 - [x] Privacy policy: [PRIVACY.md](PRIVACY.md).
 - [ ] Play Data safety form, matching the privacy policy.
