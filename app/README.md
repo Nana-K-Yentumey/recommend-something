@@ -15,8 +15,27 @@ and [../PLAN.md](../PLAN.md) for the roadmap.
    (Android: install it from https://expo.dev/go if the Play Store version
    is behind):
    ```bash
-   npx expo start
+   npx expo start --go
    ```
+   Without `--go`, the server expects the development build below.
+
+## Build it for Android
+
+Builds run on Expo's servers and need an Expo account. The profiles are in
+`eas.json`:
+
+| Profile | What you get |
+|---|---|
+| `development` | an APK that loads the app from the dev server, in place of Expo Go |
+| `preview` | an APK that runs on its own, for testing and sharing |
+| `production` | an app bundle for Google Play |
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
+
+`.env` isn't uploaded, so set `EXPO_PUBLIC_API_URL` once for each environment
+(`development`, `preview`, `production`) with `npx eas-cli@latest env:set`.
 
 ## Checks
 
