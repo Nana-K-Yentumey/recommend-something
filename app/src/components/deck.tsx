@@ -1,5 +1,5 @@
 import { useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   Easing,
@@ -18,7 +18,10 @@ import { CardFrame } from "@/components/card-frame";
 import { SwipeHints } from "@/components/swipe-hints";
 import type { MediaItem } from "@/lib/api";
 import { useColumnWidth } from "@/lib/column";
+import { ignoreClickAfterDrag } from "@/lib/drag-click";
 import { colors, radius, size, space } from "@/lib/theme";
+
+const IS_WEB = Platform.OS === "web";
 
 const PEEKS = 2;
 
@@ -119,6 +122,7 @@ export function Deck({
       // Still far away, from the last card.
       x.set(0);
       position.set(turn);
+      if (IS_WEB) scheduleOnRN(ignoreClickAfterDrag);
     },
     onUpdate: (event) => {
       "worklet";
