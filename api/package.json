@@ -9,7 +9,8 @@
     "typecheck": "tsc",
     "build": "esbuild src/handler.ts --bundle --platform=node --target=es2022 --format=esm --outfile=dist/handler.mjs",
     "smoke": "node scripts/smoke.ts",
-    "check-comics": "node scripts/check-comics.ts"
+    "check-comics": "node scripts/check-comics.ts",
+    "eval": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON eval/run.ts"
   },
   "type": "module",
   "devDependencies": {

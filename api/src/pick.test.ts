@@ -1,16 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { seeded } from "../eval/random";
 import { pickGenre, pickItem } from "./pick";
 import type { MediaItem } from "./sources/types";
-
-// mulberry32: a small seeded generator, so the draws are the same every run.
-function seeded(seed: number): () => number {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let mixed = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
-  };
-}
 
 const item = (id: string, over: Partial<MediaItem> = {}): MediaItem => ({
   id,

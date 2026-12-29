@@ -16,6 +16,9 @@ npm-debug.log*
 # Design reference screenshots (third-party apps; not ours to publish)
 design/references/
 
+# MovieLens ratings: free to use for research, not to pass on
+api/eval/data/
+
 # OS and editor files
 .DS_Store
 Thumbs.db
