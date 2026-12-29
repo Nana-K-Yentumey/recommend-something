@@ -219,7 +219,7 @@ genres.
 
 - [ ] Move to a development build (`expo-dev-client`, EAS).
 - [x] App name, slug, scheme, icon and splash. Renamed from Recommend Something
-      to Unbored on December 28, 2026; the GitHub repo keeps its old name.
+      to Unbored on December 28, 2026, and the GitHub repo after it.
 - [ ] Android package ID, which can't change after the first Play upload.
 - [x] Privacy policy: [PRIVACY.md](PRIVACY.md).
 - [ ] Play Data safety form, matching the privacy policy.

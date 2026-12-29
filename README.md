@@ -1,6 +1,6 @@
 # Unbored
 
-[![CI](https://github.com/Nana-K-Yentumey/recommend-something/actions/workflows/ci.yml/badge.svg)](https://github.com/Nana-K-Yentumey/recommend-something/actions/workflows/ci.yml)
+[![CI](https://github.com/Nana-K-Yentumey/unbored/actions/workflows/ci.yml/badge.svg)](https://github.com/Nana-K-Yentumey/unbored/actions/workflows/ci.yml)
 
 Tap once and get one good thing to watch or read: a movie, series, anime, manga,
 comic or book, with its rating and where to find it. It's for evenings that would
@@ -117,8 +117,8 @@ something fails.
 The tests need Node 24, but no keys and no AWS account:
 
 ```bash
-git clone https://github.com/Nana-K-Yentumey/recommend-something.git
-cd recommend-something/api
+git clone https://github.com/Nana-K-Yentumey/unbored.git
+cd unbored/api
 npm ci
 npm test
 cd ../app
