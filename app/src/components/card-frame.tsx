@@ -27,6 +27,8 @@ export function CardFrame({
             style={StyleSheet.absoluteFill}
             contentFit="cover"
             blurRadius={BACKDROP_BLUR}
+            // A browser would drag the picture instead of the card.
+            draggable={false}
           />
           <View style={[StyleSheet.absoluteFill, styles.scrim]} />
         </>
