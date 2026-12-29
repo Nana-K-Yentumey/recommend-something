@@ -11,7 +11,8 @@ import {
   type RecommendRequest,
 } from "@/lib/api";
 import { coverCache } from "@/lib/covers";
-import { genreWeights, marksStore, recordShown, shownStore, type Marks } from "@/lib/history";
+import { genreWeights } from "@/lib/genre-weights";
+import { marksStore, recordShown, shownStore, type Marks } from "@/lib/history";
 import { savedStore } from "@/lib/saved";
 import { createStored, useStored } from "@/lib/stored";
 import { activeRegion, allowedTypes, tasteStore, type Taste } from "@/lib/taste";

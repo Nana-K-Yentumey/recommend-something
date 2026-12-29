@@ -1,6 +1,5 @@
 import { act, renderHook } from "@testing-library/react-native";
 
-import type { Mark } from "@/lib/history";
 import { disk, resetPhone, startApp, title } from "@/lib/test-support";
 
 beforeEach(resetPhone);
@@ -91,41 +90,4 @@ test("clearing forgets titles and marks, on the phone too", async () => {
   const { ids, marksStore } = await renderHistory();
   expect(ids()).toEqual([]);
   expect(marksStore.get()).toEqual({});
-});
-
-describe("genreWeights", () => {
-  const marked = (mark: Mark, genres: string[]) => ({ mark, genres, at: 1 });
-
-  test("adds up marks and saved titles for each genre", async () => {
-    const { history } = startApp();
-    const marks = {
-      a: marked("seen", ["Drama", "Comedy"]),
-      b: marked("seen", ["Drama"]),
-      c: marked("hidden", ["Horror"]),
-    };
-    expect(history.genreWeights(marks, [title("d", { genres: ["Drama"] })])).toEqual({
-      Drama: 1.7,
-      Comedy: 1.2,
-      Horror: 0.7,
-    });
-  });
-
-  test("leaves out genres that come to exactly 1", async () => {
-    const { history } = startApp();
-    const saved = [title("b", { genres: ["Drama"] })];
-    expect(history.genreWeights({ a: marked("hidden", ["Drama"]) }, saved)).toEqual({});
-    expect(history.genreWeights({}, [])).toEqual({});
-  });
-
-  test("stays between 0.25 and 2", async () => {
-    const { history } = startApp();
-    const marks = Object.fromEntries(
-      Array.from({ length: 10 }, (_, index) => [
-        `t${index}`,
-        index < 5 ? marked("hidden", ["Horror"]) : marked("seen", ["Drama", "Music"]),
-      ])
-    );
-    const saved = [title("s", { genres: ["Drama"] })];
-    expect(history.genreWeights(marks, saved)).toEqual({ Horror: 0.25, Drama: 2, Music: 2 });
-  });
 });
