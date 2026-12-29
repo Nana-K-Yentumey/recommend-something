@@ -41,9 +41,42 @@ What keeps it fair:
 - **A bar set in advance.** Changing the app takes at least 3 more likes in every
   100 picks, beyond the margin of error, with at least 80% as many genres.
 
-Ratings count more in steps, and the first step that clears the bar is chosen.
-Going further would keep finding more liked films, but more of the same ones for
-everyone.
+The app squares a film's rating. The test raises that power in steps, from 2 to 64,
+and chooses the first one that clears the bar. Going further would keep finding more
+liked films, but more of the same ones for everyone.
+
+## Results
+
+![Chart of the results. As ratings count more, the app's lottery finds more liked films, but more picks go to the same 50 films. The setting that was chosen clears the bar. Thompson sampling and the highest score are liked more, but give over half of all picks to the same 50 films.](chart.svg)
+
+On 1,013 people who had no part in choosing the settings:
+
+| Method | Liked, in 100 picks | Against the app now | Genres in 30 picks | Picks from the same 50 films |
+|---|---|---|---|---|
+| Random | 70.7 | −1.7 ± 0.3 | 13.8 | 17% |
+| The app, learning off | 72.0 | −0.3 ± 0.2 | 13.9 | 21% |
+| The app now | 72.3 | | 13.4 | 21% |
+| **The app, ratings count more** | **77.1** | **+4.7 ± 0.4** | **13.5** | **32%** |
+| Highest score | 81.4 | +9.0 ± 0.6 | 9.4 | 58% |
+| Thompson sampling | 81.5 | +9.1 ± 0.6 | 12.3 | 57% |
+
+- **Ratings deserve to count for more.** With ratings to the power 12 instead of 2,
+  the app's lottery found 4.7 more liked films in every 100 picks, and as many
+  genres. A film rated 8.5 is then 10 times as likely to be picked as one rated 7,
+  instead of 1.5 times.
+- **The highest score misses the bar.** It keeps only 70% of the genres.
+- **Thompson sampling clears the bar, but at a price.** Of about 1,100 films, the same
+  50 got 57% of everyone's picks. The app's own lottery does better for that price:
+  at the power 64 it repeats films just as much, and 83.4 picks in 100 were liked.
+- **Learning genres added little:** 0.3 likes in every 100 picks. The limits below say
+  why this test can't settle what learning is worth.
+
+The result held when only 5 stars counted as a like (+6.4), when people reacted to
+only 3 picks in 10 (+4.6) and with 60 films to choose from instead of 20 (+4.9).
+
+The bar doesn't mention the share of picks from the same 50 films. That measure was
+added while choosing settings, before the results, because counting genres can't show
+that everyone gets the same famous films.
 
 ## Limits
 
@@ -56,7 +89,8 @@ everyone.
   test can measure.
 - **Only films, up to the year 2000.** The app also picks series, anime, manga,
   comics and books, and gets its ratings from TMDB and other sources.
-- **Only 30 picks each.** That says little about learning over months.
+- **Only 30 picks each, by keen viewers.** Everyone in the test had rated 100 or more
+  well-liked films, and 30 picks say little about learning over months.
 
 ## Run it
 

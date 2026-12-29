@@ -6,7 +6,7 @@ const HEIGHT = 470;
 const PLOT = { left: 44, right: 736, top: 84, bottom: 400 };
 // The shares of picks marked along the bottom and up the side.
 const SAME_FILMS_TICKS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7];
-const LIKED_TICKS = [0.7, 0.74, 0.78, 0.82, 0.86];
+const LIKED_TICKS = [0.68, 0.72, 0.76, 0.8, 0.84];
 
 const BLUE = "#257de0";
 const GREY = "#8a8a8a";

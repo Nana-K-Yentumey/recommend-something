@@ -96,12 +96,14 @@ const lotteryPower = tune("the app's lottery", lottery);
 const thompsonPower = tune("Thompson sampling", thompson);
 
 const now = measure(reportHalf, app, SETUP);
-const lotteries = RATING_POWERS.map((power) => measure(reportHalf, lottery(power), SETUP));
+const lotteries = Object.fromEntries(
+  RATING_POWERS.map((power) => [power, measure(reportHalf, lottery(power), SETUP)])
+);
 const results = {
   random: measure(reportHalf, random, SETUP),
   highestScore: measure(reportHalf, highestScore(RATING_POWERS[0]!), SETUP),
   thompson: measure(reportHalf, thompson(thompsonPower), SETUP),
-  chosen: lotteries[RATING_POWERS.indexOf(lotteryPower)]!,
+  chosen: lotteries[lotteryPower]!,
 };
 printTable(`Results on ${reportHalf.length} other people`, now, {
   Random: results.random,
@@ -111,6 +113,8 @@ printTable(`Results on ${reportHalf.length} other people`, now, {
   "Highest score": results.highestScore,
   "Thompson sampling": results.thompson,
 });
+
+printTable("The same people: the app's lottery by the power of ratings", now, lotteries);
 
 console.log(`\nRatings to the power ${lotteryPower}, against the app now, in other setups`);
 console.table(
@@ -123,4 +127,5 @@ console.table(
 );
 
 const bar = estimate(now.liked).mean + MIN_GAIN;
-writeFileSync(new URL("chart.svg", import.meta.url), drawChart({ ...results, lotteries, bar }));
+const chart = drawChart({ ...results, lotteries: Object.values(lotteries), bar });
+writeFileSync(new URL("chart.svg", import.meta.url), chart);

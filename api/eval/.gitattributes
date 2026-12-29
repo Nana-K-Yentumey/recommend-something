@@ -1,0 +1,2 @@
+# npm run eval writes this with LF endings on every system.
+chart.svg eol=lf
