@@ -4,13 +4,12 @@ import { FlatList, StyleSheet, TextInput, View } from "react-native";
 
 import { ListLink } from "@/components/list-link";
 import { REGIONS } from "@/lib/regions";
-import { activeRegion, updateTaste, useTaste } from "@/lib/taste";
+import { updateTaste, useActiveRegion } from "@/lib/taste";
 import { colors, radius, size, space, type } from "@/lib/theme";
 
 export default function RegionScreen() {
   const [query, setQuery] = useState("");
-  const taste = useTaste();
-  const region = activeRegion(taste);
+  const region = useActiveRegion();
   const wanted = query.trim().toLowerCase();
   const found = REGIONS.filter(({ name }) => name.toLowerCase().includes(wanted));
 

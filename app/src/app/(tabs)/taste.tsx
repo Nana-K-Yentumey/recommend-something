@@ -10,11 +10,11 @@ import { fetchServices, type StreamingService } from "@/lib/api";
 import { clearHistory } from "@/lib/history";
 import { hasStreamingInfo, regionName } from "@/lib/regions";
 import {
-  activeRegion,
   ALL_TYPES,
   genresFor,
   resetTaste,
   updateTaste,
+  useActiveRegion,
   useTaste,
 } from "@/lib/taste";
 import { colors, space, type } from "@/lib/theme";
@@ -35,7 +35,7 @@ function toggled<Value>(values: Value[], value: Value): Value[] {
 
 export default function TasteScreen() {
   const taste = useTaste();
-  const region = activeRegion(taste);
+  const region = useActiveRegion();
   const watchesFilms = taste.types.includes("movie") || taste.types.includes("series");
 
   function toggleType(value: (typeof ALL_TYPES)[number]) {
