@@ -80,6 +80,7 @@ export function parseRatings(moviesFile: string, ratingsFile: string): Person[] 
     filmsOf.set(person, films);
     films.push({
       id: film,
+      type: "movie",
       genres: genresOf.get(film)!,
       rating: otherVotes > 0 ? (2 * (total.stars - stars)) / otherVotes : null,
       popularity: otherVotes,

@@ -37,11 +37,11 @@
 <circle cx="588" cy="134" r="6" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
 <text x="135" y="361" font-weight="600" stroke="#ffffff" stroke-width="4" paint-order="stroke">Random</text>
 <text x="135" y="377" fill="#666666" stroke="#ffffff" stroke-width="4" paint-order="stroke">13.8 genres in 30 picks</text>
-<text x="178" y="320" font-weight="600" stroke="#ffffff" stroke-width="4" paint-order="stroke">The app now</text>
+<text x="178" y="320" font-weight="600" stroke="#ffffff" stroke-width="4" paint-order="stroke">The app before</text>
 <text x="178" y="336" fill="#666666" stroke="#ffffff" stroke-width="4" paint-order="stroke">13.4 genres in 30 picks</text>
-<text x="288" y="207" font-weight="600" stroke="#ffffff" stroke-width="4" paint-order="stroke" text-anchor="end">Ratings count more</text>
+<text x="288" y="207" font-weight="600" stroke="#ffffff" stroke-width="4" paint-order="stroke" text-anchor="end">The app now</text>
 <text x="288" y="223" fill="#666666" stroke="#ffffff" stroke-width="4" paint-order="stroke" text-anchor="end">13.5 genres in 30 picks</text>
-<text x="578" y="78" font-weight="600" stroke="#ffffff" stroke-width="4" paint-order="stroke" text-anchor="end">Ratings count far more</text>
+<text x="578" y="78" font-weight="600" stroke="#ffffff" stroke-width="4" paint-order="stroke" text-anchor="end">If ratings counted far more</text>
 <text x="578" y="94" fill="#666666" stroke="#ffffff" stroke-width="4" paint-order="stroke" text-anchor="end">13.6 genres in 30 picks</text>
 <text x="600" y="124" font-weight="600" stroke="#ffffff" stroke-width="4" paint-order="stroke">Thompson sampling</text>
 <text x="600" y="140" fill="#666666" stroke="#ffffff" stroke-width="4" paint-order="stroke">12.3 genres in 30 picks</text>
