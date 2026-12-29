@@ -57,10 +57,9 @@ function label(result: Result, name: string, right: number, down: number): strin
 }
 
 export interface ChartData {
-  /** The app's lottery as ratings count more and more, starting with the app as it is. */
+  /** The app's lottery as ratings count more and more, starting with the app before. */
   lotteries: Result[];
-  /** The lottery that was chosen. */
-  chosen: Result;
+  now: Result;
   random: Result;
   highestScore: Result;
   thompson: Result;
@@ -69,7 +68,7 @@ export interface ChartData {
 }
 
 export function drawChart(data: ChartData): string {
-  const { lotteries, chosen, random, highestScore, thompson, bar } = data;
+  const { lotteries, now, random, highestScore, thompson, bar } = data;
   const line = lotteries.map(placeOf).map(({ x, y }) => `${x},${y}`);
   const title = "Counting ratings more finds more liked films, but more of the same ones";
   const bottomTitle = "Picks that went to the same 50 films (further right is less varied)";
@@ -93,12 +92,12 @@ export function drawChart(data: ChartData): string {
     text(PLOT.right, up(bar) + 18, barName, QUIET, ENDS_HERE),
     `<polyline points="${line.join(" ")}" fill="none" stroke="${BLUE}" stroke-width="2"/>`,
     ...lotteries.map((lottery) => dot(lottery, 5, BLUE)),
-    dot(chosen, 9, BLUE),
+    dot(now, 9, BLUE),
     ...[random, highestScore, thompson].map((method) => dot(method, 6, GREY)),
     ...label(random, "Random", 12, 14),
-    ...label(lotteries[0]!, "The app now", 12, 6),
-    ...label(chosen, "Ratings count more", -14, -14),
-    ...label(lotteries.at(-1)!, "Ratings count far more", -12, -18),
+    ...label(lotteries[0]!, "The app before", 12, 6),
+    ...label(now, "The app now", -14, -14),
+    ...label(lotteries.at(-1)!, "If ratings counted far more", -12, -18),
     ...label(thompson, "Thompson sampling", 12, -10),
     ...label(highestScore, "Highest score", 12, 26),
     "</svg>\n",

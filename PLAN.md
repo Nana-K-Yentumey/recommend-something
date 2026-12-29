@@ -211,6 +211,12 @@ survive an app restart.
       dropped silently; the app says to choose fewer limits.
 - [x] Tests for the scoring: excluded titles never return, a heavier genre wins
       more often, and the fallback runs.
+- [x] Test the picks on real film ratings (`npm run eval` in `api/`), against a
+      bar for changing the app that was set first. Ratings now count for more in
+      picks of movies, series, anime and manga: in the test, 77 of every 100 picks
+      were liked instead of 72, with as many genres. Thompson sampling cleared the
+      bar too, but gave over half of all picks to the same 50 films. The method and
+      its limits are in [api/eval/README.md](api/eval/README.md).
 
 Done when: 30 taps in a row give no repeats, and results lean toward liked
 genres.

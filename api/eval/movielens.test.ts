@@ -9,8 +9,15 @@ test("a film's rating is what everyone else gave it, out of 10", () => {
   expect(parseRatings(movies, ratings)[0]).toEqual({
     id: 1,
     films: [
-      { id: "1", genres: ["Horror", "Sci-Fi"], rating: 5, popularity: 2, stars: 5 },
-      { id: "2", genres: ["Comedy"], rating: null, popularity: 0, stars: 4 },
+      {
+        id: "1",
+        type: "movie",
+        genres: ["Horror", "Sci-Fi"],
+        rating: 5,
+        popularity: 2,
+        stars: 5,
+      },
+      { id: "2", type: "movie", genres: ["Comedy"], rating: null, popularity: 0, stars: 4 },
     ],
   });
 });

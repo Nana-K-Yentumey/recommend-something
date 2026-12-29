@@ -4,6 +4,11 @@
 genres get better odds. Would another way find more titles people like, without
 showing everyone the same few?
 
+**The answer.** Yes: the same lottery, with ratings counting for more. In a replay of
+real ratings, 77 of every 100 picks were liked instead of 72, and just as many genres
+came up. The price is some repetition: the 50 films shown most got 32% of everyone's
+picks, up from 21%. The app now picks that way.
+
 ## How the test works
 
 The app has no tracking, so nobody knows which of its picks were liked. The test
@@ -21,10 +26,10 @@ were using the app:
 | Method | How it picks |
 |---|---|
 | Random | Any film, all equally likely |
-| The app, learning off | The app's lottery, without what it learned about genres |
-| The app now | The app's real code: `pickItem` from the API and `genreWeights` from the app |
-| The app, ratings count more | The same lottery, with the rating raised to a higher power |
-| Highest score | The film with the best odds, every time, with no draw |
+| The app before, learning off | The app's lottery as it was, without what it learned about genres |
+| The app before | The lottery as it was: the odds grew with the rating squared |
+| The app now | The app's real code, `pickItem` from the API and `genreWeights` from the app: the same lottery, with the rating raised to a higher power |
+| Highest score | Always the film with the best odds in the lottery as it was, with no draw |
 | Thompson sampling | Tallies likes and dislikes for each genre, guesses from that how much each is liked, and takes the film that would be best if the guesses were right. A short tally makes for wild guesses, so it keeps trying genres it knows little about |
 
 What keeps it fair:
@@ -41,26 +46,27 @@ What keeps it fair:
 - **A bar set in advance.** Changing the app takes at least 3 more likes in every
   100 picks, beyond the margin of error, with at least 80% as many genres.
 
-The app squares a film's rating. The test raises that power in steps, from 2 to 64,
-and chooses the first one that clears the bar. Going further would keep finding more
-liked films, but more of the same ones for everyone.
+The app used to square a title's rating. The test raises that power in steps, from 2
+to 64, and chooses the first one that clears the bar: 12 for the app's lottery, and 2
+for Thompson sampling. Going further would keep finding more liked films, but more of
+the same ones for everyone.
 
 ## Results
 
-![Chart of the results. As ratings count more, the app's lottery finds more liked films, but more picks go to the same 50 films. The setting that was chosen clears the bar. Thompson sampling and the highest score are liked more, but give over half of all picks to the same 50 films.](chart.svg)
+![Chart of the results. As ratings count more, the app's lottery finds more liked films, but more picks go to the same 50 films. The app now is above the bar. Thompson sampling and the highest score are liked more, but give over half of all picks to the same 50 films.](chart.svg)
 
 On 1,013 people who had no part in choosing the settings:
 
-| Method | Liked, in 100 picks | Against the app now | Genres in 30 picks | Picks from the same 50 films |
+| Method | Liked, in 100 picks | Against the app before | Genres in 30 picks | Picks from the same 50 films |
 |---|---|---|---|---|
 | Random | 70.7 | −1.7 ± 0.3 | 13.8 | 17% |
-| The app, learning off | 72.0 | −0.3 ± 0.2 | 13.9 | 21% |
-| The app now | 72.3 | | 13.4 | 21% |
-| **The app, ratings count more** | **77.1** | **+4.7 ± 0.4** | **13.5** | **32%** |
+| The app before, learning off | 72.0 | −0.3 ± 0.2 | 13.9 | 21% |
+| The app before | 72.3 | | 13.4 | 21% |
+| **The app now** | **77.1** | **+4.7 ± 0.4** | **13.5** | **32%** |
 | Highest score | 81.4 | +9.0 ± 0.6 | 9.4 | 58% |
 | Thompson sampling | 81.5 | +9.1 ± 0.6 | 12.3 | 57% |
 
-- **Ratings deserve to count for more.** With ratings to the power 12 instead of 2,
+- **Ratings deserved to count for more.** With ratings to the power 12 instead of 2,
   the app's lottery found 4.7 more liked films in every 100 picks, and as many
   genres. A film rated 8.5 is then 10 times as likely to be picked as one rated 7,
   instead of 1.5 times.
@@ -78,6 +84,16 @@ The bar doesn't mention the share of picks from the same 50 films. That measure 
 added while choosing settings, before the results, because counting genres can't show
 that everyone gets the same famous films.
 
+## What changed in the app
+
+The odds now grow with the rating to the power 12 for movies, series, anime and manga
+([pick.ts](../src/pick.ts)). Books and comics still use 2, because some of their
+ratings come from only a few people. The test covers films alone, so using its result
+for series, anime and manga is a judgement: their ratings rest on many votes too.
+
+The change is on the server, so every version of the app gets it, and the phone sends
+nothing new.
+
 ## Limits
 
 - **People rate films they chose to watch.** So even random picks do well, and the
@@ -88,7 +104,8 @@ that everyone gets the same famous films.
   be one you have seen, so showing everyone the same films costs more than this
   test can measure.
 - **Only films, up to the year 2000.** The app also picks series, anime, manga,
-  comics and books, and gets its ratings from TMDB and other sources.
+  comics and books, and gets its ratings from TMDB and other sources. The closer
+  together those ratings are, the less this change does.
 - **Only 30 picks each, by keen viewers.** Everyone in the test had rated 100 or more
   well-liked films, and 30 picks say little about learning over months.
 
@@ -97,7 +114,7 @@ that everyone gets the same famous films.
 ```bash
 cd api
 npm ci
-npm run eval   # just over a minute
+npm run eval   # about a minute
 ```
 
 The first run downloads the ratings (6 MB) to `api/eval/data/`. Git ignores that

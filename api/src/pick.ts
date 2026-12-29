@@ -1,14 +1,23 @@
-import type { MediaItem } from "./sources/types";
+import type { MediaItem, MediaType } from "./sources/types";
 
 type Weights = Record<string, number>;
 
 /** The parts of a title that the draw looks at. */
-export type Candidate = Pick<MediaItem, "id" | "genres" | "rating" | "popularity">;
+export type Candidate = Pick<MediaItem, "id" | "type" | "genres" | "rating" | "popularity">;
 
 // Used when nothing in the pool is rated, so only relative weights matter.
 const DEFAULT_RATING = 7;
-// The odds of a title grow with its rating to this power.
-const RATING_POWER = 2;
+// The odds of a title grow with its rating to this power. A replay of real film
+// ratings chose the 12 (eval/README.md). Books and comics can be rated by only a
+// few people, so a high rating says less about them.
+const RATING_POWER: Record<MediaType, number> = {
+  movie: 12,
+  series: 12,
+  anime: 12,
+  manga: 12,
+  book: 2,
+  comic: 2,
+};
 // How far popularity can move a title's weight either way.
 const POPULARITY_EFFECT = 0.2;
 
@@ -35,11 +44,14 @@ export function pickGenre(genres: string[], weights: Weights, rng: () => number)
   );
 }
 
-/** How likely each candidate is to be picked, compared with the others. */
+/**
+ * How likely each candidate is to be picked, compared with the others. Only the
+ * replay in eval/ sets ratingPower, to compare the app with other settings.
+ */
 export function scoreItems(
   candidates: Candidate[],
   weights: Weights,
-  ratingPower = RATING_POWER
+  ratingPower?: number
 ): number[] {
   const ratings = candidates.flatMap((item) => item.rating ?? []);
   const averageRating = ratings.length > 0 ? average(ratings) : DEFAULT_RATING;
@@ -53,7 +65,7 @@ export function scoreItems(
     const taste =
       item.genres.length > 0 ? average(item.genres.map((genre) => weights[genre] ?? 1)) : 1;
     const popularity = 1 + POPULARITY_EFFECT * (2 * percentile(item.popularity) - 1);
-    return quality ** ratingPower * taste * popularity;
+    return quality ** (ratingPower ?? RATING_POWER[item.type]) * taste * popularity;
   });
 }
 

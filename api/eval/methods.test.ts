@@ -5,6 +5,7 @@ import { seeded } from "./random.ts";
 
 const film = (id: string, over: Partial<Candidate> = {}): Candidate => ({
   id,
+  type: "movie",
   genres: [],
   rating: 8,
   popularity: 1,
@@ -25,7 +26,7 @@ const shareOf = (id: string, picks: string[]) =>
 test("the lottery at the app's own setting picks what the app picks", () => {
   const pool = [film("best", { rating: 9.5 }), horror, war, film("famous", { popularity: 9 })];
   const feedback = { liked: [horror], disliked: [war] };
-  expect(picksOf(lottery(2), pool, feedback)).toEqual(picksOf(app, pool, feedback));
+  expect(picksOf(lottery(12), pool, feedback)).toEqual(picksOf(app, pool, feedback));
 });
 
 test("a higher power makes the lottery favour better rated films", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { seeded } from "../eval/random";
-import { pickGenre, pickItem } from "./pick";
+import { pickGenre, pickItem, scoreItems } from "./pick";
 import type { MediaItem } from "./sources/types";
 
 const item = (id: string, over: Partial<MediaItem> = {}): MediaItem => ({
@@ -57,6 +57,19 @@ describe("pickItem", () => {
     const { best, unrated, worst } = countPicks(pool);
     expect(best!).toBeGreaterThan(unrated!);
     expect(unrated!).toBeGreaterThan(worst!);
+  });
+
+  test.each([
+    ["movie", 10.3],
+    ["series", 10.3],
+    ["anime", 10.3],
+    ["manga", 10.3],
+    ["book", 1.5],
+    ["comic", 1.5],
+  ] as const)("%s: a rating of 8.5 has %d times the odds of a 7", (type, times) => {
+    const pool = [item("better", { type, rating: 8.5 }), item("good", { type, rating: 7 })];
+    const [better, good] = scoreItems(pool, {});
+    expect(better! / good!).toBeCloseTo(times, 1);
   });
 
   test("popularity has only a light effect", () => {

@@ -11,6 +11,7 @@ const person = (id: number, filmCount: number): Person => ({
   id,
   films: Array.from({ length: filmCount }, (_, index) => ({
     id: `${id}-${index}`,
+    type: "movie",
     genres: [`Genre ${index % 5}`],
     rating: 8,
     popularity: 1,
