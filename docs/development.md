@@ -86,6 +86,7 @@ secrets or AWS access, so the smoke test stays a manual step after deploys.
 README.md                    what it is, and the main decisions
 PLAN.md                      MVP roadmap, phase by phase
 PRIVACY.md                   what leaves the phone, and why
+LICENSE                      MIT, for the code
 docs/
   architecture.md            how a pick is made, every decision, errors
   api.md                     the API's fields and status codes

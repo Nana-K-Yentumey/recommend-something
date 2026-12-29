@@ -158,3 +158,8 @@ availability from JustWatch, anime and manga data from
 [Google Books](https://books.google.com/). The typeface is
 [Gabarito](https://fonts.google.com/specimen/Gabarito) (SIL Open Font License). The
 Frankenstein cover in the demo is from [Standard Ebooks](https://standardebooks.org/).
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). Titles, ratings and artwork belong to the
+sources above and keep their own terms.
