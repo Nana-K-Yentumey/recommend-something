@@ -1,5 +1,5 @@
 import { useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   Easing,
@@ -17,6 +17,7 @@ import { scheduleOnRN } from "react-native-worklets";
 import { CardFrame } from "@/components/card-frame";
 import { SwipeHints } from "@/components/swipe-hints";
 import type { MediaItem } from "@/lib/api";
+import { useColumnWidth } from "@/lib/column";
 import { colors, radius, size, space } from "@/lib/theme";
 
 const PEEKS = 2;
@@ -26,7 +27,7 @@ const PEEKS = 2;
 const BUTTON_MS = 450;
 const SWIPE_MS = 300;
 
-// Let go past this share of the screen, or faster than this, and it leaves.
+// Let go past this share of the width, or faster than this, and it leaves.
 const SWIPE_DISTANCE = 0.25;
 const SWIPE_VELOCITY = 800; // points per second
 // Less than this is a tap that slipped, or a drag up or down.
@@ -90,7 +91,7 @@ export function Deck({
   /** The card is leaving already if another is there to replace it. */
   onSwipe: (side: Side) => void;
 }) {
-  const { width } = useWindowDimensions();
+  const width = useColumnWidth();
   const isStill = useReducedMotion();
   const drag: Drag = {
     position: useSharedValue(0),
@@ -205,7 +206,7 @@ function DeckCard({
   drag: Drag;
   children: ReactNode;
 }) {
-  const { width } = useWindowDimensions();
+  const width = useColumnWidth();
   const { position: moving, x } = drag;
   const inset = (2 * space.md) / (width - 2 * space.sm);
 

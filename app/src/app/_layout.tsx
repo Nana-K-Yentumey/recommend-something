@@ -4,9 +4,10 @@ import { useFonts } from "expo-font";
 import { DarkTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { COLUMN_WIDTH } from "@/lib/column";
 import { keepPicksReady } from "@/lib/ready-picks";
 import { loadSaved } from "@/lib/saved";
 import { colors, font } from "@/lib/theme";
@@ -52,4 +53,15 @@ export default function RootLayout() {
   );
 }
 
-const styles = StyleSheet.create({ root: { flex: 1 } });
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    // Clipped, so a card that is swiped away leaves at the column's edge.
+    ...(Platform.OS === "web" && {
+      width: "100%",
+      maxWidth: COLUMN_WIDTH,
+      marginHorizontal: "auto",
+      overflow: "hidden",
+    }),
+  },
+});
