@@ -1,0 +1,61 @@
+# Builds the web version of the app and publishes it on GitHub Pages, at
+# https://<owner>.github.io/<repository>/.
+# Needs Pages switched on (Settings > Pages > Source: GitHub Actions) and a
+# repository variable EXPO_PUBLIC_API_URL with the API's Function URL.
+name: Web demo
+
+on:
+  push:
+    branches: [main]
+    paths: [app/**, .github/workflows/web-demo.yml]
+  # For a new API address or repository name, which change no file.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, and never stopped halfway through publishing.
+concurrency:
+  group: web-demo
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      # Pages serves a project from /<repository>/.
+      WEB_BASE_PATH: /${{ github.event.repository.name }}
+    steps:
+      # Without the address, the demo would build and then fail on every tap.
+      - name: Check that the API's address is set
+        working-directory: .
+        run: test -n "$EXPO_PUBLIC_API_URL" || { echo "::error::Add the repository variable EXPO_PUBLIC_API_URL"; exit 1; }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npx expo export -p web
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: app/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

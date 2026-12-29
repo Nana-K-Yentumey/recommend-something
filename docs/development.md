@@ -79,10 +79,38 @@ npm test            # Jest
 request: API typecheck, tests and build; app typecheck, lint and tests. It has no
 secrets or AWS access, so the smoke test stays a manual step after deploys.
 
+## Web demo
+
+[web-demo.yml](../.github/workflows/web-demo.yml) builds the app for the web and
+publishes it at https://nana-k-yentumey.github.io/unbored/. It runs when a push to
+`main` changes `app/`, or by hand from the Actions tab. It needs two settings on
+GitHub, made once:
+
+1. Settings, Pages, Source: "GitHub Actions".
+2. A repository variable `EXPO_PUBLIC_API_URL` with the API's Function URL. It is a
+   variable and not a secret because the address is in the published page anyway.
+
+A project page is served from `/<repository>/`. The workflow passes that path in
+`WEB_BASE_PATH`, and `app/app.config.js` turns it into Expo's `baseUrl`. After
+renaming the repository, run the workflow again. There is no `.nojekyll` file: Pages
+only runs Jekyll on sites published from a branch, and this one is uploaded.
+
+To build the same site into `app/dist/`:
+
+```bash
+cd app
+WEB_BASE_PATH=/unbored npx expo export -p web
+```
+
+In PowerShell, run `$env:WEB_BASE_PATH = "/unbored"` first. In Git Bash on Windows,
+put `MSYS_NO_PATHCONV=1` before it, or the path is rewritten.
+
 ## Layout
 
 ```
-.github/workflows/ci.yml     CI: typecheck, test, build, lint
+.github/workflows/
+  ci.yml                     typecheck, test, build, lint
+  web-demo.yml               publishes the web build on GitHub Pages
 README.md                    what it is, and the main decisions
 PLAN.md                      MVP roadmap, phase by phase
 PRIVACY.md                   what leaves the phone, and why
@@ -121,6 +149,7 @@ api/
     *.test.ts, sources/*.test.ts
 app/
   app.json                   Expo config (dark-only, Android icons, plugins)
+  app.config.js              adds the web build's base path to it
   package.json
   tsconfig.json
   eslint.config.js
@@ -131,6 +160,7 @@ app/
   .vscode/                   recommended extension and on-save actions
   assets/                    icons, splash, TMDB logo
   src/
+    app/+html.tsx            the page around the web build
     app/_layout.tsx          root stack, fonts, splash, keeps picks ready
     app/(tabs)/_layout.tsx   bottom tabs: discover, saved, taste
     app/(tabs)/index.tsx     home: the deck, marks, back, errors
@@ -145,11 +175,13 @@ app/
     lib/stored.ts            the store behind the next four
     lib/saved.ts, history.ts, taste.ts, ready-picks.ts
     lib/regions.ts           countries with streaming information
+    lib/column.ts            the app's width in a wide browser window
     lib/covers.ts            how each cover is cached
     lib/current.ts           opens the details screen for a title
     lib/links.ts             opens a web page in the in-app browser
     lib/labels.ts            type label (manhwa, manhua) and meta line
     lib/credits.ts           attribution text
+    lib/drag-click.ts        ignores the click a browser adds after a drag
     lib/haptics.ts           vibration on Android
     lib/theme.ts             design tokens: colours, spacing, radius, type
     **/*.test.ts(x)
