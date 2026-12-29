@@ -6,6 +6,9 @@ Tap once and get one good thing to watch or read: a movie, series, anime, manga,
 comic or book, with its rating and where to find it. It's for evenings that would
 otherwise go to scrolling through everything.
 
+**[Try it in your browser](https://nana-k-yentumey.github.io/unbored/)**: nothing to
+install, no account. Swipe with a mouse or a finger.
+
 <p align="center">
   <img src="docs/images/demo.webp" width="32%" alt="Tapping for a pick, swiping left to skip The Cameraman, then swiping right to save Frankenstein">
   <img src="docs/images/details.webp" width="32%" alt="The film Wings, with its synopsis and the services that stream it">
@@ -15,8 +18,8 @@ otherwise go to scrolling through everything.
 <sub>Recorded from the app's web build. The demo sticks to old titles, whose artwork is
 in the public domain in the US; the app picks from any year.</sub>
 
-**Status:** the API is live on AWS, and the app runs on Android in Expo Go. It isn't
-in the Play Store yet. [PLAN.md](PLAN.md) has what is done and what is left.
+**Status:** the API is live on AWS, the web demo is published from `main`, and the app
+runs on Android in Expo Go. It isn't in the Play Store yet. [PLAN.md](PLAN.md) has what is done and what is left.
 
 ## What it does
 
@@ -106,10 +109,11 @@ something fails.
 
 | Part | Choice | Why |
 |---|---|---|
-| App | Expo SDK 58, React Native, TypeScript | one codebase for Android and iOS |
+| App | Expo SDK 58, React Native, TypeScript | one codebase for Android, iOS and the web demo |
 | Swiping | Reanimated, Gesture Handler | the card follows the finger without waiting for JavaScript |
 | API | AWS Lambda with a Function URL, Node 24, TypeScript | free at this size, and two routes don't need API Gateway |
 | Infrastructure | AWS SAM, CloudWatch | the function, dashboard and alarm are one template |
+| Web demo | GitHub Actions, GitHub Pages | a static export of the same app, at no cost |
 | Tests | Vitest, Jest, React Native Testing Library | over 200 tests, run with the type checks and lint on every pull request |
 
 ## Running and testing
