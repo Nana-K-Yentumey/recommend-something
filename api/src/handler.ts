@@ -72,6 +72,16 @@ async function recommendType(
   return null;
 }
 
+/**
+ * One line per attempt, read by the dashboard in template.yaml. PRIVACY.md lists
+ * what it holds, so update that when adding to it.
+ */
+function logPick(type: MediaType, outcome: string, startedAt: number, item?: MediaItem): void {
+  const provider = item?.id.split(":")[0];
+  const ms = Date.now() - startedAt;
+  console.log(JSON.stringify({ event: "pick", type, outcome, provider, ms }));
+}
+
 function upstreamFailure(error: unknown) {
   if (isTimeout(error)) return { status: 504, kind: "timeout" };
   if (error instanceof HttpError) return { status: 503, kind: `upstream ${error.status}` };
@@ -93,11 +103,13 @@ async function recommend(
   for (const [index, type] of attempts.entries()) {
     if (index > 0 && deadline - Date.now() < FALLBACK_MS) break;
     const isLast = index === attempts.length - 1;
+    const startedAt = Date.now();
     try {
       const poolDeadline = isLast
         ? deadline
         : deadline - FALLBACK_MS - TIMER_SLACK_MS;
       const item = await recommendType(type, request, poolDeadline, deadline);
+      logPick(type, item ? "ok" : "nothing left", startedAt, item ?? undefined);
       if (item) return json(200, item);
       status = 503;
     } catch (error) {
@@ -106,6 +118,7 @@ async function recommend(
       const failure = upstreamFailure(error);
       const context = { type, genres: request.genres };
       console.error(`recommend failed (${failure.kind})`, context, error);
+      logPick(type, failure.kind, startedAt);
       status = failure.status;
     }
   }

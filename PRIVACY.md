@@ -1,6 +1,6 @@
 # Privacy policy
 
-Unbored, last updated December 28, 2026.
+Unbored, last updated December 29, 2026.
 
 There are no accounts, no ads and no analytics in this app, and nothing it
 sends says who you are.
@@ -22,11 +22,12 @@ When the app fetches a pick, it sends:
   you saved and marked;
 - the ids of up to 500 titles to leave out, so you don't get repeats.
 
-The server uses these to choose one title and doesn't store them. If a request
-fails, its error log notes the type and genres asked for, with nothing about
-who asked, and is deleted after 14 days. Like any web
-server, it sees your IP address with each request. It counts
-requests by address, in memory only, to stop one device from flooding it. It
+The server uses these to choose one title and doesn't store them. For each
+pick, it logs the type, whether one was found, which source it came from and how
+long it took. When something goes wrong, it also logs what was being looked for:
+the genres and streaming services, or the title whose details didn't load. The
+logs never say who asked, and are deleted after 14 days. Like any web server, it
+sees your IP address with each request. It counts requests by address, in memory only, to stop one device from flooding it. It
 doesn't store or log the address.
 
 ## Other services the app contacts
