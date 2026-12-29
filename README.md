@@ -1,293 +1,152 @@
 # Unbored
 
-An app with one button: tap it and get one movie, series, anime, manga, comic or
-book to try, with a poster, a synopsis, its rating and where to find it. Android
-comes first; the same code runs on iOS.
+[![CI](https://github.com/Nana-K-Yentumey/recommend-something/actions/workflows/ci.yml/badge.svg)](https://github.com/Nana-K-Yentumey/recommend-something/actions/workflows/ci.yml)
 
-- **No setup.** The first tap gives a pick. The taste tab can narrow picks to
-  some types, genres and streaming services, but nothing there is required.
-- **It learns, on your phone.** Saving a title, "seen it" and "not for me"
-  change how often its genres come up. Titles you've marked never come back.
-- **It's quick.** Two picks are kept ready, so a tap shows one at once.
-- **No accounts, ads or tracking.** See [PRIVACY.md](PRIVACY.md).
+Tap once and get one good thing to watch or read: a movie, series, anime, manga,
+comic or book, with its rating and where to find it. It's for evenings that would
+otherwise go to scrolling through everything.
 
-The app (Expo, in `app/`) talks to one AWS Lambda (in `api/`), which picks a
-title from TMDB, AniList, Open Library, Google Books or our own list of comics,
-and keeps the API keys off the phone. [PLAN.md](PLAN.md) has what is done and
-what is left before the Play Store.
+<p align="center">
+  <img src="docs/images/demo.webp" width="32%" alt="Tapping for a pick, swiping left to skip The Cameraman, then swiping right to save Frankenstein">
+  <img src="docs/images/details.webp" width="32%" alt="The film Wings, with its synopsis and the services that stream it">
+  <img src="docs/images/taste.webp" width="32%" alt="The taste screen, for choosing types, genres and streaming services">
+</p>
 
-## Prerequisites
+<sub>Recorded from the app's web build. The demo sticks to old titles, whose artwork is
+in the public domain in the US; the app picks from any year.</sub>
 
-| Tool | Version | Used for |
+**Status:** the API is live on AWS, and the app runs on Android in Expo Go. It isn't
+in the Play Store yet. [PLAN.md](PLAN.md) has what is done and what is left.
+
+## What it does
+
+- **One title at a time.** Swipe left to skip and right to save, or use the buttons,
+  which do the same. Open a title for its trailer and where to stream, rent, buy or
+  read it.
+- **It learns, on your phone.** Saving a title, "seen it" and "not for me" change how
+  often its genres come up. Titles you've marked never come back.
+- **No setup.** The first tap gives a pick. You can also limit picks to some types,
+  genres or the streaming services you have.
+- **No accounts, ads or tracking.** Your list, history and taste are kept on the
+  phone. See [PRIVACY.md](PRIVACY.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph phone["Phone: Expo, React Native"]
+        direction TB
+        taste[("Saved titles,<br>marks and taste")] --> ready["Two picks<br>kept ready"] --> deck["Cards to swipe"]
+    end
+    subgraph lambda["API: AWS Lambda, TypeScript"]
+        direction TB
+        pool["1. Get well-rated<br>candidates"] --> draw["2. Draw one<br>by lottery"] --> details["3. Look up<br>its details"]
+    end
+    subgraph sources["Sources"]
+        direction LR
+        tmdb["TMDB<br>movies, series"]
+        anilist["AniList<br>anime, manga"]
+        books["Open Library,<br>Google Books"]
+        comics["Own list of<br>102 comics"]
+    end
+    phone <-- "sends liked genres<br>and titles to skip,<br>gets one title" --> lambda
+    lambda <--> sources
+    style phone fill:none,stroke:#8b949e
+    style lambda fill:none,stroke:#8b949e
+    style sources fill:none,stroke:#8b949e
+```
+
+The phone asks for one title, and says how much each genre is liked and which titles
+to leave out. The API gets cheap candidates first, draws one, and only then does the
+slower lookups, for that one title. It keeps the API keys off the phone and stores
+nothing about who asked.
+
+## Interesting problems
+
+### Hiding a four-second wait
+
+Books come from Open Library, whose search is slow. In a sample of 48 live picks, a
+book took about 4 seconds and anything else about 1. So the phone keeps two picks
+ready, covers included, and the next card shows at once. Two is enough to hide a slow
+book. More would spend data on picks nobody sees.
+([ready-picks.ts](app/src/lib/ready-picks.ts))
+
+### Answering when a source hangs
+
+Every request has one time budget. If the first source hasn't answered 2.75 seconds
+before it runs out, the API gives up on it and tries another type of title, from a
+different source where it can. Someone gets an anime instead of an error message.
+([handler.ts](api/src/handler.ts), [http.ts](api/src/http.ts))
+
+### Choosing by lottery, not by rank
+
+Always showing the best match would give everyone the same few titles. Here, a better
+rating and a better fit only raise a title's odds in a draw. The effect of likes and
+dislikes is capped, so a few of them can't make a genre disappear or take over.
+([pick.ts](api/src/pick.ts), [history.ts](app/src/lib/history.ts))
+
+### Catching failures that AWS counts as successes
+
+When a source fails, the API answers with its own 503 or 504. Lambda sees a run that
+finished normally, so its error count stays at zero. The alarm watches the responses
+people got instead, and a dashboard shows speed and failures by source.
+([template.yaml](api/template.yaml))
+
+### Never losing what someone saved
+
+Reading a phone's storage can be slow or fail. An app that writes before it has read
+can replace a full list with an empty one. This one never writes first: changes made
+early are applied again to the stored list once it has loaded.
+([stored.ts](app/src/lib/stored.ts))
+
+[docs/architecture.md](docs/architecture.md) has every decision, and what happens when
+something fails.
+
+## Built with
+
+| Part | Choice | Why |
 |---|---|---|
-| Node.js | 24 (CI and the Lambda runtime) | everything |
-| npm | 11 | installs, scripts |
-| AWS SAM CLI and AWS CLI | any current | deploy, `npm run smoke` without `API_URL` |
-| Expo Go for SDK 58 | from https://expo.dev/go | running the app on a phone |
+| App | Expo SDK 58, React Native, TypeScript | one codebase for Android and iOS |
+| Swiping | Reanimated, Gesture Handler | the card follows the finger without waiting for JavaScript |
+| API | AWS Lambda with a Function URL, Node 24, TypeScript | free at this size, and two routes don't need API Gateway |
+| Infrastructure | AWS SAM, CloudWatch | the function, dashboard and alarm are one template |
+| Tests | Vitest, Jest, React Native Testing Library | over 200 tests, run with the type checks and lint on every pull request |
 
-A TMDB API read access token and a Google Books API key are needed to deploy the
-API. Open Library and AniList need no key, but Open Library asks for a contact
-email, and allows 3 requests a second instead of 1 to apps that send one.
+## Running and testing
 
-## API (`api/`)
+The tests need Node 24, but no keys and no AWS account:
 
 ```bash
-cd api
+git clone https://github.com/Nana-K-Yentumey/recommend-something.git
+cd recommend-something/api
 npm ci
-npm run typecheck   # tsc, strict
-npm test            # Vitest
-npm run build       # esbuild bundle to dist/, same settings as sam build
-```
-
-Deploy with SAM. The first deploy asks for the stack name, region and the
-`TmdbToken`, `BooksApiKey` and `OpenLibraryContact` parameters, and saves the stack settings to
-`samconfig.toml`, which is git-ignored.
-
-```bash
-sam build
-sam deploy --guided
-```
-
-Later deploys can use `deploy.ps1`, which reads `TMDB_TOKEN`, `BOOKS_API_KEY`
-and `OPEN_LIBRARY_CONTACT` from `api/.env.local` (git-ignored) and runs both commands:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\deploy.ps1
-```
-
-To get an email when at least 5 requests fail within 15 minutes, add
-`ALERT_EMAIL` to `api/.env.local`, deploy, and click the link AWS sends to that
-address. The deploy also makes a CloudWatch dashboard, at the stack's
-`DashboardUrl` output: requests, speed and failures, and picks by type and
-source.
-
-After each deploy, run the live smoke test. It asks the real API
-for each type, checks that excluded titles stay out, lists the streaming
-services, and checks a 400 for a bad type and the CORS preflight. It reads the
-URL from `API_URL`, or from the stack's `ApiUrl` output (stack
-`recommender-api` in `eu-west-1`, overridable with `STACK_NAME` and
-`AWS_REGION`).
-
-```bash
-npm run smoke
-```
-
-## App (`app/`)
-
-See [app/README.md](app/README.md) for running it in Expo Go. Checks (on a
-fresh clone, run `npx expo start` once first so it generates
-`expo-env.d.ts`, which `tsc` needs):
-
-```bash
-cd app
+npm test
+cd ../app
 npm ci
-npx tsc --noEmit
-npx expo lint
-npm test            # Jest
+npm test
 ```
 
-## CI
+To use the app on a phone, deploy the API to your own AWS account with a TMDB token
+and a Google Books key, then start the app in Expo Go.
+[docs/development.md](docs/development.md) has the steps.
 
-[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on every push to
-`main` and every pull request: API typecheck, tests and build; app typecheck,
-lint and tests. It has no secrets or AWS access, so the smoke test stays a manual
-step after deploys.
+## Limits and what's next
 
-## API contract
+- **How well the picks fit hasn't been measured.** A test that replays real movie
+  ratings through the scoring code comes next.
+- **Someone who wants only books can still wait** about 4 seconds, if they swipe faster
+  than books load.
+- **iOS is untested.** The code is shared, but Android comes first.
 
-`POST /recommend` with a JSON object body. Every field is optional.
+## Documentation
 
-| Field | Values | When invalid |
-|---|---|---|
-| `types` | list of `movie`, `series`, `anime`, `manga`, `comic`, `book`; one is picked at random (default all) | 400 `Invalid type` |
-| `type` | one of those or `any`; from before `types`, which wins | 400 `Invalid type` |
-| `region` | two-letter country code, used for where-to-watch links | falls back to `US` |
-| `genres` | canonical names from `api/src/genres.ts`; the pick has one of them, unless its type has no such genre | unknown names dropped |
-| `weights` | how much each genre is liked, 0.25 to 2, where 1 is neutral | unknown names dropped, numbers clamped |
-| `exclude` | ids of titles never to return | first 500 kept |
-| `services` | TMDB provider ids; movies and series must be on one of them in the region | others dropped, first 30 kept |
-
-Responses:
-
-| Status | Meaning |
+| Page | What's in it |
 |---|---|
-| 200 | one `MediaItem` (`api/src/sources/types.ts`) |
-| 400 | body isn't JSON, isn't an object, or has an unknown type |
-| 404 | any other method or path |
-| 413 | body over 64 KB |
-| 429 | more than 60 requests in a minute from one address |
-| 503 | the sources tried failed or had nothing left |
-| 504 | a source call timed out |
-
-The type is the contract, so a bad value is rejected. The other fields only
-narrow the pick, so bad values are dropped instead of failing the request.
-
-`GET /services?region=GB` lists up to 24 streaming services in a region as
-`{ "services": [{ "id", "name", "logoUrl" }] }`, the best known first.
-
-## Design decisions
-
-- **One Lambda behind a Function URL.** There are two routes, so API Gateway
-  would add cost and config without adding anything. The Function URL is
-  public (`AuthType: NONE`) because the app has no accounts and so no
-  credential to check. The TMDB token and the Google Books key are `NoEcho`
-  stack parameters, passed to the function as environment variables, and never
-  reach the app.
-- **Sources behind one interface.** `Source` in `api/src/sources/types.ts`
-  has `fetchPool` (cheap candidates) and `hydrate` (length and links for the
-  one item picked). TMDB needs a second call for providers, so it hydrates
-  only the pick; AniList returns everything in the pool query. `hydrate` can
-  also reject a pick, and another is tried.
-- **Books: Open Library first, Google Books as the fallback.** Open Library has
-  ratings to filter on; few Google Books results do. Its search is slow (1 to
-  4 s, sometimes more), so it gets 5 s before Google is asked, and the English
-  title, cover and description are looked up only for the one book picked.
-  Asking for editions in the search itself makes it 2 to 3 times slower.
-- **Comics: our own list.** `api/src/sources/comics.json` holds 102 series and
-  graphic novels, always volume 1 or complete, with synopses we wrote and
-  covers from Open Library. No free source of Western comics has a signal of
-  quality to filter on. It needs no network call, so it always works.
-- **Weighted chance, not a ranking.** `api/src/pick.ts` draws at random, with
-  better odds for higher ratings and liked genres. A ranking would show everyone
-  the same few titles. Excluded titles are removed first, always.
-- **Your choices are never dropped quietly.** When genres, services and hidden
-  titles leave nothing, the API tries another page, then lower rating floors,
-  then another of the chosen types, and then says so.
-- **Another type when a source fails.** The first source is cut off 2.75 s before
-  the deadline, so one that hangs doesn't cost the user the pick.
-- **Candidates cached for 10 minutes.** `api/src/cache.ts` holds up to 3 pages
-  for each search in the Lambda's memory. That is short and small on purpose:
-  AniList forbids building a copy of its data, and Google's terms don't clearly
-  allow caching, so Google results are never held. The app leaves out titles
-  already shown, so one page can serve many picks.
-- **Sequels are skipped where the source says so.** AniList links a title to the
-  one before it. TMDB and Open Library don't in the calls we make.
-- **Taste and history live on the phone.** `app/src/lib/stored.ts` is a small
-  store, used for everything the app keeps. It never writes before it has read,
-  so a slow or failed read can't wipe what was stored. Genre weights are worked
-  out from the marks each time, so undoing a mark undoes its effect.
-- **Two picks kept ready on the phone.** `app/src/lib/ready-picks.ts` fetches
-  picks and their covers ahead of time, so a tap doesn't wait for the API. It
-  keeps two: enough to hide a slow book, without spending data and requests on
-  picks nobody sees. They are stored on the phone, so the first tap after a
-  restart is quick too, and dropped after 7 days or when they no longer fit the taste.
-  Google Books picks stay in memory only, because Google's terms limit how
-  long its results can be kept; a saved Google book is stored as little more than
-  its title and link. When nothing is ready, a type other than books
-  is fetched, since books take several times longer.
-- **Canonical genres.** `api/src/genres.ts` maps one genre list to each
-  source's own names, so the app can offer the same genres for every type.
-- **One time budget per request.** The handler sets a deadline 1 s before the
-  Lambda's 10 s timeout, and every upstream call is cut short by it
-  (`api/src/http.ts`). The API therefore always answers with its own 503 or
-  504, and the app's 12 s timeout only fires if the network itself is slow.
-- **Retries.** One retry on a network error, timeout or 5xx, if time is left.
-  4xx (including 429) is never retried. After a 429, AniList isn't called again
-  until the time it gives has passed.
-- **Optional data degrades, it doesn't fail.** The TMDB
-  details call and the Open Library lookups for a picked book are optional: if
-  they fail, the item is returned without that data, and the failure is logged
-  as a warning.
-- **Abuse limits.** Each address gets 60 requests a minute, bodies are capped at
-  64 KB, and logs are deleted after 14 days. The count is kept in each Lambda's
-  own memory, so it blunts a flood rather than stopping one. CORS allows `GET`
-  and `POST` from any origin, for the web build.
-  The template has a `MaxConcurrency` parameter for a reserved-concurrency
-  cap. It defaults to 0 (off) because this account's total Lambda quota is 10
-  and Lambda won't reserve below that; the plan is to raise the quota and
-  deploy with `MaxConcurrency=5` (PLAN.md, Phase 1). Until then, a flood of
-  requests is limited by the account quota of 10 concurrent runs.
-
-## Validation and error handling
-
-- **Input validation** is in `api/src/request.ts`. It
-  checks the body parses, then that it is an object, then each field.
-- **Upstream responses** are mapped field by field in `toItem`
-  (`api/src/sources/anilist.ts`), `openLibraryItem` and `googleItem`
-  (`api/src/sources/books.ts`) and `fetchPool` (`api/src/sources/tmdb.ts`).
-  Items without a poster or title are dropped, as are those without a synopsis
-  (except from Open Library, whose descriptions come later) and AniList items
-  with adult genres.
-- **Logging boundary.** Upstream failures are caught once, in `handler`, and
-  logged to CloudWatch with `console.error` with the cause and its kind
-  (`timeout`, `upstream <status>`, `error`). An empty pool is a
-  `console.warn`. The client gets only a status and a retry message.
-- **One line per pick** is logged for the dashboard: the type, how it went,
-  which source answered and how long it took. Never the title or who asked.
-- **In the app,** `recommend` in `app/src/lib/api.ts` turns every failure
-  into one of three kinds (`offline`, `rate_limited`, `server`) and checks the
-  response body has the fields the card reads. The home screen shows the
-  matching message over the card, which stays. A pick that fails to load ahead of time is only
-  retried, since nobody is waiting for it. Everything read
-  back from the phone go through the same check, and the trailer screen only plays a valid 11-character
-  YouTube id, because its route can be opened by a deep link.
-
-## Layout
-
-```
-.github/workflows/ci.yml     CI: typecheck, test, build, lint
-PLAN.md                      MVP roadmap, phase by phase
-PRIVACY.md                   what leaves the phone, and why
-design/DIRECTION.md          the look: layout, colour, type, motion
-design/RESEARCH.md           evidence for it, and the design tools compared
-api/
-  template.yaml              SAM: function, Function URL, CORS, timeout
-  package.json               scripts: test, typecheck, build, smoke
-  deploy.ps1                 build and deploy with the keys from .env.local
-  tsconfig.json
-  scripts/smoke.ts           live smoke test against the deployed API
-  scripts/check-comics.ts    checks the comics list against Open Library
-  src/
-    handler.ts               routing, fallback to another type, error boundary
-    request.ts               request validation
-    pick.ts                  the weighted draw
-    cache.ts                 candidate titles held for 10 minutes
-    limiter.ts               requests per address
-    http.ts                  fetchJson: deadline, timeout, one retry
-    text.ts                  cleanText: source HTML to plain text
-    trailers.ts              checks YouTube ids, builds the trailer
-    genres.ts                canonical genres and per-source names
-    sources/
-      types.ts               MediaItem and the Source interface
-      tmdb.ts                movies and series
-      anilist.ts             anime and manga
-      books.ts               books: Open Library, then Google Books
-      comics.ts, comics.json our own list of comics
-    *.test.ts, sources/*.test.ts
-app/
-  app.json                   Expo config (dark-only, Android icons, plugins)
-  package.json
-  tsconfig.json
-  eslint.config.js
-  README.md                  running the app
-  AGENTS.md                  Expo's guidance file from the project template
-  LICENSE                    Expo template licence
-  .vscode/                   recommended extension and on-save actions
-  assets/                    icons, splash, TMDB logo
-  src/
-    app/_layout.tsx          root stack, fonts, splash, keeps picks ready
-    app/(tabs)/_layout.tsx   bottom tabs: discover, saved, taste
-    app/(tabs)/index.tsx     home: the deck, marks, back, errors
-    app/(tabs)/saved.tsx     saved titles and history
-    app/(tabs)/taste.tsx     types, genres, streaming services, resets
-    app/details.tsx          synopsis, genres and every where-to-find-it link
-    app/region.tsx           country picker
-    app/trailer.tsx          YouTube's embedded player
-    app/about.tsx            credits and what the app does with data
-    components/              deck, cards, buttons, chips, list rows, player
-    lib/api.ts               API client, error messages, response checks
-    lib/stored.ts            the store behind the next four
-    lib/saved.ts, history.ts, taste.ts, ready-picks.ts
-    lib/regions.ts           countries with streaming information
-    lib/covers.ts            how each cover is cached
-    lib/current.ts           opens the details screen for a title
-    lib/links.ts             opens a web page in the in-app browser
-    lib/labels.ts            type label (manhwa, manhua) and meta line
-    lib/credits.ts           attribution text
-    lib/haptics.ts           vibration on Android
-    lib/theme.ts             design tokens: colours, spacing, radius, type
-    **/*.test.ts(x)
-```
+| [docs/architecture.md](docs/architecture.md) | how a pick is made, every decision, errors, monitoring |
+| [docs/api.md](docs/api.md) | the API's fields, answers and status codes |
+| [docs/development.md](docs/development.md) | setup, tests, deploying, the folder layout |
+| [design/DIRECTION.md](design/DIRECTION.md) | the look and motion, with the [research](design/RESEARCH.md) behind it |
+| [PLAN.md](PLAN.md) | the roadmap, phase by phase |
 
 ## Credits
 
@@ -297,4 +156,5 @@ availability from JustWatch, anime and manga data from
 [AniList](https://anilist.co/), and comic and book data from
 [Open Library](https://openlibrary.org/) and
 [Google Books](https://books.google.com/). The typeface is
-[Gabarito](https://fonts.google.com/specimen/Gabarito) (SIL Open Font License).
+[Gabarito](https://fonts.google.com/specimen/Gabarito) (SIL Open Font License). The
+Frankenstein cover in the demo is from [Standard Ebooks](https://standardebooks.org/).
