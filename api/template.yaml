@@ -13,6 +13,11 @@ Parameters:
     Type: String
     NoEcho: true
     Description: Contact email sent to Open Library, which then allows more requests.
+  AlertEmail:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Where to send an email when requests fail. Empty for no alerts.
   MaxConcurrency:
     Type: Number
     # 0 because this account's total concurrency quota is 10, and Lambda
@@ -23,6 +28,7 @@ Parameters:
       Reserved concurrency cap, so a flood of requests can't run up the bill or
       burn the upstream rate limits. 0 disables the cap.
 Conditions:
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, ""]]
   HasConcurrencyCap: !Not [!Equals [!Ref MaxConcurrency, 0]]
 Globals:
   Function:
@@ -74,7 +80,87 @@ Resources:
           - src/handler.ts
         OutExtension:
           - .js=.mjs
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Condition: HasAlertEmail
+    Properties:
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+  FailedRequestsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasAlertEmail
+    Properties:
+      AlarmDescription: At least 5 requests failed within 15 minutes.
+      Namespace: AWS/Lambda
+      # Not Errors: the handler answers upstream failures itself, with a 503 or
+      # 504, and Lambda doesn't count those.
+      MetricName: Url5xxCount
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref RecommendFunction
+      Statistic: Sum
+      Period: 900
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Ref AWS::StackName
+      DashboardBody: !Sub |
+        {
+          "start": "-P7D",
+          "widgets": [
+            {
+              "type": "metric", "x": 0, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "title": "Requests",
+                "region": "${AWS::Region}", "view": "timeSeries", "stat": "Sum", "period": 3600,
+                "metrics": [
+                  ["AWS/Lambda", "UrlRequestCount", "FunctionName", "${RecommendFunction}", { "label": "All" }],
+                  [".", "Url4xxCount", ".", ".", { "label": "Refused (4xx)" }],
+                  [".", "Url5xxCount", ".", ".", { "label": "Failed (5xx)" }],
+                  [".", "Throttles", ".", ".", { "label": "Over the concurrency limit" }]
+                ]
+              }
+            },
+            {
+              "type": "metric", "x": 12, "y": 0, "width": 12, "height": 6,
+              "properties": {
+                "title": "Response time (ms)",
+                "region": "${AWS::Region}", "view": "timeSeries", "period": 3600,
+                "metrics": [
+                  ["AWS/Lambda", "UrlRequestLatency", "FunctionName", "${RecommendFunction}", { "label": "Typical", "stat": "p50" }],
+                  ["...", { "label": "Slowest 5%", "stat": "p95" }]
+                ]
+              }
+            },
+            {
+              "type": "log", "x": 0, "y": 6, "width": 12, "height": 6,
+              "properties": {
+                "title": "Picks by type and provider",
+                "region": "${AWS::Region}", "view": "table",
+                "query": "SOURCE '${RecommendLogs}' | filter event = 'pick' and outcome = 'ok' | stats count(*) as picks, pct(ms, 50) as typical_ms, pct(ms, 95) as slowest_5pct_ms by type, provider | sort picks desc"
+              }
+            },
+            {
+              "type": "log", "x": 12, "y": 6, "width": 12, "height": 6,
+              "properties": {
+                "title": "Attempts that gave nothing",
+                "region": "${AWS::Region}", "view": "table",
+                "query": "SOURCE '${RecommendLogs}' | filter event = 'pick' and outcome != 'ok' | stats count(*) as attempts by type, outcome | sort attempts desc"
+              }
+            }
+          ]
+        }
 Outputs:
+  DashboardUrl:
+    Description: Requests, speed and failures
+    Value: !Sub https://${AWS::Region}.console.aws.amazon.com/cloudwatch/home?region=${AWS::Region}#dashboards/dashboard/${Dashboard}
   ApiUrl:
     Description: Function URL
     Value: !GetAtt RecommendFunctionUrl.FunctionUrl

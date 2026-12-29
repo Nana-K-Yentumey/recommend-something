@@ -55,6 +55,12 @@ and `OPEN_LIBRARY_CONTACT` from `api/.env.local` (git-ignored) and runs both com
 powershell -ExecutionPolicy Bypass -File .\deploy.ps1
 ```
 
+To get an email when at least 5 requests fail within 15 minutes, add
+`ALERT_EMAIL` to `api/.env.local`, deploy, and click the link AWS sends to that
+address. The deploy also makes a CloudWatch dashboard, at the stack's
+`DashboardUrl` output: requests, speed and failures, and picks by type and
+source.
+
 After each deploy, run the live smoke test. It asks the real API
 for each type, checks that excluded titles stay out, lists the streaming
 services, and checks a 400 for a bad type and the CORS preflight. It reads the
@@ -206,6 +212,8 @@ narrow the pick, so bad values are dropped instead of failing the request.
   logged to CloudWatch with `console.error` with the cause and its kind
   (`timeout`, `upstream <status>`, `error`). An empty pool is a
   `console.warn`. The client gets only a status and a retry message.
+- **One line per pick** is logged for the dashboard: the type, how it went,
+  which source answered and how long it took. Never the title or who asked.
 - **In the app,** `recommend` in `app/src/lib/api.ts` turns every failure
   into one of three kinds (`offline`, `rate_limited`, `server`) and checks the
   response body has the fields the card reads. The home screen shows the

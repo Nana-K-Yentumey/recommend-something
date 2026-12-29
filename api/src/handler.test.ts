@@ -64,10 +64,31 @@ beforeEach(() => {
   }
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "log").mockImplementation(() => {});
 });
 afterEach(() => {
   vi.resetAllMocks();
   vi.restoreAllMocks();
+});
+
+const loggedPicks = () => vi.mocked(console.log).mock.calls.map(([line]) => JSON.parse(line));
+
+test("logs how a pick went, without the title or who asked", async () => {
+  await call(event({ types: ["movie"], genres: ["Drama"] }));
+
+  expect(loggedPicks()).toEqual([
+    { event: "pick", type: "movie", outcome: "ok", provider: "tmdb", ms: expect.any(Number) },
+  ]);
+});
+
+test("logs a failed attempt with its kind", async () => {
+  tmdb.fetchPool.mockRejectedValue(new HttpError(500));
+
+  await call(event({ types: ["movie"] }));
+
+  expect(loggedPicks()).toEqual([
+    { event: "pick", type: "movie", outcome: "upstream 500", ms: expect.any(Number) },
+  ]);
 });
 
 test("404 for other methods and paths", async () => {

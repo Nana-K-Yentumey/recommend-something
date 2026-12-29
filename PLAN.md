@@ -231,6 +231,9 @@ genres.
 - [x] API hardening: reject bodies over 64 KB, cap the ids to leave out, limit
       each address to 60 requests a minute, and delete logs after 14 days.
 - [x] App tests (`npm test` in `app/`), run by CI.
+- [x] Monitoring: a CloudWatch dashboard and an email when requests fail. User
+      counts and crashes come from Play Console. Nothing new is sent from the
+      app; sharing what people save or skip was considered and left out.
 - [ ] Soak test: 50 taps on Wi-Fi and 50 on mobile data, with no crashes or
       repeats.
 - [ ] Play listing: icon, feature graphic, screenshots and descriptions.
