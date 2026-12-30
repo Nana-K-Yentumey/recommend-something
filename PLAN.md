@@ -223,10 +223,16 @@ genres.
 
 ## Phase 6: Release readiness
 
-- [ ] Move to a development build (`expo-dev-client`, EAS).
+- [x] Build setup: `expo-dev-client` and the profiles in `app/eas.json`.
+- [x] First preview APK, which runs without Expo Go: built, installed and
+      working on the phone on December 30, 2026.
+- [ ] Development build, for working on the app without Expo Go.
 - [x] App name, slug, scheme, icon and splash. Renamed from Recommend Something
       to Unbored on December 28, 2026, and the GitHub repo after it.
-- [ ] Android package ID, which can't change after the first Play upload.
+- [x] Android package ID: `com.nanakyentumey.unbored`. It can't change after the
+      first Play upload.
+- [x] Android's Google Drive backup is off, so what the privacy policy says
+      stays on the phone does.
 - [x] Privacy policy: [PRIVACY.md](PRIVACY.md).
 - [ ] Play Data safety form, matching the privacy policy.
 - [x] Saved Google Books titles are stored as little more than a title and a

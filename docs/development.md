@@ -65,7 +65,7 @@ to `api/.env.local`, deploy, and click the link AWS sends to that address.
 
 ## App (`app/`)
 
-[app/README.md](../app/README.md) has the steps for running it in Expo Go. Checks
+[app/README.md](../app/README.md) has the steps for running it and building it for Android. Checks
 (on a fresh clone, run `npx expo start` once first so it generates
 `expo-env.d.ts`, which `tsc` needs):
 
@@ -166,6 +166,7 @@ app/
   app.config.js              adds the web build's base path to it
   package.json
   tsconfig.json
+  eas.json                   Android build profiles
   eslint.config.js
   jest.setup.js              stand-ins the app tests need
   README.md                  running the app
