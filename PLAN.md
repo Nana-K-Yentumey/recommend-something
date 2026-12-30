@@ -243,6 +243,11 @@ genres.
 - [x] README for people new to the project: a recorded demo, how it works, the
       problems worth talking about and what isn't done, with the detail moved to
       [docs/](docs/).
+- [x] Web demo, so anyone can try the app without installing Expo Go: mouse
+      swipes, a phone-width column in wide windows, and a workflow that
+      publishes the web build on GitHub Pages.
+- [ ] Switch the demo on: turn on GitHub Pages, add the `EXPO_PUBLIC_API_URL`
+      variable and merge.
 - [ ] Soak test: 50 taps on Wi-Fi and 50 on mobile data, with no crashes or
       repeats.
 - [ ] Play listing: icon, feature graphic, screenshots and descriptions.

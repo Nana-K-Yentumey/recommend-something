@@ -10,6 +10,7 @@ import { NextButton } from "@/components/next-button";
 import { RecommendationCard } from "@/components/recommendation-card";
 import { TabRow } from "@/components/tab-row";
 import { errorMessage, type MediaItem } from "@/lib/api";
+import { useColumnWidth } from "@/lib/column";
 import { openDetails } from "@/lib/current";
 import { feelChoice, feelNext } from "@/lib/haptics";
 import { setMark, useMark, type Mark } from "@/lib/history";
@@ -51,7 +52,8 @@ export default function HomeScreen() {
   const taste = useTaste();
   const { item, previous } = dealt;
   const mark = useMark(item?.id ?? "");
-  const { width, fontScale } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
+  const width = useColumnWidth();
   const isItemSaved = saved.some((entry) => entry.id === item?.id);
   const deck = useRef<DeckHandle>(null);
   const startedAt = useRef(0);

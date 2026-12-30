@@ -77,6 +77,8 @@ export function RecommendationCard({
               style={styles.poster}
               contentFit="contain"
               transition={200}
+              // A browser would drag the picture instead of the card.
+              draggable={false}
             />
           )}
         </View>

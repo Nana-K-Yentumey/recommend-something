@@ -1,4 +1,5 @@
 import * as Localization from "expo-localization";
+import { useSyncExternalStore } from "react";
 
 import {
   DEFAULT_REGION,
@@ -116,6 +117,21 @@ export function resetTaste(): void {
 
 export function activeRegion(taste: Taste): string {
   return taste.region ?? Localization.getLocales()[0]?.regionCode ?? DEFAULT_REGION;
+}
+
+const neverChanges = () => () => {};
+
+/**
+ * The region to show. The web build's pages are made before anyone's region is
+ * known, so they say the default until the app has started.
+ */
+export function useActiveRegion(): string {
+  const taste = useTaste();
+  return useSyncExternalStore(
+    neverChanges,
+    () => activeRegion(taste),
+    () => DEFAULT_REGION
+  );
 }
 
 /**

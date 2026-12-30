@@ -12,6 +12,9 @@ your taste (types, genres, streaming services and region) and up to two picks
 that are fetched ahead of time. Uninstalling the app deletes all of it. The
 taste tab can reset your taste and clear your history.
 
+In the [web demo](https://nana-k-yentumey.github.io/unbored/), all of this is kept
+in your browser instead. Clearing the site's data deletes it.
+
 ## What is sent to our server, and why
 
 When the app fetches a pick, it sends:
@@ -37,6 +40,10 @@ doesn't store or log the address.
   on the web.
 - Trailers play in YouTube's own player, using its privacy-enhanced mode.
   [Google's privacy policy](https://policies.google.com/privacy) applies.
+- The web demo's pages are hosted on GitHub Pages, so GitHub sees the IP address
+  of its visitors.
+  [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+  applies. The phone app doesn't contact GitHub.
 - Links, such as "View on AniList", open that service's website.
 
 Our server gets title information from TMDB, AniList, Open Library and Google
