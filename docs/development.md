@@ -1,0 +1,156 @@
+# Running, testing and deploying
+
+| Tool | Version | Used for |
+|---|---|---|
+| Node.js | 24 (CI and the Lambda runtime) | everything |
+| npm | 11 | installs, scripts |
+| AWS SAM CLI and AWS CLI | any current | deploying, and `npm run smoke` without `API_URL` |
+| Expo Go for SDK 58 | from https://expo.dev/go | running the app on a phone |
+
+The tests need no keys and no AWS account. Deploying the API needs a TMDB API read
+access token and a Google Books API key. Open Library and AniList need no key, but
+Open Library asks for a contact email, and allows 3 requests a second instead of 1
+to apps that send one.
+
+## API (`api/`)
+
+```bash
+cd api
+npm ci
+npm run typecheck   # tsc, strict
+npm test            # Vitest
+npm run build       # esbuild bundle to dist/, same settings as sam build
+```
+
+### Deploy
+
+The first deploy asks for the stack name, region and the `TmdbToken`,
+`BooksApiKey` and `OpenLibraryContact` parameters, and saves the stack settings to
+`samconfig.toml`, which is git-ignored.
+
+```bash
+sam build
+sam deploy --guided
+```
+
+Later deploys can use `deploy.ps1`, which reads `TMDB_TOKEN`, `BOOKS_API_KEY`
+and `OPEN_LIBRARY_CONTACT` from `api/.env.local` (git-ignored) and runs both
+commands:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy.ps1
+```
+
+After each deploy, run the live smoke test. It asks the real API for each type,
+checks that excluded titles stay out, lists the streaming services, and checks a
+400 for a bad type and the CORS preflight. It reads the URL from `API_URL`, or from
+the stack's `ApiUrl` output (stack `recommender-api` in `eu-west-1`, overridable
+with `STACK_NAME` and `AWS_REGION`).
+
+```bash
+npm run smoke
+```
+
+### Dashboard and alerts
+
+Each deploy also makes a CloudWatch dashboard, at the stack's `DashboardUrl`
+output: requests, speed and failures, and picks by type and source.
+
+To get an email when at least 5 requests fail within 15 minutes, add `ALERT_EMAIL`
+to `api/.env.local`, deploy, and click the link AWS sends to that address.
+
+## App (`app/`)
+
+[app/README.md](../app/README.md) has the steps for running it in Expo Go. Checks
+(on a fresh clone, run `npx expo start` once first so it generates
+`expo-env.d.ts`, which `tsc` needs):
+
+```bash
+cd app
+npm ci
+npx tsc --noEmit
+npx expo lint
+npm test            # Jest
+```
+
+## CI
+
+[ci.yml](../.github/workflows/ci.yml) runs on every push to `main` and every pull
+request: API typecheck, tests and build; app typecheck, lint and tests. It has no
+secrets or AWS access, so the smoke test stays a manual step after deploys.
+
+## Layout
+
+```
+.github/workflows/ci.yml     CI: typecheck, test, build, lint
+README.md                    what it is, and the main decisions
+PLAN.md                      MVP roadmap, phase by phase
+PRIVACY.md                   what leaves the phone, and why
+LICENSE                      MIT, for the code
+docs/
+  architecture.md            how a pick is made, every decision, errors
+  api.md                     the API's fields and status codes
+  development.md             this page
+  images/                    pictures in the README
+design/
+  DIRECTION.md               the look: layout, colour, type, motion
+  RESEARCH.md                evidence for it, and the design tools compared
+api/
+  template.yaml              SAM: function, Function URL, dashboard, alarm
+  package.json               scripts: test, typecheck, build, smoke
+  deploy.ps1                 build and deploy with the keys from .env.local
+  tsconfig.json
+  scripts/smoke.ts           live smoke test against the deployed API
+  scripts/check-comics.ts    checks the comics list against Open Library
+  src/
+    handler.ts               routing, fallback to another type, error boundary
+    request.ts               request validation
+    pick.ts                  the weighted draw
+    cache.ts                 candidate titles held for 10 minutes
+    limiter.ts               requests per address
+    http.ts                  fetchJson: deadline, timeout, one retry
+    text.ts                  cleanText: source HTML to plain text
+    trailers.ts              checks YouTube ids, builds the trailer
+    genres.ts                canonical genres and per-source names
+    sources/
+      types.ts               MediaItem and the Source interface
+      tmdb.ts                movies and series
+      anilist.ts             anime and manga
+      books.ts               books: Open Library, then Google Books
+      comics.ts, comics.json our own list of comics
+    *.test.ts, sources/*.test.ts
+app/
+  app.json                   Expo config (dark-only, Android icons, plugins)
+  package.json
+  tsconfig.json
+  eslint.config.js
+  jest.setup.js              stand-ins the app tests need
+  README.md                  running the app
+  AGENTS.md                  Expo's guidance file from the project template
+  LICENSE                    Expo template licence
+  .vscode/                   recommended extension and on-save actions
+  assets/                    icons, splash, TMDB logo
+  src/
+    app/_layout.tsx          root stack, fonts, splash, keeps picks ready
+    app/(tabs)/_layout.tsx   bottom tabs: discover, saved, taste
+    app/(tabs)/index.tsx     home: the deck, marks, back, errors
+    app/(tabs)/saved.tsx     saved titles and history
+    app/(tabs)/taste.tsx     types, genres, streaming services, resets
+    app/details.tsx          synopsis, genres and every where-to-find-it link
+    app/region.tsx           country picker
+    app/trailer.tsx          YouTube's embedded player
+    app/about.tsx            credits and what the app does with data
+    components/              deck, cards, buttons, chips, list rows, player
+    lib/api.ts               API client, error messages, response checks
+    lib/stored.ts            the store behind the next four
+    lib/saved.ts, history.ts, taste.ts, ready-picks.ts
+    lib/regions.ts           countries with streaming information
+    lib/covers.ts            how each cover is cached
+    lib/current.ts           opens the details screen for a title
+    lib/links.ts             opens a web page in the in-app browser
+    lib/labels.ts            type label (manhwa, manhua) and meta line
+    lib/credits.ts           attribution text
+    lib/haptics.ts           vibration on Android
+    lib/theme.ts             design tokens: colours, spacing, radius, type
+    **/*.test.ts(x)
+```

@@ -51,4 +51,4 @@ anyone.
 ## Questions
 
 Open an issue at
-<https://github.com/Nana-K-Yentumey/recommend-something/issues>.
+<https://github.com/Nana-K-Yentumey/unbored/issues>.

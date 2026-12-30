@@ -219,7 +219,7 @@ genres.
 
 - [ ] Move to a development build (`expo-dev-client`, EAS).
 - [x] App name, slug, scheme, icon and splash. Renamed from Recommend Something
-      to Unbored on December 28, 2026; the GitHub repo keeps its old name.
+      to Unbored on December 28, 2026, and the GitHub repo after it.
 - [ ] Android package ID, which can't change after the first Play upload.
 - [x] Privacy policy: [PRIVACY.md](PRIVACY.md).
 - [ ] Play Data safety form, matching the privacy policy.
@@ -234,6 +234,9 @@ genres.
 - [x] Monitoring: a CloudWatch dashboard and an email when requests fail. User
       counts and crashes come from Play Console. Nothing new is sent from the
       app; sharing what people save or skip was considered and left out.
+- [x] README for people new to the project: a recorded demo, how it works, the
+      problems worth talking about and what isn't done, with the detail moved to
+      [docs/](docs/).
 - [ ] Soak test: 50 taps on Wi-Fi and 50 on mobile data, with no crashes or
       repeats.
 - [ ] Play listing: icon, feature graphic, screenshots and descriptions.
