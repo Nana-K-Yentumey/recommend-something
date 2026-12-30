@@ -22,6 +22,10 @@ npm test            # Vitest
 npm run build       # esbuild bundle to dist/, same settings as sam build
 ```
 
+After changing how titles are scored, run `npm run eval`. It replays real film ratings
+through the scoring code in about a minute, and downloads 6 MB the first time.
+[api/eval/README.md](../api/eval/README.md) explains the test and its results.
+
 ### Deploy
 
 The first deploy asks for the stack name, region and the `TmdbToken`,
@@ -97,11 +101,21 @@ design/
   RESEARCH.md                evidence for it, and the design tools compared
 api/
   template.yaml              SAM: function, Function URL, dashboard, alarm
-  package.json               scripts: test, typecheck, build, smoke
+  package.json               scripts: test, typecheck, build, smoke, eval
   deploy.ps1                 build and deploy with the keys from .env.local
   tsconfig.json
+  vitest.config.ts           one setting, for the tests in eval/
   scripts/smoke.ts           live smoke test against the deployed API
   scripts/check-comics.ts    checks the comics list against Open Library
+  eval/                      the test of the picks on real film ratings
+    README.md, chart.svg     its question, method, results and limits
+    run.ts                   the settings, the bar and the comparison
+    movielens.ts             downloads the ratings and reads them
+    methods.ts               the ways to pick that are compared
+    replay.ts                replays one person, and measures the picks
+    random.ts                seeded random numbers
+    chart.ts                 draws chart.svg
+    *.test.ts
   src/
     handler.ts               routing, fallback to another type, error boundary
     request.ts               request validation
@@ -144,6 +158,7 @@ app/
     lib/api.ts               API client, error messages, response checks
     lib/stored.ts            the store behind the next four
     lib/saved.ts, history.ts, taste.ts, ready-picks.ts
+    lib/genre-weights.ts     how much each genre is liked, from saves and marks
     lib/regions.ts           countries with streaming information
     lib/covers.ts            how each cover is cached
     lib/current.ts           opens the details screen for a title

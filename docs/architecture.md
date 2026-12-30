@@ -53,10 +53,14 @@ something fails. The API's fields and status codes are in [api.md](api.md).
 ### Choosing a title
 
 - **Weighted chance, not a ranking.** A ranking would show everyone the same few
-  titles. Instead, each title's odds are its rating squared, times how much its
+  titles. Instead, each title's odds are its rating to a power, times how much its
   genres are liked on average, times up to 20% either way for popularity. If you've
   chosen favourite genres, the one to search for is drawn by the same weights. Books
   are always searched by genre, so theirs is drawn that way every time.
+- **Ratings count most where many people rate.** The power is 12 for movies, series,
+  anime and manga, so a title rated 8.5 is 10 times as likely to come up as one
+  rated 7. [A test on real film ratings](../api/eval/README.md) chose it. Books and
+  comics use 2, because some of their ratings come from only a few people.
 - **Genre weights with limits.** Every genre starts at 1. Saving a title adds 0.3
   to its genres, "seen it" adds 0.2, and "not for me" takes away 0.3. A weight
   stays between 0.25 and 2, so no genre disappears or takes over. Skipping
