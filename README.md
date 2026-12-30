@@ -83,7 +83,11 @@ different source where it can. Someone gets an anime instead of an error message
 Always showing the best match would give everyone the same few titles. Here, a better
 rating and a better fit only raise a title's odds in a draw. The effect of likes and
 dislikes is capped, so a few of them can't make a genre disappear or take over.
-([pick.ts](api/src/pick.ts), [history.ts](app/src/lib/history.ts))
+
+[A test on real ratings](api/eval/README.md) set how much the rating should count. In a
+replay of 1,013 people's film ratings, the picks they liked went from 72 to 77 in every
+100, with as many genres. The price is that the same films come up more often.
+([pick.ts](api/src/pick.ts), [genre-weights.ts](app/src/lib/genre-weights.ts))
 
 ### Catching failures that AWS counts as successes
 
@@ -132,8 +136,9 @@ and a Google Books key, then start the app in Expo Go.
 
 ## Limits and what's next
 
-- **How well the picks fit hasn't been measured.** A test that replays real movie
-  ratings through the scoring code comes next.
+- **The picks were tested on films only.** The test can't tell how well series, anime,
+  manga, comics and books fit. It also can't settle how much learning someone's genres
+  helps, because people mostly rate films they chose to watch.
 - **Someone who wants only books can still wait** about 4 seconds, if they swipe faster
   than books load.
 - **iOS is untested.** The code is shared, but Android comes first.
@@ -143,6 +148,7 @@ and a Google Books key, then start the app in Expo Go.
 | Page | What's in it |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | how a pick is made, every decision, errors, monitoring |
+| [api/eval/README.md](api/eval/README.md) | how the picks were tested on real ratings: method, results, limits |
 | [docs/api.md](docs/api.md) | the API's fields, answers and status codes |
 | [docs/development.md](docs/development.md) | setup, tests, deploying, the folder layout |
 | [design/DIRECTION.md](design/DIRECTION.md) | the look and motion, with the [research](design/RESEARCH.md) behind it |
