@@ -246,8 +246,8 @@ genres.
 - [x] Web demo, so anyone can try the app without installing Expo Go: mouse
       swipes, a phone-width column in wide windows, and a workflow that
       publishes the web build on GitHub Pages.
-- [ ] Switch the demo on: turn on GitHub Pages, add the `EXPO_PUBLIC_API_URL`
-      variable and merge.
+- [x] Switch the demo on: live since December 30, 2026, at
+      https://nana-k-yentumey.github.io/unbored/, and tested there in Edge.
 - [ ] Soak test: 50 taps on Wi-Fi and 50 on mobile data, with no crashes or
       repeats.
 - [ ] Play listing: icon, feature graphic, screenshots and descriptions.
