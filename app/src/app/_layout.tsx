@@ -43,10 +43,10 @@ export default function RootLayout() {
       <ThemeProvider value={{ ...DarkTheme, colors: { ...DarkTheme.colors, background: colors.background } }}>
         <Stack screenOptions={headerOptions}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="details" options={{ title: "details" }} />
-          <Stack.Screen name="trailer" options={{ title: "trailer", presentation: "modal" }} />
-          <Stack.Screen name="region" options={{ title: "region" }} />
-          <Stack.Screen name="about" options={{ title: "about" }} />
+          <Stack.Screen name="details" options={{ title: "Details" }} />
+          <Stack.Screen name="trailer" options={{ title: "Trailer", presentation: "modal" }} />
+          <Stack.Screen name="region" options={{ title: "Region" }} />
+          <Stack.Screen name="about" options={{ title: "About" }} />
         </Stack>
       </ThemeProvider>
     </GestureHandlerRootView>

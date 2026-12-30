@@ -1,10 +1,11 @@
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { ScrollView, Share, StyleSheet, Text, View } from "react-native";
 
 import { GoogleCredit } from "@/components/google-credit";
 import { ListLink } from "@/components/list-link";
 import { RoundButton } from "@/components/round-button";
+import { Tappable } from "@/components/tappable";
 import { TypePill } from "@/components/type-pill";
 import type { MediaItem, MediaLink } from "@/lib/api";
 import { coverCache } from "@/lib/covers";
@@ -18,9 +19,9 @@ import { useTaste } from "@/lib/taste";
 import { colors, radius, size, space, type } from "@/lib/theme";
 
 const GROUPS: { kind: MediaLink["kind"]; title: string }[] = [
-  { kind: "stream", title: "stream" },
-  { kind: "rent", title: "rent" },
-  { kind: "buy", title: "buy" },
+  { kind: "stream", title: "Stream" },
+  { kind: "rent", title: "Rent" },
+  { kind: "buy", title: "Buy" },
 ];
 
 const POSTER_WIDTH = 120;
@@ -43,7 +44,7 @@ function linkGroups(item: MediaItem) {
   const readable = isReadable(item);
   return GROUPS.map((group) => ({
     ...group,
-    title: group.kind === "stream" && readable ? "read" : group.title,
+    title: group.kind === "stream" && readable ? "Read" : group.title,
     links: item.links.filter((link) => link.kind === group.kind),
   })).filter((group) => group.links.length > 0);
 }
@@ -79,7 +80,7 @@ export default function DetailsScreen() {
   if (!item) {
     return (
       <View style={styles.missing}>
-        <Stack.Screen options={{ title: "details" }} />
+        <Stack.Screen options={{ title: "Details" }} />
         <Text style={styles.body}>{"This title isn't available any more. Pick another one."}</Text>
       </View>
     );
@@ -92,7 +93,7 @@ export default function DetailsScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: "details" }} />
+      <Stack.Screen options={{ title: "Details" }} />
       <View style={styles.header}>
         {item.posterUrl && (
           <Image 
@@ -109,7 +110,7 @@ export default function DetailsScreen() {
           </Text>
           <Text style={styles.meta}>{metaLine(item)}</Text>
           {item.genres.length > 0 && (
-            <Text style={styles.meta}>{item.genres.join(", ").toLowerCase()}</Text>
+            <Text style={styles.meta}>{item.genres.join(", ")}</Text>
           )}
         </View>
       </View>
@@ -118,7 +119,7 @@ export default function DetailsScreen() {
         {item.trailer && (
           <RoundButton
             icon="trailer"
-            label="trailer"
+            label="Trailer"
             onPress={() =>
               item.trailer &&
               router.push({ pathname: "/trailer", params: { videoId: item.trailer.videoId } })
@@ -127,18 +128,18 @@ export default function DetailsScreen() {
         )}
         <RoundButton
           icon={saved ? "saved" : "save"}
-          label={saved ? "saved" : "save"}
+          label={saved ? "Saved" : "Save"}
           onPress={() => toggleSaved(item)}
           active={saved}
         />
-        <RoundButton icon="share" label="share" onPress={() => share(item)} />
+        <RoundButton icon="share" label="Share" onPress={() => share(item)} />
       </View>
 
       {why && <Text style={styles.why}>{why}</Text>}
       {item.synopsis !== "" && <Text style={styles.body}>{item.synopsis}</Text>}
 
       <Text style={styles.section} accessibilityRole="header">
-        where to find it
+        Where to find it
       </Text>
       {groups.length > 0 ? (
         groups.map((group) => (
@@ -146,15 +147,16 @@ export default function DetailsScreen() {
             <Text style={styles.groupTitle}>{group.title}</Text>
             <View style={styles.chips}>
               {group.links.map((link) => (
-                <Pressable
+                <Tappable
                   key={`${link.kind}:${link.label}`}
                   onPress={() => openLink(link.url)}
                   accessibilityRole="link"
                   accessibilityLabel={`${group.title} on ${link.label}`}
-                  style={({ pressed }) => [styles.chip, pressed && styles.chipPressed]}
+                  style={styles.chip}
+                  pressedStyle={styles.chipPressed}
                 >
                   <Text style={styles.chipText}>{link.label}</Text>
-                </Pressable>
+                </Tappable>
               ))}
             </View>
           </View>

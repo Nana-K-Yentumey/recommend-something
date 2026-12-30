@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/components/icon";
 import { PressSurface } from "@/components/press-surface";
 import { colors, MAX_FONT_SCALE, size, space, type } from "@/lib/theme";
 
-/** A translucent circle with an icon and a lowercase label under it. */
+/** A translucent circle with an icon and a label under it. */
 export function RoundButton({
   icon,
   label,

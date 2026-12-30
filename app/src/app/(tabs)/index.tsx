@@ -4,11 +4,13 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, useWindowDimensions, Vi
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { CardFrame } from "@/components/card-frame";
-import { Deck, type DeckHandle, type Side } from "@/components/deck";
+import { Deck, type DeckHandle } from "@/components/deck";
 import { IconButton } from "@/components/icon-button";
 import { NextButton } from "@/components/next-button";
 import { RecommendationCard } from "@/components/recommendation-card";
+import type { Side } from "@/components/side-buttons";
 import { TabRow } from "@/components/tab-row";
+import { Tappable, WIDE_GIVE } from "@/components/tappable";
 import { errorMessage, type MediaItem } from "@/lib/api";
 import { useColumnWidth } from "@/lib/column";
 import { openDetails } from "@/lib/current";
@@ -33,19 +35,20 @@ interface Dealt {
   /** Counts the cards shown, so the deck knows when one is replaced. */
   turn: number;
   /** The card before this one, which way it left, and what to take back with it. */
-  previous: { item: MediaItem; side: Side; marked: boolean; savedBySwipe: boolean } | null;
+  previous: { item: MediaItem; side: Side; marked: boolean; savedOnLeaving: boolean } | null;
 }
 
-/** How a card leaves: which way, and whether a mark or a swipe that saved it did it. */
+/** How a card leaves: which way, and whether marking it or saving it did it. */
 interface Exit {
   side: Side;
   byMarking?: boolean;
-  savedBySwipe?: boolean;
+  savedOnLeaving?: boolean;
 }
 
 export default function HomeScreen() {
   const [dealt, setDealt] = useState<Dealt>({ item: null, turn: 0, previous: null });
   const [busy, setBusy] = useState(false);
+  const [leavingTo, setLeavingTo] = useState<Side>("left");
   const [error, setError] = useState<string | null>(null);
   const ready = useReadyPicks();
   const saved = useSaved();
@@ -68,9 +71,10 @@ export default function HomeScreen() {
     AccessibilityInfo.announceForAccessibility(`${shown.title}, ${typeLabel(shown)}`);
   }
 
-  async function showNext({ side, byMarking = false, savedBySwipe = false }: Exit) {
+  async function showNext({ side, byMarking = false, savedOnLeaving = false }: Exit) {
     startedAt.current = Date.now();
     setBusy(true);
+    setLeavingTo(side);
     setError(null);
     setHeld(ready);
     try {
@@ -84,7 +88,7 @@ export default function HomeScreen() {
           item: now.item,
           side,
           marked: byMarking || mark !== null,
-          savedBySwipe,
+          savedOnLeaving,
         },
       }));
       announce(pick);
@@ -106,7 +110,8 @@ export default function HomeScreen() {
     void showNext({ side: "left" });
   }
 
-  function swipe(side: Side) {
+  /** Skips to the left, or saves and moves on to the right. */
+  function leave(side: Side) {
     const savesNow = side === "right" && item !== null && !isItemSaved;
     if (savesNow) {
       feelChoice();
@@ -114,7 +119,7 @@ export default function HomeScreen() {
     } else {
       feelNext();
     }
-    void showNext({ side, savedBySwipe: savesNow });
+    void showNext({ side, savedOnLeaving: savesNow });
   }
 
   function choose(choice: Mark) {
@@ -131,7 +136,7 @@ export default function HomeScreen() {
   async function goBack() {
     if (!previous || !item) return;
     if (previous.marked) setMark(previous.item, null);
-    if (previous.savedBySwipe && saved.some((entry) => entry.id === previous.item.id)) {
+    if (previous.savedOnLeaving && saved.some((entry) => entry.id === previous.item.id)) {
       toggleSaved(previous.item);
     }
     const isBack = deck.current?.comeBack(previous.side);
@@ -145,18 +150,10 @@ export default function HomeScreen() {
     setBusy(false);
   }
 
-  // Going back also takes back a mark or a swipe that saved, and the word says so.
-  const backWord = previous?.marked || previous?.savedBySwipe ? "undo" : "back";
+  // Going back also takes back a mark or a save, and the word says so.
+  const backWord = previous?.marked || previous?.savedOnLeaving ? "Undo" : "Back";
 
-  const nextButton = (label: string, accessibilityLabel: string) => (
-    <NextButton
-      label={label}
-      accessibilityLabel={accessibilityLabel}
-      onPress={skip}
-      busy={busy}
-      waiting={busy && under.length === 0}
-    />
-  );
+  const isWaiting = busy && under.length === 0;
 
   return (
     <SafeAreaView style={styles.screen} edges={["top"]}>
@@ -179,24 +176,22 @@ export default function HomeScreen() {
           next={under}
           isLocked={busy}
           isSaved={isItemSaved}
-          onSwipe={swipe}
+          waiting={isWaiting ? leavingTo : null}
+          onSwipe={leave}
+          onPressSide={(side) => {
+            if (!isDoubleTap()) leave(side);
+          }}
           renderCard={(shown) => (
             <RecommendationCard
               item={shown}
-              saved={saved.some((entry) => entry.id === shown.id)}
               // Only the front card can have one: marked titles leave the deck.
               mark={shown.id === item?.id ? mark : null}
               busy={busy}
-              nextButton={nextButton("another", "Another one")}
               onDetails={() => openDetails(shown)}
               onTrailer={() =>
                 shown.trailer &&
                 router.push({ pathname: "/trailer", params: { videoId: shown.trailer.videoId } })
               }
-              onToggleSave={() => {
-                feelChoice();
-                toggleSaved(shown);
-              }}
               onMark={choose}
             />
           )}
@@ -216,24 +211,26 @@ export default function HomeScreen() {
                   // Already huge, and any bigger it doesn't fit a small phone.
                   maxFontSizeMultiplier={1}
                 >
-                  {"bored? here's one good thing."}
+                  {"Bored? Here's one good thing."}
                 </Text>
                 <Text style={styles.promptHint} maxFontSizeMultiplier={MAX_FONT_SCALE}>
                   Something to watch or read, and where to find it.
                 </Text>
               </Pressable>
-              <View style={styles.promptAction}>{nextButton("pick one", "Pick one for me")}</View>
+              <View style={styles.promptAction}><NextButton onPress={skip} busy={busy} waiting={isWaiting} /></View>
             </CardFrame>
           }
         />
         {error && (
-          <Pressable
+          <Tappable
             onPress={skip}
             accessibilityRole="button"
+            give={WIDE_GIVE}
+            outerStyle={styles.errorPlace}
             style={styles.error}
           >
             <Text style={styles.errorText}>{error}</Text>
-          </Pressable>
+          </Tappable>
         )}
       </View>
     </SafeAreaView>
@@ -256,11 +253,8 @@ const styles = StyleSheet.create({
   promptTitle: { ...type.display, fontSize: 56, lineHeight: 56, letterSpacing: -1.2, color: colors.text },
   promptHint: { ...type.body, color: colors.textSecondary },
   promptAction: { alignItems: "flex-end" },
+  errorPlace: { position: "absolute", top: space.md, left: space.lg, right: space.lg },
   error: {
-    position: "absolute",
-    top: space.md,
-    left: space.lg,
-    right: space.lg,
     padding: space.md,
     borderRadius: radius.md,
     backgroundColor: colors.action,

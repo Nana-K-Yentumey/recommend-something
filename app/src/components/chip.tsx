@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
+import { Tappable } from "@/components/tappable";
 import { colors, MAX_FONT_SCALE, radius, size, space, type } from "@/lib/theme";
 
 /** A choice that can be switched on or off, on its own or in a group. */
@@ -16,15 +17,12 @@ export function Chip({
   role?: "checkbox" | "tab";
 }) {
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
       accessibilityRole={role}
       accessibilityState={role === "tab" ? { selected } : { checked: selected }}
-      style={({ pressed }) => [
-        styles.chip,
-        pressed && styles.pressed,
-        selected && styles.selected,
-      ]}
+      style={[styles.chip, selected && styles.selected]}
+      pressedStyle={!selected && styles.pressed}
     >
       <Text
         style={[styles.label, selected && styles.labelSelected]}
@@ -32,7 +30,7 @@ export function Chip({
       >
         {label}
       </Text>
-    </Pressable>
+    </Tappable>
   );
 }
 

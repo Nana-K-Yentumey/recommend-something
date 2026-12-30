@@ -18,7 +18,7 @@ export default function RegionScreen() {
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="search countries"
+        placeholder="Search countries"
         placeholderTextColor={colors.textMuted}
         accessibilityLabel="Search countries"
         autoCorrect={false}

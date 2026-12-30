@@ -12,7 +12,7 @@ import { colors, space, type } from "@/lib/theme";
 const LISTS = ["saved", "history"] as const;
 
 const EMPTY = {
-  saved: "Tap save on a card to keep it here for later.",
+  saved: "Tap Save on a card to keep it here for later.",
   history: "Every pick you're shown is listed here, so you can go back to one.",
 };
 

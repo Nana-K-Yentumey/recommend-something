@@ -25,8 +25,9 @@ installed or added to the app.
 Rules that came out of it, and where they are used:
 
 1. **Every action keeps a visible label** (checked). Google's tests got worse
-   when labels were removed. The main button had none; it now says `another`.
-2. **Undo says so.** The arrow reads `undo` after a mark and `back` otherwise.
+   when labels were removed. The main button had none; it then said `another`. Since
+   December 30, 2026 the labelled `Skip` and `Save` at the sides do its job.
+2. **Undo says so.** The arrow reads `Undo` after a mark and `Back` otherwise.
 3. **Two picks in a row differ in type** (checked for lists of movies, not for
    cards). Needs three allowed types, so there is still a fallback.
 4. **Motion answers at once.** The card used to start slowly. A first version at

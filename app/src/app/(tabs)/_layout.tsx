@@ -2,6 +2,7 @@ import { Tabs } from "expo-router/js-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/icon";
+import { TabButton } from "@/components/tab-button";
 import { colors, font } from "@/lib/theme";
 
 // Room for an icon and its label; the default clips this font's.
@@ -13,6 +14,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarButton: (props) => <TabButton {...props} />,
         tabBarStyle: {
           backgroundColor: colors.background,
           borderTopWidth: 0,
@@ -26,21 +28,21 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "discover",
+          title: "Discover",
           tabBarIcon: ({ color, size }) => <Icon name="discover" color={color} size={size} />,
         }}
       />
       <Tabs.Screen
         name="saved"
         options={{
-          title: "saved",
+          title: "Saved",
           tabBarIcon: ({ color, size }) => <Icon name="saved" color={color} size={size} />,
         }}
       />
       <Tabs.Screen
         name="taste"
         options={{
-          title: "taste",
+          title: "Taste",
           tabBarIcon: ({ color, size }) => <Icon name="taste" color={color} size={size} />,
         }}
       />

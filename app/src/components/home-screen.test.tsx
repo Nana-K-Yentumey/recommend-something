@@ -7,7 +7,7 @@ import type { MediaItem } from "@/lib/api";
 import { useMark } from "@/lib/history";
 import { feelChoice, feelNext } from "@/lib/haptics";
 import { takePick } from "@/lib/ready-picks";
-import { savedStore } from "@/lib/saved";
+import { savedStore, toggleSaved } from "@/lib/saved";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
   jest.requireActual("@react-native-async-storage/async-storage/jest/async-storage-mock")
@@ -77,7 +77,7 @@ describe("swiping", () => {
     await swipe(-400);
     await screen.findByText("Film left2");
     expect(savedIds()).not.toContain("tmdb:movie:left1");
-    expect(screen.getByRole("button", { name: "back, to Film left1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Back, to Film left1" })).toBeTruthy();
   });
 
   it("right saves the title and moves on, and undo takes that back", async () => {
@@ -86,17 +86,17 @@ describe("swiping", () => {
     await screen.findByText("Film right2");
     expect(savedIds()).toContain("tmdb:movie:right1");
 
-    await tap("undo, to Film right1");
+    await tap("Undo, to Film right1");
     await screen.findByText("Film right1");
     expect(savedIds()).not.toContain("tmdb:movie:right1");
   });
 
   it("right on a saved title keeps it saved, also after going back", async () => {
     await startWith("kept1", "kept2");
-    await tap("save");
+    await act(async () => toggleSaved(title("kept1")));
     await swipe(400);
     await screen.findByText("Film kept2");
-    await tap("back, to Film kept1");
+    await tap("Back, to Film kept1");
     await screen.findByText("Film kept1");
     expect(savedIds()).toContain("tmdb:movie:kept1");
   });
@@ -106,6 +106,47 @@ describe("swiping", () => {
     await swipe(-60);
     expect(screen.getByText("Film short1")).toBeTruthy();
     expect(nextPick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the buttons at the sides", () => {
+  beforeEach(() => {
+    nextPick.mockReset();
+    jest.spyOn(Date, "now").mockImplementation(() => now);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it("the left one skips the title without saving it", async () => {
+    await startWith("skip1", "skip2");
+    await tap("Skip, and show another");
+    await screen.findByText("Film skip2");
+    expect(savedIds()).not.toContain("tmdb:movie:skip1");
+    expect(screen.getByRole("button", { name: "Back, to Film skip1" })).toBeTruthy();
+  });
+
+  it("the right one saves the title and moves on, and undo takes that back", async () => {
+    await startWith("save1", "save2");
+    await tap("Save, and show another");
+    await screen.findByText("Film save2");
+    expect(savedIds()).toContain("tmdb:movie:save1");
+
+    await tap("Undo, to Film save1");
+    await screen.findByText("Film save1");
+    expect(savedIds()).not.toContain("tmdb:movie:save1");
+  });
+
+  it("a double tap on save doesn't save the next title too", async () => {
+    await startWith("twice1", "twice2");
+    await tap("Save, and show another");
+    await screen.findByText("Film twice2");
+    await fireEvent.press(screen.getByRole("button", { name: "Save, and show another" }));
+    expect(savedIds()).not.toContain("tmdb:movie:twice2");
+    expect(nextPick).toHaveBeenCalledTimes(2);
+  });
+
+  it("aren't there before the first pick", async () => {
+    await render(<HomeScreen />, { wrapper: GestureHandlerRootView });
+    expect(screen.queryByRole("button", { name: "Skip, and show another" })).toBeNull();
   });
 });
 
@@ -122,10 +163,10 @@ describe("the home screen", () => {
     await tap("Pick one for me");
     await screen.findByText("Film five");
 
-    await tap("not for me");
+    await tap("Not for me");
     await screen.findByText("Film six");
-    await fireEvent.press(screen.getByRole("button", { name: "not for me" }));
-    expect(screen.getByRole("button", { name: "not for me", selected: false })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Not for me" }));
+    expect(screen.getByRole("button", { name: "Not for me", selected: false })).toBeTruthy();
     expect(nextPick).toHaveBeenCalledTimes(2);
   });
 
@@ -137,12 +178,12 @@ describe("the home screen", () => {
     await render(<HomeScreen />, { wrapper: GestureHandlerRootView });
     await tap("Pick one for me");
     await screen.findByText("Film three");
-    await tap("seen it");
+    await tap("Seen it");
     await screen.findByText(/seem to be offline/);
-    await tap("Another one");
+    await tap("Skip, and show another");
     await screen.findByText("Film four");
-    await tap("undo, to Film three");
-    expect(screen.getByRole("button", { name: "seen it", selected: false })).toBeTruthy();
+    await tap("Undo, to Film three");
+    expect(screen.getByRole("button", { name: "Seen it", selected: false })).toBeTruthy();
   });
 
 
@@ -154,13 +195,13 @@ describe("the home screen", () => {
     await render(<HomeScreen />, { wrapper: GestureHandlerRootView });
     await tap("Pick one for me");
     await screen.findByText("Film seven");
-    await tap("Another one");
+    await tap("Skip, and show another");
     await screen.findByText("Film eight");
-    expect(screen.getByRole("button", { name: "back, to Film seven" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Back, to Film seven" })).toBeTruthy();
     jest.mocked(feelNext).mockClear();
     jest.mocked(feelChoice).mockClear();
 
-    await tap("not for me");
+    await tap("Not for me");
     await screen.findByText("Film nine");
     expect(feelChoice).toHaveBeenCalledTimes(1);
     expect(feelNext).not.toHaveBeenCalled();
@@ -173,7 +214,7 @@ describe("the home screen", () => {
     await screen.findByText("Film one");
 
     nextPick.mockRejectedValueOnce(Object.assign(new Error("offline"), { kind: "offline" }));
-    await tap("Another one");
+    await tap("Skip, and show another");
 
     expect(await screen.findByText(/seem to be offline/)).toBeTruthy();
     expect(screen.getByText("Film one")).toBeTruthy();
@@ -196,11 +237,11 @@ describe("the home screen", () => {
     await tap("Pick one for me");
     await screen.findByText("Film one");
 
-    await tap("not for me");
+    await tap("Not for me");
     await screen.findByText("Film two");
     expect(mark).toBe("hidden");
 
-    await tap("undo, to Film one");
+    await tap("Undo, to Film one");
     await waitFor(() => expect(mark).toBeNull());
     expect(screen.getByText("Film one")).toBeTruthy();
   });

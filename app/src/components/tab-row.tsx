@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
 import { Chip } from "@/components/chip";
+import { capitalized } from "@/lib/labels";
 import { space } from "@/lib/theme";
 
 /** A row of chips where exactly one is on. */
@@ -19,7 +20,7 @@ export function TabRow<Value extends string>({
         <Chip
           key={value}
           role="tab"
-          label={value}
+          label={capitalized(value)}
           selected={value === selected}
           onPress={() => onSelect(value)}
         />
