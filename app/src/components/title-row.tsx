@@ -1,8 +1,9 @@
 import { Image } from "expo-image";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { GoogleCredit } from "@/components/google-credit";
+import { Tappable, WIDE_GIVE } from "@/components/tappable";
 import type { MediaItem } from "@/lib/api";
 import { coverCache } from "@/lib/covers";
 import { openDetails } from "@/lib/current";
@@ -24,11 +25,14 @@ export function TitleRow({
 }) {
   return (
     <View style={styles.row}>
-      <Pressable
+      <Tappable
         onPress={() => openDetails(item)}
         accessibilityRole="button"
         accessibilityLabel={[item.title, typeLabel(item), note].filter(Boolean).join(", ")}
-        style={({ pressed }) => [styles.details, pressed && styles.pressed]}
+        give={WIDE_GIVE}
+        outerStyle={styles.place}
+        style={styles.details}
+        pressedStyle={styles.pressed}
       >
         <Image
           source={item.posterUrl ? { uri: item.posterUrl } : null}
@@ -45,7 +49,7 @@ export function TitleRow({
           </Text>
           <GoogleCredit item={item} />
         </View>
-      </Pressable>
+      </Tappable>
       {/* Beside the row's button, not inside it: screen readers can't reach a nested one. */}
       {action}
     </View>
@@ -54,8 +58,8 @@ export function TitleRow({
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  place: { flex: 1 },
   details: {
-    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,

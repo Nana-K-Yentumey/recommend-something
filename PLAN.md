@@ -158,6 +158,10 @@ three round buttons: `details`, `trailer` (only when there is one) and
 - [x] Swipe hints: quiet icons at the sides of the card that respond to the
       swipe, in place of the `skip` and `save` words on the poster.
 - [x] Judge the hints on the phone (December 26, 2026).
+- [x] Side buttons: the hints became the skip and save buttons, in place of
+      `another` and `save` in the bottom row. Every button gives and springs back.
+- [x] Labels and headings start with a capital, like a sentence.
+- [x] Judge the side buttons and the press on the phone (December 30, 2026).
 
 Done when: every screen uses the tokens and shared components, with no
 one-off colours or sizes left in screen files; the card renders correctly

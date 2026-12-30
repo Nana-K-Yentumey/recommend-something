@@ -4,17 +4,12 @@ import { Icon } from "@/components/icon";
 import { PressSurface } from "@/components/press-surface";
 import { colors, MAX_FONT_SCALE, size, space, type } from "@/lib/theme";
 
-/** The large off-white button for the app's main action: the next pick. */
+/** The large off-white button that deals the first card. */
 export function NextButton({
-  label,
-  accessibilityLabel,
   onPress,
   busy,
   waiting,
 }: {
-  label: string;
-  /** The fuller wording for screen readers. Starts with the visible label. */
-  accessibilityLabel: string;
   onPress: () => void;
   busy: boolean;
   /** Shows that the next pick is still loading. */
@@ -25,7 +20,7 @@ export function NextButton({
       onPress={onPress}
       disabled={busy}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel="Pick one for me"
       accessibilityState={{ busy, disabled: busy }}
       style={styles.wrapper}
     >
@@ -39,7 +34,7 @@ export function NextButton({
             )}
           </PressSurface>
           <Text style={styles.label} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
-            {label}
+            Pick one
           </Text>
         </>
       )}

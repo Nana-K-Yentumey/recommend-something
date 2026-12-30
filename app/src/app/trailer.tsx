@@ -1,7 +1,8 @@
 import { Stack, useLocalSearchParams } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { Player } from "@/components/player";
+import { Tappable } from "@/components/tappable";
 import { openLink } from "@/lib/links";
 import { colors, radius, size, space, type } from "@/lib/theme";
 
@@ -15,17 +16,19 @@ export default function TrailerScreen() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: "trailer" }} />
+      <Stack.Screen options={{ title: "Trailer" }} />
       {valid ? (
         <>
           <Player videoId={videoId} />
-          <Pressable
+          <Tappable
             onPress={() => openLink(`https://www.youtube.com/watch?v=${videoId}`)}
             accessibilityRole="link"
-            style={({ pressed }) => [styles.fallback, pressed && styles.pressed]}
+            outerStyle={styles.fallbackPlace}
+            style={styles.fallback}
+            pressedStyle={styles.pressed}
           >
-            <Text style={styles.fallbackText}>{"won't play? open it on YouTube"}</Text>
-          </Pressable>
+            <Text style={styles.fallbackText}>{"Won't play? Open it on YouTube"}</Text>
+          </Tappable>
         </>
       ) : (
         <Text style={styles.error}>{"This trailer can't be played."}</Text>
@@ -36,9 +39,8 @@ export default function TrailerScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, justifyContent: "center" },
+  fallbackPlace: { alignSelf: "center", marginTop: space.lg },
   fallback: {
-    alignSelf: "center",
-    marginTop: space.lg,
     minHeight: size.touch,
     justifyContent: "center",
     paddingHorizontal: space.lg,

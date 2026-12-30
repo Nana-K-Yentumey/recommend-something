@@ -8,6 +8,7 @@ import Animated, {
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
+  withSequence,
   withSpring,
   withTiming,
   type SharedValue,
@@ -15,7 +16,7 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets";
 
 import { CardFrame } from "@/components/card-frame";
-import { SwipeHints } from "@/components/swipe-hints";
+import { SideButtons, signOf, type Side } from "@/components/side-buttons";
 import type { MediaItem } from "@/lib/api";
 import { useColumnWidth } from "@/lib/column";
 import { ignoreClickAfterDrag } from "@/lib/drag-click";
@@ -29,6 +30,8 @@ const PEEKS = 2;
 // already covered part of the way.
 const BUTTON_MS = 450;
 const SWIPE_MS = 300;
+// How long a tapped side button takes to fill in, before it fades with the card.
+const FILL_MS = 140;
 
 // Let go past this share of the width, or faster than this, and it leaves.
 const SWIPE_DISTANCE = 0.25;
@@ -45,9 +48,6 @@ const timing = (duration: number) => {
 const springBack = { duration: 350, dampingRatio: 0.8, reduceMotion: ReduceMotion.System };
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-export type Side = "left" | "right";
-const signOf = (side: Side) => (side === "left" ? -1 : 1);
 
 export interface DeckHandle {
   /** Sends the front card away. Resolves when it is gone. */
@@ -77,7 +77,9 @@ export function Deck({
   prompt,
   isLocked,
   isSaved,
+  waiting,
   onSwipe,
+  onPressSide,
 }: {
   ref: Ref<DeckHandle>;
   /** Goes up by one per card dealt. */
@@ -93,6 +95,10 @@ export function Deck({
   isSaved: boolean;
   /** The card is leaving already if another is there to replace it. */
   onSwipe: (side: Side) => void;
+  /** The side whose next card is still loading. */
+  waiting: Side | null;
+  /** The button at that side was tapped. The card leaves when told to. */
+  onPressSide: (side: Side) => void;
 }) {
   const width = useColumnWidth();
   const isStill = useReducedMotion();
@@ -110,6 +116,14 @@ export function Deck({
   function swiped(side: Side) {
     swipedAt.current = hasNext ? Date.now() : null;
     onSwipe(side);
+  }
+
+  function pressed(side: Side) {
+    // The same as at the end of a swipe that way.
+    pull.set(
+      withSequence(withTiming(signOf(side), timing(FILL_MS)), withTiming(0, timing(BUTTON_MS - FILL_MS)))
+    );
+    onPressSide(side);
   }
 
   const pan = usePanGesture({
@@ -141,7 +155,7 @@ export function Deck({
       // With nothing to replace it, the card waits in its place for the next.
       if (leaves && hasNext) x.set(withTiming(goesRight ? away : -away, timing(SWIPE_MS)));
       else x.set(withSpring(0, springBack));
-      // A flick can let go early, so its hint fills first. Then it fades with the
+      // A flick can let go early, so its button fills first. Then it fades with the
       // card, to be back at rest for the next one.
       if (leaves) pull.set(goesRight ? 1 : -1);
       pull.set(withTiming(0, timing(SWIPE_MS)));
@@ -193,7 +207,15 @@ export function Deck({
             </DeckCard>
           ))
           .reverse()}
-        {front && <SwipeHints pull={pull} isSaved={isSaved} />}
+        {front && (
+          <SideButtons
+            pull={pull}
+            isSaved={isSaved}
+            isLocked={isLocked}
+            waiting={waiting}
+            onPress={pressed}
+          />
+        )}
       </View>
     </GestureDetector>
   );

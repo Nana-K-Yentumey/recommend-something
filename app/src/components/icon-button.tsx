@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 import { Icon, type IconName } from "@/components/icon";
+import { Tappable } from "@/components/tappable";
 import { colors, MAX_FONT_SCALE, radius, size, space, type } from "@/lib/theme";
 
 /** An icon, with a word beside it if there is room, and a full-size touch target. */
@@ -17,11 +18,12 @@ export function IconButton({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={styles.button}
+      pressedStyle={styles.pressed}
     >
       <Icon name={icon} />
       {text && (
@@ -29,7 +31,7 @@ export function IconButton({
           {text}
         </Text>
       )}
-    </Pressable>
+    </Tappable>
   );
 }
 

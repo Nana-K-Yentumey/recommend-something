@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { colors, MAX_FONT_SCALE, radius, space, type } from "@/lib/theme";
 
-/** Small dark pill naming the kind of title, e.g. "anime". */
+/** Small dark pill naming the kind of title, e.g. "Anime". */
 export function TypePill({ label }: { label: string }) {
   return (
     <View style={styles.pill}>

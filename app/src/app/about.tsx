@@ -16,7 +16,7 @@ export default function AboutScreen() {
         accessibilityLabel="TMDB logo"
       />
       <Text style={styles.heading} accessibilityRole="header">
-        credits
+        Credits
       </Text>
       {CREDITS.map((line) => (
         <Text key={line} style={styles.text}>
@@ -24,7 +24,7 @@ export default function AboutScreen() {
         </Text>
       ))}
       <Text style={styles.heading} accessibilityRole="header">
-        your data
+        Your data
       </Text>
       <Text style={styles.text}>
         There is no account. What you save, hide and choose stays on this device. To find a pick, the

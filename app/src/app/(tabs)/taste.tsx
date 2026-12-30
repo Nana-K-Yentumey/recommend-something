@@ -20,12 +20,12 @@ import {
 import { colors, space, type } from "@/lib/theme";
 
 const PLURALS = {
-  movie: "movies",
-  series: "series",
-  anime: "anime",
-  manga: "manga",
-  comic: "comics",
-  book: "books",
+  movie: "Movies",
+  series: "Series",
+  anime: "Anime",
+  manga: "Manga",
+  comic: "Comics",
+  book: "Books",
 };
 
 /** Adds the value to the list, or removes it if it is already there. */
@@ -50,7 +50,7 @@ export default function TasteScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Section title="what do you like?" hint="Turn off what you never want to be shown.">
+        <Section title="What do you like?" hint="Turn off what you never want to be shown.">
           {ALL_TYPES.map((value) => (
             <Chip
               key={value}
@@ -62,7 +62,7 @@ export default function TasteScreen() {
         </Section>
 
         <Section
-          title="any favourite genres?"
+          title="Any favourite genres?"
           hint={
             taste.genres.length > 0
               ? "Picks come from the genres you've chosen."
@@ -72,7 +72,7 @@ export default function TasteScreen() {
           {genresFor(taste.types).map((genre) => (
             <Chip
               key={genre}
-              label={genre.toLowerCase()}
+              label={genre}
               selected={taste.genres.includes(genre)}
               onPress={() => updateTaste({ genres: toggled(taste.genres, genre) })}
             />
@@ -81,7 +81,7 @@ export default function TasteScreen() {
 
         {watchesFilms && (
           <Section
-            title="where do you watch?"
+            title="Where do you watch?"
             hint="Movies and series will only come from the services you choose. Anime isn't filtered."
           >
             {hasStreamingInfo(region) ? (
@@ -102,22 +102,22 @@ export default function TasteScreen() {
 
         <View style={styles.links}>
           <ListLink
-            label="region"
+            label="Region"
             value={regionName(region)}
             icon="details"
             onPress={() => router.push("/region")}
           />
-          <ListLink label="about and credits" icon="details" onPress={() => router.push("/about")} />
+          <ListLink label="About and credits" icon="details" onPress={() => router.push("/about")} />
           <ConfirmLink
-            label="reset my taste"
-            question="tap again to reset types, genres and services"
-            done="taste reset"
+            label="Reset my taste"
+            question="Tap again to reset types, genres and services"
+            done="Taste reset"
             onConfirm={resetTaste}
           />
           <ConfirmLink
-            label="clear history"
-            question="tap again to forget everything you've seen or hidden"
-            done="history cleared"
+            label="Clear history"
+            question="Tap again to forget everything you've seen or hidden"
+            done="History cleared"
             onConfirm={clearHistory}
           />
         </View>

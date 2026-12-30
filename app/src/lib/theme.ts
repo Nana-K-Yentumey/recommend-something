@@ -11,7 +11,7 @@ export const colors = {
   // low opacity rather than a solid colour.
   glass: "rgba(255, 255, 255, 0.16)",
   glassPressed: "rgba(255, 255, 255, 0.28)",
-  // The "another one" button, and whatever is switched on.
+  // The "Pick one" button, and whatever is switched on.
   action: "#f2f0ea",
   actionText: "#111",
   // Two layers over the blurred poster. The second only darkens the lower part,
@@ -21,6 +21,8 @@ export const colors = {
   scrimBelow: "linear-gradient(180deg, rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, 0.5) 60%)",
   // Behind labels at the top of the card, above the darker part.
   pill: "rgba(0, 0, 0, 0.45)",
+  // Skip and save, which can lie over the edge of a white poster.
+  sideButton: "rgba(0, 0, 0, 0.6)",
   error: "#ff8a80",
 };
 
@@ -70,9 +72,6 @@ export const size = {
   touch: 48,
   icon: 26,
   iconLarge: 34,
-  // The skip and save hints at the sides of the deck.
-  hint: 44,
-  hintIcon: 22,
   // How far each card in the deck shows below the one in front.
   deckStep: 12,
 };

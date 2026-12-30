@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 
 import { Icon, type IconName } from "@/components/icon";
+import { Tappable, WIDE_GIVE } from "@/components/tappable";
 import { colors, size, space, type } from "@/lib/theme";
 
 /** A full-width line of text that does something when tapped. */
@@ -16,16 +17,18 @@ export function ListLink({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <Tappable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={value ? `${label}, ${value}` : label}
-      style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+      give={WIDE_GIVE}
+      style={styles.link}
+      pressedStyle={styles.pressed}
     >
       <Text style={styles.label}>{label}</Text>
       {value && <Text style={styles.value}>{value}</Text>}
       {icon && <Icon name={icon} color={colors.textMuted} />}
-    </Pressable>
+    </Tappable>
   );
 }
 
