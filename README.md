@@ -19,7 +19,7 @@ install, no account. Swipe with a mouse or a finger.
 in the public domain in the US; the app picks from any year.</sub>
 
 **Status:** the API is live on AWS, the web demo is published from `main`, and the app
-runs on Android in Expo Go. It isn't in the Play Store yet. [PLAN.md](PLAN.md) has what is done and what is left.
+runs on Android as its own install. It isn't in the Play Store yet. [PLAN.md](PLAN.md) has what is done and what is left.
 
 ## What it does
 

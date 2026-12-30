@@ -224,8 +224,9 @@ genres.
 ## Phase 6: Release readiness
 
 - [x] Build setup: `expo-dev-client` and the profiles in `app/eas.json`.
-- [ ] First builds: a development build for working on the app, and a preview
-      APK that runs on its own.
+- [x] First preview APK, which runs without Expo Go: built, installed and
+      working on the phone on December 30, 2026.
+- [ ] Development build, for working on the app without Expo Go.
 - [x] App name, slug, scheme, icon and splash. Renamed from Recommend Something
       to Unbored on December 28, 2026, and the GitHub repo after it.
 - [x] Android package ID: `com.nanakyentumey.unbored`. It can't change after the
