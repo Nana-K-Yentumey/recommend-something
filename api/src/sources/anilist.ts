@@ -1,7 +1,7 @@
 import { cachedPool, type LoadedPage } from "../cache";
 import { ANILIST_BLOCKED, ANILIST_TAGS, sourceNames, toCanonical, withGenre } from "../genres";
 import { fetchJson, HttpError } from "../http";
-import { pickGenre } from "../pick";
+import { pickName } from "../pick";
 import { cleanText } from "../text";
 import { youtubeTrailer } from "../trailers";
 import type { MediaItem, MediaLink, MediaType, PoolFilters, Source } from "./types";
@@ -201,7 +201,7 @@ async function fetchPool(
 ): Promise<MediaItem[]> {
   // AniList's genre_in means ALL of the genres, but our contract is "any of",
   // so ask for one of them.
-  const genre = pickGenre(genres.filter(genreVariables), weights, Math.random);
+  const genre = pickName(genres.filter(genreVariables), weights, Math.random);
   const base = {
     perPage: PER_PAGE,
     type: aniType(type),

@@ -1,7 +1,7 @@
 import { cachedPool, type LoadedPage } from "../cache";
 import { GENRES } from "../genres";
 import { fetchJson } from "../http";
-import { pickGenre } from "../pick";
+import { pickName } from "../pick";
 import { cleanText } from "../text";
 import type { MediaItem, MediaType, PoolFilters, Source } from "./types";
 
@@ -279,7 +279,7 @@ async function fetchPool(
   if (type !== "book") throw new Error(`Books source does not serve ${type}`);
   // One subject per search; any of the requested genres will do.
   const wanted = genres.filter((name) => BOOK_GENRES.includes(name));
-  const genre = pickGenre(wanted.length > 0 ? wanted : BOOK_GENRES, weights, Math.random)!;
+  const genre = pickName(wanted.length > 0 ? wanted : BOOK_GENRES, weights, Math.random)!;
   const subject = pickOne(GENRES[genre]!.books);
   try {
     const pool = await openLibraryPool(genre, subject, exclude, deadline);

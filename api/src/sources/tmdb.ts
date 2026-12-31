@@ -1,7 +1,7 @@
 import { cachedPool, type LoadedPage } from "../cache";
 import { sourceNames, TMDB_TV_KEYWORDS, toCanonical, withGenre } from "../genres";
 import { fetchJson } from "../http";
-import { pickGenre } from "../pick";
+import { pickName } from "../pick";
 import { youtubeTrailer } from "../trailers";
 import type { MediaItem, MediaLink, MediaType, PoolFilters, Source, Trailer } from "./types";
 
@@ -243,7 +243,7 @@ async function fetchPool(
   const kind = kindOf(type);
   // One genre per request: TMDB would require both a genre and a keyword.
   const supported = genres.filter((name) => genreParams(kind, name));
-  const genre = pickGenre(supported, weights, Math.random);
+  const genre = pickName(supported, weights, Math.random);
 
   for (const floor of FLOORS) {
     const params = new URLSearchParams({

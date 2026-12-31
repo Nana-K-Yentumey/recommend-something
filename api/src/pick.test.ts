@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { seeded } from "../eval/random";
-import { pickGenre, pickItem, scoreItems } from "./pick";
+import { pickItem, pickName, scoreItems } from "./pick";
 import type { MediaItem } from "./sources/types";
 
 const item = (id: string, over: Partial<MediaItem> = {}): MediaItem => ({
@@ -84,11 +84,11 @@ describe("pickItem", () => {
   });
 });
 
-test("pickGenre follows the weights, and is null without genres", () => {
+test("pickName follows the weights, and is null without names", () => {
   const rng = seeded(2);
-  const picks = Array.from({ length: DRAWS }, () => pickGenre(["Drama", "War"], { War: 0.25 }, rng));
+  const picks = Array.from({ length: DRAWS }, () => pickName(["Drama", "War"], { War: 0.25 }, rng));
   const wars = picks.filter((genre) => genre === "War").length;
   expect(wars).toBeGreaterThan(DRAWS * 0.1);
   expect(wars).toBeLessThan(DRAWS * 0.3);
-  expect(pickGenre([], {}, rng)).toBeNull();
+  expect(pickName([], {}, rng)).toBeNull();
 });

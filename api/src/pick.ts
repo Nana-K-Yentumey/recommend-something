@@ -35,11 +35,15 @@ export function weightedChoice<T>(values: T[], weights: number[], rng: () => num
   return values.at(-1) ?? null;
 }
 
-/** One of the user's genres, liked ones more often. Null if there are none. */
-export function pickGenre(genres: string[], weights: Weights, rng: () => number): string | null {
+/** One of the names, such as genres, liked ones more often. Null if there are none. */
+export function pickName<T extends string>(
+  names: T[],
+  weights: Weights,
+  rng: () => number
+): T | null {
   return weightedChoice(
-    genres,
-    genres.map((genre) => weights[genre] ?? 1),
+    names,
+    names.map((name) => weights[name] ?? 1),
     rng
   );
 }
