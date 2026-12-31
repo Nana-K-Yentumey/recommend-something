@@ -1,7 +1,7 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2, Context } from "aws-lambda";
 import { HttpError, isTimeout } from "./http";
 import { allowRequest } from "./limiter";
-import { pickItem } from "./pick";
+import { pickItem, pickName } from "./pick";
 import { parseRegion, parseRequest, type RecommendRequest } from "./request";
 import { anilist } from "./sources/anilist";
 import { books } from "./sources/books";
@@ -31,8 +31,6 @@ const json = (statusCode: number, body: unknown): APIGatewayProxyResultV2 => ({
   headers: { "content-type": "application/json; charset=utf-8" },
   body: JSON.stringify(body),
 });
-
-const randomOf = <T>(values: T[]): T => values[Math.floor(Math.random() * values.length)]!;
 
 // Every media type has a source.
 const sourceOf = (type: MediaType): Source =>
@@ -92,12 +90,13 @@ async function recommend(
   request: RecommendRequest,
   deadline: number
 ): Promise<APIGatewayProxyResultV2> {
-  const first = randomOf(request.types);
-  const others = request.types.filter((type) => type !== first);
+  const { types, typeWeights } = request;
+  const first = pickName(types, typeWeights, Math.random)!;
+  const others = types.filter((type) => type !== first);
   // Another source is the better bet, since the first one may be down.
   const elsewhere = others.filter((type) => sourceOf(type) !== sourceOf(first));
-  const attempts = [first];
-  if (others.length > 0) attempts.push(randomOf(elsewhere.length > 0 ? elsewhere : others));
+  const second = pickName(elsewhere.length > 0 ? elsewhere : others, typeWeights, Math.random);
+  const attempts = second ? [first, second] : [first];
 
   let status = 503;
   for (const [index, type] of attempts.entries()) {

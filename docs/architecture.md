@@ -8,10 +8,10 @@ something fails. The API's fields and status codes are in [api.md](api.md).
 
 1. **The phone asks early.** `app/src/lib/ready-picks.ts` keeps two picks ready.
    When one is used, it asks for another. It sends the types, genres, region and
-   services to pick from, how much each genre is liked, and up to 500 ids of
-   titles to leave out.
+   services to pick from, how much each type and genre is liked, and up to 500
+   ids of titles to leave out.
 2. **The Lambda checks the request** (`api/src/request.ts`) and picks one of the
-   types at random.
+   types at random, liked ones more often.
 3. **It gets candidates.** That type's source returns well-rated titles from a
    search (`fetchPool`), or from memory if the same search ran in the last 10
    minutes.
@@ -61,10 +61,17 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   anime and manga, so a title rated 8.5 is 10 times as likely to come up as one
   rated 7. [A test on real film ratings](../api/eval/README.md) chose it. Books and
   comics use 2, because some of their ratings come from only a few people.
+- **Types follow what you save.** Over the last 100 titles, each type's saves and
+  "Seen it" marks are compared with what it would have if all types were liked
+  equally. A type's odds grow with the square of that, and stay between 0.2 and 4
+  times normal, so none disappears. Here a skip counts: skip every manga and
+  manga get rare. [A simulation](../api/eval/README.md#learning-types) chose the
+  numbers. Two picks in a row are of different types, unless one is a clear
+  favourite.
 - **Genre weights with limits.** Every genre starts at 1. Saving a title adds 0.3
   to its genres, "seen it" adds 0.2, and "not for me" takes away 0.3. A weight
   stays between 0.25 and 2, so no genre disappears or takes over. Skipping
-  changes nothing, because it says little about the title.
+  changes no genre, because it doesn't say what was wrong with the title.
 - **Your choices are never dropped quietly.** When genres, services and hidden
   titles leave nothing, the API tries another page, then lower rating floors,
   then another of the chosen types, and then says so.
@@ -99,8 +106,9 @@ something fails. The API's fields and status codes are in [api.md](api.md).
 
 - **Taste and history live on the phone.** `app/src/lib/stored.ts` is a small
   store, used for everything the app keeps. It never writes before it has read,
-  so a slow or failed read can't wipe what was stored. Genre weights are worked
-  out from the marks each time, so undoing a mark undoes its effect.
+  so a slow or failed read can't wipe what was stored. What is sent about genres
+  and types is worked out from the marks each time, so undoing a mark undoes its
+  effect.
 - **Two picks kept ready.** `app/src/lib/ready-picks.ts` fetches picks and their
   covers ahead of time, so a tap doesn't wait for the API. It keeps two: enough
   to hide a slow book, without spending data and requests on picks nobody sees.

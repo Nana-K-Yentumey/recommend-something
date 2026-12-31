@@ -11,6 +11,7 @@ const parsed = (body?: unknown) => parse(body) as RecommendRequest;
 test("a missing body means every type, region US and no filters", () => {
   const defaults = {
     types: MEDIA_TYPES,
+    typeWeights: {},
     region: "US",
     genres: [],
     weights: {},
@@ -78,6 +79,12 @@ test("weights: clamps, and drops unknown genres and non-numbers", () => {
   const body = '{"weights":{"Action":9,"War":0,"Drama":1.2,"Nope":2,"__proto__":2,"Horror":"2"}}';
   expect(parsed(body).weights).toEqual({ Action: 2, War: 0.25, Drama: 1.2 });
   expect(parsed({ weights: [1] }).weights).toEqual({});
+});
+
+test("typeWeights: clamps, and drops unknown types and non-numbers", () => {
+  const typeWeights = { movie: 9, manga: 0, book: 1.2, podcast: 2, comic: "2" };
+  expect(parsed({ typeWeights }).typeWeights).toEqual({ movie: 4, manga: 0.2, book: 1.2 });
+  expect(parsed({ typeWeights: "movie" }).typeWeights).toEqual({});
 });
 
 test("exclude: keeps the first 500 ids, and drops long ones", () => {

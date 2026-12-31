@@ -196,6 +196,16 @@ describe("recommending", () => {
     expect((await call(event({ type: "book" }))).body.id).toBe("second");
   });
 
+  test("draws liked types more often", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.3);
+    const types = ["movie", "comic", "book"];
+    await call(event({ types }));
+    expect(tmdb.fetchPool).toHaveBeenCalledOnce();
+    await call(event({ types, typeWeights: { movie: 0.2, comic: 3 } }));
+    expect(tmdb.fetchPool).toHaveBeenCalledOnce();
+    expect(comics.fetchPool).toHaveBeenCalledOnce();
+  });
+
   test("tries a type from another source when the first fails", async () => {
     tmdb.fetchPool.mockRejectedValue(new HttpError(500));
     vi.spyOn(Math, "random").mockReturnValue(0); // movie first

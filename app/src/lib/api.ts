@@ -30,8 +30,10 @@ export interface Trailer {
 }
 
 export interface RecommendRequest {
-  /** Allowed types; the API picks one at random. */
+  /** Allowed types; the API picks one at random, liked ones more often. */
   types: MediaType[];
+  /** How much each type is liked, 0.2 to 4; 1 when absent. */
+  typeWeights: Partial<Record<MediaType, number>>;
   region: string;
   /** Only titles with at least one of these. Empty means any. */
   genres: string[];

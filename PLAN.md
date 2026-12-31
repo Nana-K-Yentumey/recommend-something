@@ -229,8 +229,13 @@ survive an app restart.
       bar too, but gave over half of all picks to the same 50 films. The method and
       its limits are in [api/eval/README.md](api/eval/README.md).
 
+- [x] Learn which types someone likes (`app/src/lib/type-weights.ts`). Before, all
+      six came up equally often, however often one was skipped. In a simulation,
+      someone who only likes movies and series went from 16 liked picks in 100
+      to 34.
+
 Done when: 30 taps in a row give no repeats, and results lean toward liked
-genres.
+types and genres.
 
 ## Phase 6: Release readiness
 

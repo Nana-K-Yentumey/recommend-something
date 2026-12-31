@@ -27,7 +27,8 @@ runs on Android as its own install. It isn't in the Play Store yet. [PLAN.md](PL
   buttons at the sides of the card. Open a title for its trailer and where to stream, rent, buy or
   read it.
 - **It learns, on your phone.** Saving a title, "Seen it" and "Not for me" change how
-  often its genres come up. Titles you've marked never come back.
+  often its genres come up, and types you keep skipping get rare. Titles you've marked
+  never come back.
 - **No setup.** The first tap gives a pick. You can also limit picks to some types,
   genres or the streaming services you have.
 - **No accounts, ads or tracking.** Your list, history and taste are kept on the
@@ -52,15 +53,15 @@ flowchart LR
         books["Open Library,<br>Google Books"]
         comics["Own list of<br>102 comics"]
     end
-    phone <-- "sends liked genres<br>and titles to skip,<br>gets one title" --> lambda
+    phone <-- "sends liked types, genres<br>and titles to skip,<br>gets one title" --> lambda
     lambda <--> sources
     style phone fill:none,stroke:#8b949e
     style lambda fill:none,stroke:#8b949e
     style sources fill:none,stroke:#8b949e
 ```
 
-The phone asks for one title, and says how much each genre is liked and which titles
-to leave out. The API gets cheap candidates first, draws one, and only then does the
+The phone asks for one title, and says how much each type and genre is liked and which
+titles to leave out. The API gets cheap candidates first, draws one, and only then does the
 slower lookups, for that one title. It keeps the API keys off the phone and stores
 nothing about who asked.
 
@@ -90,7 +91,8 @@ dislikes is capped, so a few of them can't make a genre disappear or take over.
 [A test on real ratings](api/eval/README.md) set how much the rating should count. In a
 replay of 1,013 people's film ratings, the picks they liked went from 72 to 77 in every
 100, with as many genres. The price is that the same films come up more often.
-([pick.ts](api/src/pick.ts), [genre-weights.ts](app/src/lib/genre-weights.ts))
+([pick.ts](api/src/pick.ts), [genre-weights.ts](app/src/lib/genre-weights.ts),
+[type-weights.ts](app/src/lib/type-weights.ts))
 
 ### Catching failures that AWS counts as successes
 

@@ -22,8 +22,8 @@ When the app fetches a pick, it sends:
 
 - the types, genres and streaming services you chose, and your region, so the
   pick fits them;
-- how strongly you seem to like each genre, worked out on your phone from what
-  you saved and marked;
+- how strongly you seem to like each genre and each type, worked out on your phone
+  from what you saved, marked and skipped;
 - the ids of up to 500 titles to leave out, so you don't get repeats.
 
 The server uses these to choose one title and doesn't store them. For each
