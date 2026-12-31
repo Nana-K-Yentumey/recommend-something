@@ -144,14 +144,14 @@ describe("requests", () => {
 
   test("free services, with ads or without, count as streaming and are listed once", async () => {
     const link = "https://www.themoviedb.org/movie/1/watch";
-    const tubi = { provider_name: "Tubi TV" };
+    const tubi = { provider_id: 73, provider_name: "Tubi TV" };
     fetchMock.mockResolvedValueOnce(
       new Response(JSON.stringify({ "watch/providers": { results: { US: { link, free: [tubi], ads: [tubi] } } } }))
     );
-    const item = { id: "tmdb:movie:1", type: "movie" } as MediaItem;
+    const item = { id: "tmdb:movie:1", type: "movie", title: "Heat" } as MediaItem;
     const { links } = (await tmdb.hydrate(item, "US", deadline()))!;
     expect(links.filter(({ kind }) => kind !== "info")).toEqual([
-      { label: "Tubi TV", url: link, kind: "stream" },
+      { label: "Tubi", url: "https://tubitv.com/search/Heat", kind: "stream" },
     ]);
   });
 
@@ -246,6 +246,30 @@ describe("requests", () => {
     expect(params(1).get("vote_average.gte")).toBe("6");
     expect(params(1).get("with_genres")).toBe("10752");
     expect(params(1).get("with_watch_providers")).toBe("8");
+  });
+
+  test("services: plans of one service are listed once, with the best known one's id", async () => {
+    const plan = (id: number, name: string, priority: number) => ({
+      provider_id: id,
+      provider_name: name,
+      logo_path: `/${id}.jpg`,
+      display_priorities: { CA: priority },
+    });
+    fetchMock.mockImplementation(async () =>
+      reply({
+        results: [
+          plan(175, "Netflix Kids", 40),
+          plan(8, "Netflix", 0),
+          plan(2303, "Paramount Plus Premium", 9),
+          plan(531, "Paramount Plus", 6),
+          plan(1796, "Netflix Standard with Ads", 3),
+        ],
+      })
+    );
+    expect((await fetchServices("CA", deadline())).map(({ id, name }) => [id, name])).toEqual([
+      [8, "Netflix"],
+      [531, "Paramount+"],
+    ]);
   });
 
   test("services: most prominent first, without shops and resold channels", async () => {

@@ -3,6 +3,7 @@ import { sourceNames, TMDB_TV_KEYWORDS, toCanonical, withGenre } from "../genres
 import { fetchJson } from "../http";
 import { pickName } from "../pick";
 import { youtubeTrailer } from "../trailers";
+import { offerOf, serviceLinks, type Provider } from "./services";
 import type { MediaItem, MediaLink, MediaType, PoolFilters, Source, Trailer } from "./types";
 
 const BASE = "https://api.themoviedb.org/3";
@@ -82,13 +83,9 @@ interface DiscoverResponse {
   total_pages: number;
 }
 
-interface ProviderListResponse {
-  results: {
-    provider_id: number;
-    provider_name: string;
-    logo_path: string;
-    display_priorities: Record<string, number>;
-  }[];
+interface ListedProvider extends Provider {
+  logo_path: string;
+  display_priorities: Record<string, number>;
 }
 
 export interface StreamingService {
@@ -97,17 +94,13 @@ export interface StreamingService {
   logoUrl: string;
 }
 
-interface ProviderEntry {
-  provider_name: string;
-}
-
 interface RegionProviders {
   link?: string;
-  flatrate?: ProviderEntry[];
-  free?: ProviderEntry[];
-  ads?: ProviderEntry[];
-  rent?: ProviderEntry[];
-  buy?: ProviderEntry[];
+  flatrate?: Provider[];
+  free?: Provider[];
+  ads?: Provider[];
+  rent?: Provider[];
+  buy?: Provider[];
 }
 
 export interface TmdbVideo {
@@ -353,18 +346,13 @@ async function hydrate(
   const links: MediaLink[] = [];
   const providers = details["watch/providers"]?.results?.[region];
   if (providers?.link) {
-    const { flatrate = [], free = [], ads = [] } = providers;
-    // A service can be listed as both free and free with ads.
-    const streams = new Map([...flatrate, ...free, ...ads].map((entry) => [entry.provider_name, entry]));
-    for (const [linkKind, entries] of [
-      ["stream", [...streams.values()]],
-      ["rent", providers.rent],
-      ["buy", providers.buy],
-    ] as const) {
-      for (const entry of entries ?? []) {
-        links.push({ label: entry.provider_name, url: providers.link, kind: linkKind });
-      }
-    }
+    const { link: tmdbPage, flatrate = [], free = [], ads = [], rent = [], buy = [] } = providers;
+    const context = { title: item.title, tmdbPage };
+    links.push(
+      ...serviceLinks("stream", [...flatrate, ...free, ...ads], context),
+      ...serviceLinks("rent", rent, context),
+      ...serviceLinks("buy", buy, context)
+    );
   }
   links.push({
     label: "View on TMDB",
@@ -387,34 +375,34 @@ const MAX_SERVICES = 24;
 // rent and sell, and cheaper tiers with ads.
 const NOT_A_SERVICE =
   /store$|^(amazon video|google play movies|youtube|fandango at home|rakuten tv|curzon home cinema)$|^justwatch|with ads$/i;
-// A service resold inside another one, such as "HBO Max Amazon Channel".
-const RESOLD = / (amazon|apple tv|roku premium) channel$/i;
 
 // Changes rarely, so a region is fetched once per warm Lambda.
 const serviceCache = new Map<string, Promise<StreamingService[]>>();
 
 async function loadServices(region: string, deadline: number): Promise<StreamingService[]> {
   const params = new URLSearchParams({ watch_region: region, language: "en-US" });
-  const { results } = await fetchJson<ProviderListResponse>(
+  const { results } = await fetchJson<{ results: ListedProvider[] }>(
     `${BASE}/watch/providers/movie?${params}`,
     authInit(),
     { deadline }
   );
-  // A service ranks as high as its best resold channel: TMDB puts HBO Max
-  // itself 157th in the US, but its Amazon channel 17th.
+  // Plans of one service become one, with the id of the best known. It ranks as high
+  // as any of them: TMDB puts HBO Max itself 157th in the US, but its Amazon channel 17th.
+  const rankOf = ({ display_priorities }: ListedProvider) =>
+    display_priorities[region] ?? Number.MAX_SAFE_INTEGER;
+  const services = new Map<string, StreamingService>();
   const ranks = new Map<string, number>();
-  for (const { provider_name, display_priorities } of results) {
-    const name = provider_name.trim().replace(RESOLD, "");
-    const rank = display_priorities[region] ?? Number.MAX_SAFE_INTEGER;
-    ranks.set(name, Math.min(rank, ranks.get(name) ?? rank));
-  }
-  return results
-    .map((provider) => ({
+  for (const provider of [...results].sort((a, b) => rankOf(a) - rankOf(b))) {
+    const { service: name, resoldIn } = offerOf(provider.provider_name);
+    if (!ranks.has(name)) ranks.set(name, rankOf(provider));
+    if (resoldIn || services.has(name) || NOT_A_SERVICE.test(provider.provider_name.trim())) continue;
+    services.set(name, {
       id: provider.provider_id,
-      name: provider.provider_name.trim(),
+      name,
       logoUrl: `${LOGO_BASE}${provider.logo_path}`,
-    }))
-    .filter(({ name }) => !NOT_A_SERVICE.test(name) && !RESOLD.test(name))
+    });
+  }
+  return [...services.values()]
     .sort((a, b) => ranks.get(a.name)! - ranks.get(b.name)!)
     .slice(0, MAX_SERVICES);
 }

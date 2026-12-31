@@ -34,7 +34,9 @@ curl -X POST "$API_URL/recommend" \
 }
 ```
 
-`MediaItem` in `api/src/sources/types.ts` describes each field of the answer.
+`MediaItem` in `api/src/sources/types.ts` describes each field of the answer. A link of
+kind `stream`, `rent` or `buy` names a service and opens its search for the title. For a
+service whose search page we don't know, it opens TMDB's page about where to watch it.
 
 ### Request fields
 
@@ -69,7 +71,8 @@ Every answer other than 200 is `{ "error": "<message>" }`.
 ## `GET /services`
 
 `GET /services?region=GB` lists up to 24 streaming services in a region, the best
-known first. Their ids are what `services` takes above.
+known first, with the plans of one service as a single entry. Their ids are what
+`services` takes above.
 
 ```json
 {

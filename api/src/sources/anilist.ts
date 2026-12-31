@@ -4,6 +4,7 @@ import { fetchJson, HttpError } from "../http";
 import { pickName } from "../pick";
 import { cleanText } from "../text";
 import { youtubeTrailer } from "../trailers";
+import { offerOf } from "./services";
 import type { MediaItem, MediaLink, MediaType, PoolFilters, Source } from "./types";
 
 const ENDPOINT = "https://graphql.anilist.co";
@@ -178,10 +179,11 @@ export function toItem(media: AniMedia, type: MediaType): MediaItem | null {
 
   const links: MediaLink[] = [];
   const seen = new Set<string>();
-  for (const link of media.externalLinks ?? []) {
-    if (link.type === "STREAMING" && link.url && !link.isDisabled && !seen.has(link.site)) {
-      seen.add(link.site);
-      links.push({ label: link.site, url: link.url, kind: "stream" });
+  for (const { site, url, type: linkType, isDisabled } of media.externalLinks ?? []) {
+    const { service } = offerOf(site);
+    if (linkType === "STREAMING" && url && !isDisabled && !seen.has(service)) {
+      seen.add(service);
+      links.push({ label: service, url, kind: "stream" });
     }
   }
   if (media.siteUrl) {

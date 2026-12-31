@@ -131,6 +131,7 @@ describe("toItem", () => {
         externalLinks: [
           { site: "Crunchyroll", url: "https://cr.example/1", type: "STREAMING", isDisabled: false },
           { site: "Crunchyroll", url: "https://cr.example/2", type: "STREAMING", isDisabled: false },
+          { site: "Disney Plus", url: "https://dp.example", type: "STREAMING", isDisabled: false },
           { site: "Netflix", url: "https://nf.example", type: "STREAMING", isDisabled: true },
           { site: "Twitter", url: "https://x.example", type: "SOCIAL", isDisabled: false },
         ],
@@ -139,6 +140,7 @@ describe("toItem", () => {
     )!;
     expect(item.links.filter((l) => l.kind === "stream")).toEqual([
       { label: "Crunchyroll", url: "https://cr.example/1", kind: "stream" },
+      { label: "Disney+", url: "https://dp.example", kind: "stream" },
     ]);
   });
 });
