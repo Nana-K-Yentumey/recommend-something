@@ -162,6 +162,7 @@ api/
       tmdb.ts                movies and series
       anilist.ts             anime and manga
       books.ts               books: Open Library, then Google Books
+      subjects.ts            Open Library's subjects to canonical genres
       comics.ts, comics.json our own list of comics
     *.test.ts, sources/*.test.ts
 app/

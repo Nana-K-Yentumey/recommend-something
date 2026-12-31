@@ -3,6 +3,7 @@ import { GENRES } from "../genres";
 import { fetchJson } from "../http";
 import { pickName } from "../pick";
 import { cleanText } from "../text";
+import { BOOK_GENRES, bookGenres } from "./subjects";
 import type { MediaItem, MediaType, PoolFilters, Source } from "./types";
 
 const OPEN_LIBRARY = "https://openlibrary.org";
@@ -24,8 +25,6 @@ const LOW_FLOOR = { minCount: 5, minRating: 7 };
 const meets = (floor: typeof FLOOR) => (item: MediaItem) =>
   item.popularity >= floor.minCount && (item.rating ?? 0) >= floor.minRating;
 
-const BOOK_GENRES = Object.keys(GENRES).filter((name) => GENRES[name]!.books.length > 0);
-
 export interface OpenLibraryDoc {
   key?: string;
   title?: string;
@@ -35,6 +34,7 @@ export interface OpenLibraryDoc {
   ratings_average?: number;
   ratings_count?: number;
   number_of_pages_median?: number;
+  subject?: string[];
 }
 
 interface OpenLibrarySearch<Doc> {
@@ -137,6 +137,10 @@ export function openLibraryItem(doc: OpenLibraryDoc, genre: string): MediaItem |
   const workId = doc.key?.match(/^\/works\/(OL\d+W)$/)?.[1];
   if (!workId || BLOCKED_WORKS.includes(workId)) return null;
   if (!doc.title || !isLatin(doc.title) || !doc.cover_i) return null;
+  // The search also finds books that barely touch the genre, such as a Harry
+  // Potter with one subject about humor among a hundred.
+  const genres = bookGenres(doc.subject ?? [], genre);
+  if (!genres.includes(genre)) return null;
   const author = doc.author_name?.find(isLatin);
   return {
     id: `${OPEN_LIBRARY_ID}${workId}`,
@@ -145,7 +149,7 @@ export function openLibraryItem(doc: OpenLibraryDoc, genre: string): MediaItem |
     year: doc.first_publish_year ?? null,
     synopsis: author ? `By ${author}.` : "",
     posterUrl: coverUrl(doc.cover_i),
-    genres: [genre],
+    genres,
     rating: doc.ratings_average ? outOfTen(doc.ratings_average) : null,
     popularity: doc.ratings_count ?? 0,
     length: pageCount(doc.number_of_pages_median),
@@ -222,7 +226,7 @@ async function openLibraryPool(
         // Not "editions": it makes this search 2 to 3 times slower. hydrate
         // asks for it for the one book that was picked.
         fields:
-          "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,number_of_pages_median",
+          "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,number_of_pages_median,subject",
       },
       OPEN_LIBRARY_POOL_MS,
       loadDeadline

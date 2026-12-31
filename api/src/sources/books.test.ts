@@ -20,6 +20,7 @@ const doc = (over: Partial<OpenLibraryDoc> = {}): OpenLibraryDoc => ({
   ratings_average: 4.31,
   ratings_count: 500,
   number_of_pages_median: 592,
+  subject: ["Science fiction", "Adventure stories", "Action & Adventure", "Western stories"],
   ...over,
 });
 
@@ -40,14 +41,15 @@ const volume = (over: Partial<GoogleVolume["volumeInfo"]> = {}): GoogleVolume =>
 
 describe("openLibraryItem", () => {
   test("builds an item with a 0-10 rating and a link back", () => {
-    expect(openLibraryItem(doc(), "Science Fiction")).toEqual({
+    const subject = ["Science fiction", "Fiction, science fiction, general", "Ecology", "Adventure stories"];
+    expect(openLibraryItem(doc({ subject }), "Science Fiction")).toEqual({
       id: "openlibrary:book:OL893415W",
       type: "book",
       title: "Dune",
       year: 1965,
       synopsis: "By Frank Herbert.",
       posterUrl: "https://covers.openlibrary.org/b/id/11481354-L.jpg",
-      genres: ["Science Fiction"],
+      genres: ["Science Fiction", "Adventure"],
       rating: 8.6,
       popularity: 500,
       length: "592 pages",
@@ -64,20 +66,27 @@ describe("openLibraryItem", () => {
   });
 
   test("drops works without a cover, a valid id or a Latin-script title", () => {
-    expect(openLibraryItem(doc({ cover_i: undefined }), "Drama")).toBeNull();
-    expect(openLibraryItem(doc({ key: "/works/../admin" }), "Drama")).toBeNull();
-    expect(openLibraryItem(doc({ title: "羊をめぐる冒険" }), "Drama")).toBeNull();
+    expect(openLibraryItem(doc({ cover_i: undefined }), "Adventure")).toBeNull();
+    expect(openLibraryItem(doc({ key: "/works/../admin" }), "Adventure")).toBeNull();
+    expect(openLibraryItem(doc({ title: "羊をめぐる冒険" }), "Adventure")).toBeNull();
   });
 
   test("drops works whose record is known to be mixed up", () => {
-    expect(openLibraryItem(doc({ key: "/works/OL17209694W" }), "Romance")).toBeNull();
+    expect(openLibraryItem(doc({ key: "/works/OL17209694W" }), "Adventure")).toBeNull();
+  });
+
+  test("drops works that have little to do with the genre", () => {
+    const subject = ["Fantasy", "Fantasy fiction", "Fiction, fantasy, general", "Fantasy & Magic", "Humor"];
+    expect(openLibraryItem(doc({ subject }), "Comedy")).toBeNull();
+    expect(openLibraryItem(doc({ subject }), "Fantasy")?.genres).toEqual(["Fantasy"]);
+    expect(openLibraryItem(doc({ subject: undefined }), "Fantasy")).toBeNull();
   });
 
   test("uses the first author name in Latin script", () => {
-    expect(openLibraryItem(doc({ author_name: ["村上春樹", "Haruki Murakami"] }), "Drama")?.synopsis).toBe(
-      "By Haruki Murakami."
-    );
-    expect(openLibraryItem(doc({ author_name: ["村上春樹"] }), "Drama")?.synopsis).toBe("");
+    const synopsisBy = (...author_name: string[]) =>
+      openLibraryItem(doc({ author_name }), "Adventure")!.synopsis;
+    expect(synopsisBy("村上春樹", "Haruki Murakami")).toBe("By Haruki Murakami.");
+    expect(synopsisBy("村上春樹")).toBe("");
   });
 });
 

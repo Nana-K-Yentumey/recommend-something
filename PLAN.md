@@ -102,6 +102,9 @@ Library's subject tags are unreliable.
 - [x] Skip film sequels. This plan used to say that TMDB doesn't tell which films
       are sequels, but it lists the films of each series. About 1 in 5 popular
       films was a later part.
+- [x] Give books their real genres, from their subjects on Open Library. A book
+      used to carry only the genre that was searched for, so saving a Harry
+      Potter labelled "Comedy" taught the app that someone likes comedy.
 - [x] Fix the lookup of a book's English edition, which never worked: the
       request left out a field Open Library needs, so some books had a foreign
       title.
