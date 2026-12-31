@@ -105,6 +105,8 @@ Library's subject tags are unreliable.
 - [x] Give books their real genres, from their subjects on Open Library. A book
       used to carry only the genre that was searched for, so saving a Harry
       Potter labelled "Comedy" taught the app that someone likes comedy.
+- [x] Skip later books of a series, where Open Library numbers them. In a
+      sample of 826 well-rated books, 158 were later parts.
 - [x] Fix the lookup of a book's English edition, which never worked: the
       request left out a field Open Library needs, so some books had a foreign
       title.

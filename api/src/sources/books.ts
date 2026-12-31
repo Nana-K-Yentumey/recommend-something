@@ -35,6 +35,7 @@ export interface OpenLibraryDoc {
   ratings_count?: number;
   number_of_pages_median?: number;
   subject?: string[];
+  series_position?: string[];
 }
 
 interface OpenLibrarySearch<Doc> {
@@ -130,6 +131,12 @@ export function looksForeign(title: string): boolean {
   return /[\u00C0-\u024F]/.test(title) || words.some((word) => COMMON_FOREIGN.has(word));
 }
 
+/** Whether a book comes after the first in its series. A set such as "1-3" doesn't. */
+export function isLaterPart(seriesPositions: string[] = []): boolean {
+  const places = seriesPositions.map((position) => parseFloat(position)).filter(Number.isFinite);
+  return places.length > 0 && places.every((place) => place > 1);
+}
+
 // Works whose record mixes up different books, so the title and cover are wrong.
 const BLOCKED_WORKS = ["OL17209694W"];
 
@@ -137,6 +144,7 @@ export function openLibraryItem(doc: OpenLibraryDoc, genre: string): MediaItem |
   const workId = doc.key?.match(/^\/works\/(OL\d+W)$/)?.[1];
   if (!workId || BLOCKED_WORKS.includes(workId)) return null;
   if (!doc.title || !isLatin(doc.title) || !doc.cover_i) return null;
+  if (isLaterPart(doc.series_position)) return null;
   // The search also finds books that barely touch the genre, such as a Harry
   // Potter with one subject about humor among a hundred.
   const genres = bookGenres(doc.subject ?? [], genre);
@@ -226,7 +234,7 @@ async function openLibraryPool(
         // Not "editions": it makes this search 2 to 3 times slower. hydrate
         // asks for it for the one book that was picked.
         fields:
-          "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,number_of_pages_median,subject",
+          "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,number_of_pages_median,subject,series_position",
       },
       OPEN_LIBRARY_POOL_MS,
       loadDeadline

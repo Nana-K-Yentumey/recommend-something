@@ -4,6 +4,7 @@ import {
   books,
   cleanDescription,
   googleItem,
+  isLaterPart,
   looksEnglish,
   looksForeign,
   openLibraryItem,
@@ -75,6 +76,11 @@ describe("openLibraryItem", () => {
     expect(openLibraryItem(doc({ key: "/works/OL17209694W" }), "Adventure")).toBeNull();
   });
 
+  test("drops later parts of a series", () => {
+    expect(openLibraryItem(doc({ series_position: ["2"] }), "Adventure")).toBeNull();
+    expect(openLibraryItem(doc({ series_position: ["1"] }), "Adventure")).not.toBeNull();
+  });
+
   test("drops works that have little to do with the genre", () => {
     const subject = ["Fantasy", "Fantasy fiction", "Fiction, fantasy, general", "Fantasy & Magic", "Humor"];
     expect(openLibraryItem(doc({ subject }), "Comedy")).toBeNull();
@@ -88,6 +94,17 @@ describe("openLibraryItem", () => {
     expect(synopsisBy("村上春樹", "Haruki Murakami")).toBe("By Haruki Murakami.");
     expect(synopsisBy("村上春樹")).toBe("");
   });
+});
+
+test("isLaterPart goes by a book's place in its series, if it has one", () => {
+  expect(isLaterPart(["2"])).toBe(true);
+  expect(isLaterPart(["4.5", "7"])).toBe(true);
+  // The first part, a set, a prequel, and the first part of another series too.
+  for (const positions of [["1"], ["1-3"], ["0.5"], ["3", "1"]]) {
+    expect(isLaterPart(positions), positions.join()).toBe(false);
+  }
+  expect(isLaterPart(undefined)).toBe(false);
+  expect(isLaterPart(["Book Two"])).toBe(false);
 });
 
 describe("googleItem", () => {

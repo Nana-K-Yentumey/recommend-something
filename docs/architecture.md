@@ -86,7 +86,9 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   film with an earlier part is passed over, unless it has at least 1.5 times the
   votes of every part before it. Those are the ones people watch on their own, such
   as The Dark Knight. About 1 in 5 popular films was a later part. Open Library
-  doesn't say in the calls we make.
+  numbers some of the books in a series, and only first ones are kept. That also
+  loses a few that stand on their own, such as Murder on the Orient Express, and
+  lets through later ones that have no number.
 
 ### Sources
 
