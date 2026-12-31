@@ -120,8 +120,19 @@ export interface TmdbVideo {
 interface DetailsResponse {
   runtime?: number | null;
   number_of_seasons?: number;
+  belongs_to_collection?: { id: number } | null;
   "watch/providers"?: { results?: Record<string, RegionProviders> };
   videos?: { results?: TmdbVideo[] };
+}
+
+export interface CollectionPart {
+  id: number;
+  release_date?: string;
+  vote_count: number;
+}
+
+interface CollectionResponse {
+  parts?: CollectionPart[];
 }
 
 function authInit(): RequestInit {
@@ -169,6 +180,23 @@ export function pickTrailer(videos: TmdbVideo[] | undefined): Trailer | null {
     }
   }
   return null;
+}
+
+// Some later films are watched on their own, such as The Dark Knight. They have at
+// least this many times the votes of any film before them, and real sequels don't.
+const STANDS_ALONE_VOTES = 1.5;
+
+/** Whether a film carries on from an earlier one in its series, so it is no place to start. */
+export function isSequel(filmId: number, series: CollectionPart[]): boolean {
+  const film = series.find((part) => part.id === filmId);
+  if (!film?.release_date) return false;
+  const { release_date: released, vote_count: votes } = film;
+  return series.some(
+    (part) =>
+      part.release_date &&
+      part.release_date < released &&
+      votes < part.vote_count * STANDS_ALONE_VOTES
+  );
 }
 
 /** Year from a TMDB date such as "1995-12-15", or null when it's missing or malformed. */
@@ -277,11 +305,26 @@ async function fetchPool(
   return [];
 }
 
+/** The films of a series. Empty if the lookup fails: a sequel is better than no pick. */
+async function filmSeries(collectionId: number, deadline: number): Promise<CollectionPart[]> {
+  try {
+    const { parts = [] } = await fetchJson<CollectionResponse>(
+      `${BASE}/collection/${collectionId}?language=en-US`,
+      authInit(),
+      { retries: 0, deadline }
+    );
+    return parts;
+  } catch (error) {
+    console.warn(`tmdb: collection ${collectionId} failed, not checking for a sequel`, error);
+    return [];
+  }
+}
+
 async function hydrate(
   item: MediaItem,
   region: string,
   deadline: number
-): Promise<MediaItem> {
+): Promise<MediaItem | null> {
   const kind = kindOf(item.type);
   const tmdbId = item.id.slice(item.id.lastIndexOf(":") + 1);
 
@@ -296,6 +339,11 @@ async function hydrate(
     );
   } catch (error) {
     console.warn(`tmdb: details for ${item.id} failed, returning it without links`, error);
+  }
+
+  const collectionId = details.belongs_to_collection?.id;
+  if (collectionId && isSequel(Number(tmdbId), await filmSeries(collectionId, deadline))) {
+    return null;
   }
 
   const links: MediaLink[] = [];

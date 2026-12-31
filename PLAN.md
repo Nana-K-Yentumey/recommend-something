@@ -97,7 +97,10 @@ Library's subject tags are unreliable.
       picks of every type on December 26, 2026. Repeat every release.
 - [x] Add `comic` to the app's types, as one of the quick ones.
 - [x] Skip sequels and later seasons of anime and manga: they are no place to
-      start. TMDB and Open Library don't say which titles are sequels.
+      start.
+- [x] Skip film sequels. This plan used to say that TMDB doesn't tell which films
+      are sequels, but it lists the films of each series. About 1 in 5 popular
+      films was a later part.
 - [x] Fix the lookup of a book's English edition, which never worked: the
       request left out a field Open Library needs, so some books had a foreign
       title.

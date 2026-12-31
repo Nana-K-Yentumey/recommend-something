@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { clearPools } from "../cache";
-import { fetchServices, formatLength, pickTrailer, tmdb, yearOf, type TmdbVideo } from "./tmdb";
+import {
+  fetchServices,
+  formatLength,
+  isSequel,
+  pickTrailer,
+  tmdb,
+  yearOf,
+  type TmdbVideo,
+} from "./tmdb";
 import type { MediaItem } from "./types";
 
 test("movie runtime as hours and minutes", () => {
@@ -47,6 +55,28 @@ test("trailer: ignores other sites, other video types and bad ids", () => {
   expect(pickTrailer([video({ key: "not-an-id" })])).toBeNull();
   expect(pickTrailer([])).toBeNull();
   expect(pickTrailer(undefined)).toBeNull();
+});
+
+// Votes from TMDB, rounded.
+const DARK_KNIGHT = [
+  { id: 272, release_date: "2005-06-10", vote_count: 22_000 },
+  { id: 155, release_date: "2008-07-16", vote_count: 35_000 },
+  { id: 49026, release_date: "2012-07-17", vote_count: 24_000 },
+];
+
+describe("isSequel", () => {
+  test("true for a later part, but not for the first or for one that stands on its own", () => {
+    expect(DARK_KNIGHT.filter(({ id }) => isSequel(id, DARK_KNIGHT))).toEqual([DARK_KNIGHT[2]]);
+  });
+
+  test("goes by release, not by the order of the list, and ignores parts without a date", () => {
+    const sequel = { id: 2, release_date: "2020-01-01", vote_count: 10 };
+    const first = { id: 1, release_date: "2010-01-01", vote_count: 10 };
+    expect(isSequel(2, [sequel, first])).toBe(true);
+    expect(isSequel(1, [sequel, first])).toBe(false);
+    expect(isSequel(2, [sequel, { ...first, release_date: "" }])).toBe(false);
+    expect(isSequel(3, [sequel, first])).toBe(false);
+  });
 });
 
 describe("requests", () => {
@@ -123,6 +153,27 @@ describe("requests", () => {
     expect(links.filter(({ kind }) => kind !== "info")).toEqual([
       { label: "Tubi TV", url: link, kind: "stream" },
     ]);
+  });
+
+  describe("a film in a series", () => {
+    const film = (id: number) => ({ id: `tmdb:movie:${id}`, type: "movie" }) as MediaItem;
+    const answer = (series: () => Response) =>
+      fetchMock.mockImplementation(async (url) =>
+        String(url).includes("/collection/263") ? series() : reply({ belongs_to_collection: { id: 263 } })
+      );
+
+    test("is refused when it is a sequel", async () => {
+      answer(() => reply({ parts: DARK_KNIGHT }));
+      expect(await tmdb.hydrate(film(49026), "US", deadline())).toBeNull();
+      expect(await tmdb.hydrate(film(155), "US", deadline())).toMatchObject({ id: "tmdb:movie:155" });
+    });
+
+    test("is kept when the series can't be looked up", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      answer(() => new Response("{}", { status: 500 }));
+      expect(await tmdb.hydrate(film(49026), "US", deadline())).not.toBeNull();
+      expect(console.warn).toHaveBeenCalledOnce();
+    });
   });
 
   test("leaves anime to AniList, but keeps other animation and Japanese live action", async () => {

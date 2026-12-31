@@ -21,8 +21,9 @@ const FALLBACK_MS = 2500;
 // The first type is cut off this much earlier still, because its timeout fires
 // a little late and must not use up the time the second needs.
 const TIMER_SLACK_MS = 250;
-// Titles to try when the source finds that a picked one is unusable.
-const MAX_PICKS = 3;
+// Titles to try when the source finds that a picked one is unusable. About a
+// third of the draws for a fantasy film land on a sequel.
+const MAX_PICKS = 5;
 
 const RETRY_MESSAGE = "Couldn't find one right now. Tap to retry.";
 

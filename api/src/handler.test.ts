@@ -184,13 +184,13 @@ describe("recommending", () => {
     ]);
   });
 
-  test("picks another title when one turns out to be unusable, at most twice", async () => {
-    books.fetchPool.mockResolvedValue(["a", "b", "c", "d"].map((id) => item({ id })));
+  test("picks another title when one turns out to be unusable, at most four times", async () => {
+    books.fetchPool.mockResolvedValue(["a", "b", "c", "d", "e", "f"].map((id) => item({ id })));
     books.hydrate.mockResolvedValue(null);
     expect((await call(event({ type: "book" }))).status).toBe(503);
     const tried = books.hydrate.mock.calls.map(([book]) => book.id);
-    expect(new Set(tried).size).toBe(3);
-    expect(tried).toHaveLength(3);
+    expect(new Set(tried).size).toBe(5);
+    expect(tried).toHaveLength(5);
 
     books.hydrate.mockResolvedValueOnce(null).mockResolvedValueOnce(item({ id: "second" }));
     expect((await call(event({ type: "book" }))).body.id).toBe("second");

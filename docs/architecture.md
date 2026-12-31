@@ -78,7 +78,10 @@ something fails. The API's fields and status codes are in [api.md](api.md).
 - **Canonical genres.** `api/src/genres.ts` maps one genre list to each
   source's own names, so the app can offer the same genres for every type.
 - **Sequels are skipped where the source says so.** AniList links a title to the
-  one before it. TMDB and Open Library don't in the calls we make.
+  one before it. TMDB lists the films of a series, so a film with an earlier part is
+  passed over, unless it has at least 1.5 times the votes of every part before it.
+  Those are the ones people watch on their own, such as The Dark Knight. About 1 in 5
+  popular films was a later part. Open Library doesn't say in the calls we make.
 
 ### Sources
 
@@ -132,8 +135,8 @@ The look of the app has its own page: [design/DIRECTION.md](../design/DIRECTION.
   `googleItem` (`books.ts`). Items without a poster or title are dropped, as are
   those without a synopsis (except from Open Library, whose descriptions come
   later) and AniList items with adult genres.
-- **Optional data degrades, it doesn't fail.** The TMDB details call and the Open
-  Library lookups for a picked book are optional: if they fail, the item is
+- **Optional data degrades, it doesn't fail.** The TMDB calls for a picked title and
+  the Open Library lookups for a picked book are optional: if they fail, the item is
   returned without that data, and the failure is logged as a warning.
 - **Upstream failures** are caught once, in `handler`, and logged to CloudWatch
   with the cause and its kind (`timeout`, `upstream <status>`, `error`). A search
