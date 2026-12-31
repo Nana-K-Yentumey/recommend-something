@@ -162,6 +162,9 @@ three round buttons: `details`, `trailer` (only when there is one) and
       `another` and `save` in the bottom row. Every button gives and springs back.
 - [x] Labels and headings start with a capital, like a sentence.
 - [x] Judge the side buttons and the press on the phone (December 30, 2026).
+- [x] Opening message: the first card shows a different one of ten at each start,
+      and none comes back before the others were shown.
+- [ ] Judge the opening messages on the phone.
 
 Done when: every screen uses the tokens and shared components, with no
 one-off colours or sizes left in screen files; the card renders correctly

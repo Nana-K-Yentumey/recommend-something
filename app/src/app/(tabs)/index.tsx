@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -17,6 +17,7 @@ import { openDetails } from "@/lib/current";
 import { feelChoice, feelNext } from "@/lib/haptics";
 import { setMark, useMark, type Mark } from "@/lib/history";
 import { typeLabel } from "@/lib/labels";
+import { OPENINGS, openingMessage } from "@/lib/opening";
 import { takePick, useReadyPicks } from "@/lib/ready-picks";
 import { toggleSaved, useSaved } from "@/lib/saved";
 import { isTasteSet, updateTaste, useTaste, type Mode } from "@/lib/taste";
@@ -27,6 +28,9 @@ const DOUBLE_TAP_MS = 400;
 
 // Narrower than this, at the chosen text size, the back button loses its word.
 const ROOMY_WIDTH = 360;
+
+// Below this window height, four lines of the opening message need smaller text.
+const TALL_ENOUGH = 620;
 
 const MODES: readonly Mode[] = ["anything", "watch", "read"];
 
@@ -50,12 +54,16 @@ export default function HomeScreen() {
   const [busy, setBusy] = useState(false);
   const [leavingTo, setLeavingTo] = useState<Side>("left");
   const [error, setError] = useState<string | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
+  useEffect(() => {
+    void openingMessage().then(setOpening);
+  }, []);
   const ready = useReadyPicks();
   const saved = useSaved();
   const taste = useTaste();
   const { item, previous } = dealt;
   const mark = useMark(item?.id ?? "");
-  const { fontScale } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
   const width = useColumnWidth();
   const isItemSaved = saved.some((entry) => entry.id === item?.id);
   const deck = useRef<DeckHandle>(null);
@@ -206,12 +214,18 @@ export default function HomeScreen() {
                 style={styles.prompt}
               >
                 <Text
-                  style={styles.promptTitle}
+                  // Unseen for the moment it takes to look up whose turn it is.
+                  style={[
+                    styles.promptTitle,
+                    // The web page is drawn ahead of time, before the height is known.
+                    opening !== null && height < TALL_ENOUGH && type.display,
+                    opening === null && styles.unseen,
+                  ]}
                   accessibilityRole="header"
                   // Already huge, and any bigger it doesn't fit a small phone.
                   maxFontSizeMultiplier={1}
                 >
-                  {"Bored? Here's one good thing."}
+                  {opening ?? OPENINGS[0]}
                 </Text>
                 <Text style={styles.promptHint} maxFontSizeMultiplier={MAX_FONT_SCALE}>
                   Something to watch or read, and where to find it.
@@ -251,6 +265,7 @@ const styles = StyleSheet.create({
   deck: { flex: 1, paddingHorizontal: space.sm, paddingBottom: space.sm },
   prompt: { flex: 1, justifyContent: "flex-end", gap: space.md, paddingBottom: space.lg },
   promptTitle: { ...type.display, fontSize: 56, lineHeight: 56, letterSpacing: -1.2, color: colors.text },
+  unseen: { opacity: 0 },
   promptHint: { ...type.body, color: colors.textSecondary },
   promptAction: { alignItems: "flex-end" },
   errorPlace: { position: "absolute", top: space.md, left: space.lg, right: space.lg },

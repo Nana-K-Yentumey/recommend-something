@@ -56,7 +56,8 @@ compared.
 ## Screens
 
 - **Home:** the chips `Anything`, `Watch` and `Read`, then the deck. Before the
-  first pick the front card is the prompt, and the whole card is the button. A
+  first pick the front card is the prompt, with one of ten short opening lines in
+  turn, a different one at each start (`app/src/lib/opening.ts`), and the whole card is the button. A
   back arrow returns to the pick before; it says `Undo` when that also takes back
   a mark or a save. An error is a message over the card,
   which stays.
