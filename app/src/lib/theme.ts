@@ -19,7 +19,7 @@ export const colors = {
   // they keep white text readable even over a white poster.
   scrim: "rgba(0, 0, 0, 0.5)",
   scrimBelow: "linear-gradient(180deg, rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, 0.5) 60%)",
-  // Over the moving posters behind the opening message, which stands at the bottom.
+  // The glass over the moving posters. Darkest at the bottom, behind the message.
   scrimOpening:
     "linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.62) 45%, rgba(0, 0, 0, 0.88) 85%)",
   // Behind labels at the top of the card, above the darker part.
