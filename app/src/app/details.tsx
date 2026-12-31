@@ -13,7 +13,7 @@ import { JUSTWATCH_CREDIT } from "@/lib/credits";
 import { findCurrent } from "@/lib/current";
 import { useHistory } from "@/lib/history";
 import { metaLine, typeLabel } from "@/lib/labels";
-import { openLink } from "@/lib/links";
+import { openLink, openService } from "@/lib/links";
 import { toggleSaved, useSaved } from "@/lib/saved";
 import { useTaste } from "@/lib/taste";
 import { colors, radius, size, space, type } from "@/lib/theme";
@@ -149,7 +149,7 @@ export default function DetailsScreen() {
               {group.links.map((link) => (
                 <Tappable
                   key={`${link.kind}:${link.label}`}
-                  onPress={() => openLink(link.url)}
+                  onPress={() => openService(link.url)}
                   accessibilityRole="link"
                   accessibilityLabel={`${group.title} on ${link.label}`}
                   style={styles.chip}

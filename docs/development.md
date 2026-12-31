@@ -200,7 +200,7 @@ app/
     lib/column.ts            the app's width in a wide browser window
     lib/covers.ts            how each cover is cached
     lib/current.ts           opens the details screen for a title
-    lib/links.ts             opens a web page in the in-app browser
+    lib/links.ts             opens pages on top of the app, and services outside it
     lib/labels.ts            type label (manhwa, manhua) and meta line
     lib/credits.ts           attribution text
     lib/drag-click.ts        ignores the click a browser adds after a drag

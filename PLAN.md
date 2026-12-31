@@ -148,6 +148,7 @@ three round buttons: `details`, `trailer` (only when there is one) and
 - [x] Service links open the service, looking for the title, instead of TMDB's
       page (`api/src/sources/services.ts`). Each service is listed once, not
       once for every plan and reseller.
+- [ ] Check on the phone that a tap on a service opens its app.
 - [x] Trailer: plays in YouTube's own player (embedded, not downloaded).
 - [x] Trailer picture on Android: the player had no height, so only the sound
       came through. Fixed and seen working on the phone on December 26, 2026.

@@ -1,6 +1,6 @@
 # Privacy policy
 
-Unbored, last updated December 31, 2026.
+Unbored, last updated January 1, 2027.
 
 There are no accounts, no ads and no analytics in this app, and nothing it
 sends says who you are.
@@ -45,7 +45,9 @@ doesn't store or log the address.
   of its visitors.
   [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
   applies. The phone app doesn't contact GitHub.
-- Links, such as "View on AniList", open that service's website.
+- Links open another website or app, and only when you tap them. A link to a
+  streaming service, such as Netflix, searches it for the title, so the title is part
+  of the address.
 
 Our server gets title information from TMDB, AniList, Open Library and Google
 Books. It sends them the type, genre, region and streaming services being
