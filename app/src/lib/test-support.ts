@@ -72,6 +72,7 @@ export function startApp() {
     saved: jest.requireActual<typeof import("@/lib/saved")>("@/lib/saved"),
     taste: jest.requireActual<typeof import("@/lib/taste")>("@/lib/taste"),
     history: jest.requireActual<typeof import("@/lib/history")>("@/lib/history"),
+    collage: jest.requireActual<typeof import("@/lib/collage")>("@/lib/collage"),
     opening: jest.requireActual<typeof import("@/lib/opening")>("@/lib/opening"),
     picks: jest.requireActual<typeof import("@/lib/ready-picks")>("@/lib/ready-picks"),
   };

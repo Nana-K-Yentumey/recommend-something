@@ -9,7 +9,8 @@ sends says who you are.
 
 The titles you save, your history, what you marked as seen or not for you,
 your taste (types, genres, streaming services and region), up to two picks
-that are fetched ahead of time, and which opening message you saw last. Uninstalling the app deletes all of it. The
+that are fetched ahead of time, and how many times the app was started, which is how
+the first card knows what to show next. Uninstalling the app deletes all of it. The
 taste tab can reset your taste and clear your history.
 
 In the [web demo](https://nana-k-yentumey.github.io/unbored/), all of this is kept

@@ -7,6 +7,7 @@ import { CardFrame } from "@/components/card-frame";
 import { Deck, type DeckHandle } from "@/components/deck";
 import { IconButton } from "@/components/icon-button";
 import { NextButton } from "@/components/next-button";
+import { PosterCollage } from "@/components/poster-collage";
 import { RecommendationCard } from "@/components/recommendation-card";
 import type { Side } from "@/components/side-buttons";
 import { TabRow } from "@/components/tab-row";
@@ -17,7 +18,7 @@ import { openDetails } from "@/lib/current";
 import { feelChoice, feelNext } from "@/lib/haptics";
 import { setMark, useMark, type Mark } from "@/lib/history";
 import { typeLabel } from "@/lib/labels";
-import { OPENINGS, openingMessage } from "@/lib/opening";
+import { currentOpening, OPENINGS, type Opening } from "@/lib/opening";
 import { takePick, useReadyPicks } from "@/lib/ready-picks";
 import { toggleSaved, useSaved } from "@/lib/saved";
 import { isTasteSet, updateTaste, useTaste, type Mode } from "@/lib/taste";
@@ -54,9 +55,9 @@ export default function HomeScreen() {
   const [busy, setBusy] = useState(false);
   const [leavingTo, setLeavingTo] = useState<Side>("left");
   const [error, setError] = useState<string | null>(null);
-  const [opening, setOpening] = useState<string | null>(null);
+  const [opening, setOpening] = useState<Opening | null>(null);
   useEffect(() => {
-    void openingMessage().then(setOpening);
+    void currentOpening().then(setOpening);
   }, []);
   const ready = useReadyPicks();
   const saved = useSaved();
@@ -205,7 +206,10 @@ export default function HomeScreen() {
           )}
           prompt={
             // Coloured by the pick on its way, without giving it away.
-            <CardFrame colouredBy={under[0]}>
+            <CardFrame
+              colouredBy={under[0]}
+              backdrop={opening && <PosterCollage scene={opening.scene} start={opening.start} />}
+            >
               <Pressable
                 onPress={skip}
                 disabled={busy}
@@ -225,7 +229,7 @@ export default function HomeScreen() {
                   // Already huge, and any bigger it doesn't fit a small phone.
                   maxFontSizeMultiplier={1}
                 >
-                  {opening ?? OPENINGS[0]}
+                  {opening?.message ?? OPENINGS[0]}
                 </Text>
                 <Text style={styles.promptHint} maxFontSizeMultiplier={MAX_FONT_SCALE}>
                   Something to watch or read, and where to find it.

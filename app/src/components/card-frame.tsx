@@ -12,9 +12,12 @@ const BACKDROP_BLUR = 60;
 /** A full-height card, coloured by a title's blurred poster if it is given one. */
 export function CardFrame({
   colouredBy,
+  backdrop,
   children,
 }: {
   colouredBy?: Pick<MediaItem, "id" | "posterUrl">;
+  /** Drawn over that colour, behind the content. */
+  backdrop?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -33,6 +36,7 @@ export function CardFrame({
           <View style={[StyleSheet.absoluteFill, styles.scrim]} />
         </>
       )}
+      {backdrop}
       <View style={styles.content}>{children}</View>
     </View>
   );
