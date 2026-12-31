@@ -1,6 +1,6 @@
 # Privacy policy
 
-Unbored, last updated December 29, 2026.
+Unbored, last updated December 31, 2026.
 
 There are no accounts, no ads and no analytics in this app, and nothing it
 sends says who you are.
@@ -8,8 +8,8 @@ sends says who you are.
 ## What stays on your phone
 
 The titles you save, your history, what you marked as seen or not for you,
-your taste (types, genres, streaming services and region) and up to two picks
-that are fetched ahead of time. Uninstalling the app deletes all of it. The
+your taste (types, genres, streaming services and region), up to two picks
+that are fetched ahead of time, and which opening message you saw last. Uninstalling the app deletes all of it. The
 taste tab can reset your taste and clear your history.
 
 In the [web demo](https://nana-k-yentumey.github.io/unbored/), all of this is kept
