@@ -164,7 +164,10 @@ three round buttons: `details`, `trailer` (only when there is one) and
 - [x] Judge the side buttons and the press on the phone (December 30, 2026).
 - [x] Opening message: the first card shows a different one of ten at each start,
       and none comes back before the others were shown.
-- [ ] Judge the opening messages on the phone.
+- [x] Moving posters behind the opening message, in two scenes that take turns:
+      blown onto the card by the wind, and columns sliding past each other. Both
+      pause off screen and stand still when the phone asks for less motion.
+- [ ] Judge the opening messages and the posters on the phone, also for speed.
 
 Done when: every screen uses the tokens and shared components, with no
 one-off colours or sizes left in screen files; the card renders correctly

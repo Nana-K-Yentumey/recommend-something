@@ -12,7 +12,7 @@ import { savedStore, toggleSaved } from "@/lib/saved";
 jest.mock("@react-native-async-storage/async-storage", () =>
   jest.requireActual("@react-native-async-storage/async-storage/jest/async-storage-mock")
 );
-jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
+jest.mock("expo-router", () => ({ router: { push: jest.fn() }, useIsFocused: () => true }));
 jest.mock("@/lib/haptics", () => ({ feelNext: jest.fn(), feelChoice: jest.fn() }));
 jest.mock("@/lib/ready-picks", () => ({ takePick: jest.fn(), useReadyPicks: () => [] }));
 

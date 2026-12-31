@@ -19,25 +19,42 @@ export const OPENINGS = [
 
 const NONE_YET = -1;
 
-/** The place in the list of the last one shown. */
-const lastShown = createStored<number>({
+/** What moves behind the message: posters blown in by the wind, or sliding columns. */
+export type Scene = "wind" | "columns";
+
+export interface Opening {
+  message: string;
+  scene: Scene;
+  /** Counts the starts of the app, from 0. */
+  start: number;
+}
+
+/** The number of the last start. */
+const lastStart = createStored<number>({
   key: "opening:v1",
   initial: NONE_YET,
   parse: (stored) =>
-    typeof stored === "number" && Number.isInteger(stored) && stored >= 0 ? stored : NONE_YET,
+    typeof stored === "number" && Number.isSafeInteger(stored) && stored >= 0 ? stored : NONE_YET,
 });
 
-async function next(): Promise<string> {
-  await lastShown.load();
+async function next(): Promise<Opening> {
+  await lastStart.load();
   // In turn rather than at random, so none comes back before the others were shown.
-  lastShown.update((last) => (last + 1) % OPENINGS.length);
-  return OPENINGS[lastShown.get()] ?? OPENINGS[0];
+  lastStart.update((last) => last + 1);
+  const start = lastStart.get();
+  const round = Math.floor(start / OPENINGS.length);
+  return {
+    message: OPENINGS[start % OPENINGS.length] ?? OPENINGS[0],
+    // The other way around each round, so a message isn't tied to one scene.
+    scene: (start + round) % 2 === 0 ? "wind" : "columns",
+    start,
+  };
 }
 
-let opening: Promise<string> | undefined;
+let opening: Promise<Opening> | undefined;
 
-/** The message for this start of the app, the same however often it is asked for. */
-export function openingMessage(): Promise<string> {
+/** What the first card shows at this start of the app, the same however often it is asked for. */
+export function currentOpening(): Promise<Opening> {
   opening ??= next();
   return opening;
 }

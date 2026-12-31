@@ -10,7 +10,7 @@ otherwise go to scrolling through everything.
 install, no account. Swipe with a mouse or a finger.
 
 <p align="center">
-  <img src="docs/images/demo.webp" width="32%" alt="Tapping for a pick, swiping left to skip The Cameraman, then swiping right to save Frankenstein">
+  <img src="docs/images/demo.webp" width="32%" alt="Posters blowing onto the opening card, tapping for a pick, swiping left to skip The Cameraman, then swiping right to save Frankenstein">
   <img src="docs/images/details.webp" width="32%" alt="The film Wings, with its synopsis and the services that stream it">
   <img src="docs/images/taste.webp" width="32%" alt="The taste screen, for choosing types, genres and streaming services">
 </p>
