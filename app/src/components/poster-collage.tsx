@@ -14,8 +14,12 @@ import { collagePosters } from "@/lib/collage";
 import type { Scene } from "@/lib/opening";
 import { colors, radius, space } from "@/lib/theme";
 
-// Softens the posters' own lettering, which would compete with the message.
-const BLUR = 2;
+// The card is a pane of frosted glass in front of the posters. The blur goes over
+// the whole scene at once, gaps and edges too, so it reads as the glass and not as
+// blurred posters. Android 11 and older can't do it, and show clear glass.
+const FROST = 4;
+// The scene reaches this far past the card, where the frost would fade out.
+const OVERSCAN = FROST * 3;
 const LANES = 3;
 // The lanes wait for this many posters, but no longer than this. The others
 // fade in when they are there.
@@ -32,7 +36,7 @@ interface Size {
 }
 
 /**
- * Posters moving behind the opening message, as wide and high as the card. Every
+ * Posters moving behind the opening card, seen through its frosted glass. Every
  * position follows from one clock, so stopping the clock stops all of it.
  */
 export function PosterCollage({ scene, start }: { scene: Scene; start: number }) {
@@ -66,12 +70,16 @@ export function PosterCollage({ scene, start }: { scene: Scene; start: number })
       pointerEvents="none"
       aria-hidden
       importantForAccessibility="no-hide-descendants"
-      onLayout={({ nativeEvent: { layout } }) =>
-        setSize({ width: layout.width, height: layout.height })
-      }
     >
-      {size && <Lanes scene={scene} posters={posters} card={size} clock={clock} />}
-      <View style={[StyleSheet.absoluteFill, styles.scrim]} />
+      <View
+        style={styles.scene}
+        onLayout={({ nativeEvent: { layout } }) =>
+          setSize({ width: layout.width, height: layout.height })
+        }
+      >
+        {size && <Lanes scene={scene} posters={posters} area={size} clock={clock} />}
+      </View>
+      <View style={[StyleSheet.absoluteFill, styles.glass]} />
     </View>
   );
 }
@@ -83,7 +91,6 @@ function Poster({ uri, size, onLoad }: { uri: string; size: Size; onLoad: () => 
       cachePolicy="memory-disk"
       style={[styles.poster, size]}
       contentFit="cover"
-      blurRadius={BLUR}
       transition={200}
       onLoad={onLoad}
       // A browser would drag the picture instead of the card.
@@ -102,12 +109,12 @@ const DRIFT = [11, 15, 9];
 function Lanes({
   scene,
   posters,
-  card,
+  area,
   clock,
 }: {
   scene: Scene;
   posters: string[];
-  card: Size;
+  area: Size;
   /** Milliseconds since the scene began, not counting the time it was off screen. */
   clock: SharedValue<number>;
 }) {
@@ -136,7 +143,7 @@ function Lanes({
           scene={scene}
           uris={posters.filter((_, index) => index % LANES === lane)}
           lane={lane}
-          card={card}
+          area={area}
           clock={clock}
           startedAt={startedAt}
           onLoad={countLoaded}
@@ -151,7 +158,7 @@ function Lane({
   scene,
   uris,
   lane,
-  card,
+  area,
   clock,
   startedAt,
   onLoad,
@@ -159,23 +166,23 @@ function Lane({
   scene: Scene;
   uris: string[];
   lane: number;
-  card: Size;
+  area: Size;
   clock: SharedValue<number>;
   startedAt: number | null;
   onLoad: (uri: string) => void;
 }) {
   const isStill = useReducedMotion();
   const isColumn = scene === "columns";
-  const across = ((isColumn ? card.width : card.height) - GAP * (LANES - 1)) / LANES;
+  const across = ((isColumn ? area.width : area.height) - GAP * (LANES - 1)) / LANES;
   const poster: Size = isColumn
     ? { width: across, height: across * 1.5 }
     : { width: across / 1.5, height: across };
   // Along the way it slides.
-  const cardLength = isColumn ? card.height : card.width;
+  const areaLength = isColumn ? area.height : area.width;
   const posterLength = isColumn ? poster.height : poster.width;
   const round = uris.length * (posterLength + GAP);
-  // Enough rounds to still cover the card after a whole one has slid past.
-  const rounds = Math.ceil(cardLength / round) + 1;
+  // Enough rounds to still cover the area after a whole one has slid past.
+  const rounds = Math.ceil(areaLength / round) + 1;
   // Down or to the right. The lanes beside it go the other way.
   const goesForward = lane % 2 === 1;
   const speed = DRIFT[lane % DRIFT.length]!;
@@ -187,7 +194,7 @@ function Lane({
     const drifted = ((clock.get() / 1000) * speed + lane * posterLength * 0.4) % round;
     // A lane comes in from the side that it moves away from.
     const place =
-      (goesForward ? drifted - round : -drifted) + left * (goesForward ? -1 : 1) * cardLength * 1.2;
+      (goesForward ? drifted - round : -drifted) + left * (goesForward ? -1 : 1) * areaLength * 1.2;
     return { transform: [isColumn ? { translateY: place } : { translateX: place }] };
   });
 
@@ -203,9 +210,22 @@ function Lane({
 }
 
 const styles = StyleSheet.create({
+  scene: {
+    position: "absolute",
+    top: -OVERSCAN,
+    right: -OVERSCAN,
+    bottom: -OVERSCAN,
+    left: -OVERSCAN,
+    filter: `blur(${FROST}px)`,
+  },
   poster: { borderRadius: radius.sm / 2 },
   lanes: { flex: 1, gap: GAP, overflow: "hidden" },
   lane: { gap: GAP },
   sideBySide: { flexDirection: "row" },
-  scrim: { backgroundImage: colors.scrimOpening },
+  glass: {
+    backgroundImage: colors.scrimOpening,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.glass,
+  },
 });
