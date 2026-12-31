@@ -81,23 +81,28 @@ interface Watched {
   title: string;
   /** Where to send people for a service without a search page. */
   tmdbPage: string;
+  /** Ids of the services someone has. */
+  chosen: number[];
 }
 
-/** One link for each service that has a title. */
+/** One link for each service that has a title, the chosen ones first. */
 export function serviceLinks(
   kind: Exclude<MediaLink["kind"], "info">,
   providers: Provider[],
-  { title, tmdbPage }: Watched
+  { title, tmdbPage, chosen }: Watched
 ): MediaLink[] {
-  const offers = providers.map((provider) => offerOf(provider.provider_name));
+  const offers = providers.map((provider) => ({
+    ...offerOf(provider.provider_name),
+    isChosen: chosen.includes(provider.provider_id),
+  }));
   const direct = new Set(offers.flatMap(({ service, resoldIn }) => (resoldIn ? [] : [service])));
-  const links = offers.map(({ service, resoldIn }) => {
+  const links = offers.map(({ service, resoldIn, isChosen }) => {
     // Resold services are worth a mention only when that is the one way to watch.
     const shop = direct.has(service) ? null : resoldIn;
     return {
       label: shop ? `${service} via ${shop}` : service,
       url: searchPage(shop ?? service, title) ?? tmdbPage,
-      rank: shop ? 1 : 0,
+      rank: isChosen ? 0 : shop ? 2 : 1,
     };
   });
   const inOrder = links.sort((a, b) => a.rank - b.rank);

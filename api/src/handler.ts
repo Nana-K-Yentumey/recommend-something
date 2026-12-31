@@ -63,7 +63,7 @@ async function recommendType(
   for (let attempt = 0; attempt < MAX_PICKS; attempt++) {
     const pick = pickItem(pool, weights, exclude, Math.random);
     if (!pick) break;
-    const item = await source.hydrate(pick, region, deadline);
+    const item = await source.hydrate(pick, region, deadline, services);
     if (item) return withSearchLink(item);
     exclude.add(pick.id);
   }

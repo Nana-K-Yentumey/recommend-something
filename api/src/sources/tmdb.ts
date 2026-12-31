@@ -320,7 +320,8 @@ async function filmSeries(collectionId: number, deadline: number): Promise<Colle
 async function hydrate(
   item: MediaItem,
   region: string,
-  deadline: number
+  deadline: number,
+  services: number[] = []
 ): Promise<MediaItem | null> {
   const kind = kindOf(item.type);
   const tmdbId = item.id.slice(item.id.lastIndexOf(":") + 1);
@@ -347,7 +348,7 @@ async function hydrate(
   const providers = details["watch/providers"]?.results?.[region];
   if (providers?.link) {
     const { link: tmdbPage, flatrate = [], free = [], ads = [], rent = [], buy = [] } = providers;
-    const context = { title: item.title, tmdbPage };
+    const context = { title: item.title, tmdbPage, chosen: services };
     links.push(
       ...serviceLinks("stream", [...flatrate, ...free, ...ads], context),
       ...serviceLinks("rent", rent, context),

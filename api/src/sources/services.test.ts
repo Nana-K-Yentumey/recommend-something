@@ -35,13 +35,14 @@ describe("offerOf", () => {
 
 describe("serviceLinks", () => {
   const tmdbPage = "https://www.themoviedb.org/movie/1/watch";
-  const links = (names: string[]) =>
+  const links = (names: string[], chosen: number[] = []) =>
     serviceLinks(
       "stream",
       names.map((provider_name, index) => ({ provider_id: index + 1, provider_name })),
-      { title: "Lock, Stock & Two", tmdbPage }
+      { title: "Lock, Stock & Two", tmdbPage, chosen }
     );
-  const labels = (names: string[]) => links(names).map(({ label }) => label);
+  const labels = (names: string[], chosen?: number[]) =>
+    links(names, chosen).map(({ label }) => label);
 
   test("open the service's search for the title, or TMDB's page if it has none", () => {
     expect(links(["Netflix", "Philo"])).toEqual([
@@ -64,5 +65,13 @@ describe("serviceLinks", () => {
     expect(direct!.label).toBe("Crave");
     expect(resold!.label).toBe("Starz via Prime Video");
     expect(resold!.url).toContain("primevideo.com");
+  });
+
+  test("the services someone has come first", () => {
+    expect(labels(["Prime Video", "Netflix", "Starz Amazon Channel"], [2, 3])).toEqual([
+      "Netflix",
+      "Starz via Prime Video",
+      "Prime Video",
+    ]);
   });
 });

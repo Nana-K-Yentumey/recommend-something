@@ -172,6 +172,12 @@ describe("recommending", () => {
     });
   });
 
+  test("tells the source which services to link first", async () => {
+    tmdb.fetchPool.mockResolvedValue([item({})]);
+    await call(event({ types: ["movie"], services: [8] }));
+    expect(tmdb.hydrate.mock.calls[0]![3]).toEqual([8]);
+  });
+
   test("adds a web search after the source's link when there's nowhere to watch it", async () => {
     tmdb.fetchPool.mockResolvedValue([item({ title: "Heat & Dust", links: [info] })]);
     expect((await call(event({ type: "movie" }))).body.links).toEqual([

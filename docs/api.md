@@ -49,7 +49,7 @@ service whose search page we don't know, it opens TMDB's page about where to wat
 | `genres` | canonical names from `api/src/genres.ts`; the pick has one of them, unless its type has no such genre | unknown names dropped |
 | `weights` | how much each genre is liked, 0.25 to 2, where 1 is neutral | unknown names dropped, numbers clamped |
 | `exclude` | ids of titles never to return | first 500 kept |
-| `services` | TMDB provider ids; movies and series must be on one of them in the region | others dropped, first 30 kept |
+| `services` | TMDB provider ids; movies and series must be on one of them in the region, and links to those come first | others dropped, first 30 kept |
 
 The type is the contract, so a bad value is rejected. The other fields only
 narrow the pick, so bad values are dropped instead of failing the request.

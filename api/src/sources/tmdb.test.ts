@@ -155,6 +155,20 @@ describe("requests", () => {
     ]);
   });
 
+  test("the services someone chose are linked first", async () => {
+    const flatrate = [
+      { provider_id: 9, provider_name: "Amazon Prime Video" },
+      { provider_id: 8, provider_name: "Netflix" },
+    ];
+    const US = { link: "https://www.themoviedb.org/movie/1/watch", flatrate };
+    fetchMock.mockImplementation(async () => reply({ "watch/providers": { results: { US } } }));
+    const item = { id: "tmdb:movie:1", type: "movie", title: "Heat" } as MediaItem;
+    const first = async (services?: number[]) =>
+      (await tmdb.hydrate(item, "US", deadline(), services))!.links[0]!.label;
+    expect(await first([8])).toBe("Netflix");
+    expect(await first()).toBe("Prime Video");
+  });
+
   describe("a film in a series", () => {
     const film = (id: number) => ({ id: `tmdb:movie:${id}`, type: "movie" }) as MediaItem;
     const answer = (series: () => Response) =>
