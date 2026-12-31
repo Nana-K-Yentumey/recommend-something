@@ -77,8 +77,9 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   then another of the chosen types, and then says so.
 - **Canonical genres.** `api/src/genres.ts` maps one genre list to each
   source's own names, so the app can offer the same genres for every type.
-- **Sequels are skipped where the source says so.** AniList links a title to the
-  one before it. TMDB lists the films of a series, so a film with an earlier part is
+- **Sequels are skipped where the source says so.** AniList links a title to its
+  prequel. It only counts when it was released first: Hunter x Hunter got one years
+  later, and is still the place to start. TMDB lists the films of a series, so a film with an earlier part is
   passed over, unless it has at least 1.5 times the votes of every part before it.
   Those are the ones people watch on their own, such as The Dark Knight. About 1 in 5
   popular films was a later part. Open Library doesn't say in the calls we make.

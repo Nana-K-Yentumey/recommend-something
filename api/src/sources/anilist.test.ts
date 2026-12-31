@@ -80,14 +80,44 @@ describe("toItem", () => {
     expect(toItem(media({ genres: ["Hentai"] }), "anime")).toBeNull();
   });
 
-  test("drops sequels, but not a series with an extra set before it", () => {
-    const after = (format: string) =>
-      media({ relations: { edges: [{ relationType: "PREQUEL", node: { type: "ANIME", format } }] } });
-    expect(toItem(after("TV"), "anime")).toBeNull();
-    expect(toItem(after("OVA"), "anime")).not.toBeNull();
+  describe("sequels", () => {
+    type Node = { type: string; format: string; popularity: number; startDate: { year: number; month: number } };
+    const related = (relationType: string, node: Partial<Node>) =>
+      media({
+        startDate: { year: 2013, month: 4 },
+        relations: {
+          edges: [
+            {
+              relationType,
+              node: { type: "ANIME", format: "TV", popularity: 1, startDate: { year: 2013, month: 4 }, ...node },
+            },
+          ],
+        },
+      });
 
-    const title = { romaji: null, english: "That Time I Got Reincarnated as a Slime Season 2" };
-    expect(toItem(media({ title }), "anime")).toBeNull();
+    test("are dropped when the title before them is older", () => {
+      expect(toItem(related("PREQUEL", {}), "anime")).toBeNull();
+      // Some seasons are only linked to the extra that came between.
+      expect(toItem(related("PREQUEL", { format: "OVA" }), "anime")).toBeNull();
+    });
+
+    test("are not titles whose prequel came later, was a trial chapter or is of another medium", () => {
+      const later = { startDate: { year: 2013, month: 5 } };
+      for (const node of [later, { format: "ONE_SHOT" }, { type: "MANGA" }]) {
+        expect(toItem(related("PREQUEL", node), "anime"), JSON.stringify(node)).not.toBeNull();
+      }
+    });
+
+    test("include side stories of something better known", () => {
+      expect(toItem(related("PARENT", { popularity: 900_001 }), "anime")).toBeNull();
+      expect(toItem(related("PARENT", { popularity: 100 }), "anime")).not.toBeNull();
+      expect(toItem(related("SIDE_STORY", { popularity: 900_001 }), "anime")).not.toBeNull();
+    });
+
+    test("are also known by their title", () => {
+      const title = { romaji: null, english: "That Time I Got Reincarnated as a Slime Season 2" };
+      expect(toItem(media({ title }), "anime")).toBeNull();
+    });
   });
 
   test("drops items without synopsis or cover", () => {
