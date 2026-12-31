@@ -187,6 +187,34 @@ describe("requests", () => {
     expect(pool.map((item) => item.id)).toEqual(["tmdb:series:2", "tmdb:series:3"]);
   });
 
+  test("titles that stream in the region come first, whatever their rating", async () => {
+    fetchMock.mockImplementation(async (url) =>
+      String(url).includes("watch_region")
+        ? reply({ results: [], total_pages: 0 })
+        : reply({ results: [result(1)], total_pages: 1 })
+    );
+    const pool = await tmdb.fetchPool("movie", ["War"], "GH", deadline(), filters);
+    expect(pool.map((item) => item.id)).toEqual(["tmdb:movie:1"]);
+    const searches = fetchMock.mock.calls.map((_, call) => [
+      params(call).get("watch_region"),
+      params(call).get("vote_average.gte"),
+    ]);
+    expect(searches).toEqual([
+      ["GH", "7"],
+      ["GH", "6"],
+      [null, "7"],
+    ]);
+    expect(params(0).get("with_watch_monetization_types")).toBe("flatrate|free|ads");
+  });
+
+  test("a title that streams nowhere is never offered to someone who chose services", async () => {
+    fetchMock.mockImplementation(async () => reply({ results: [], total_pages: 0 }));
+    expect(await tmdb.fetchPool("movie", [], "GH", deadline(), { ...filters, services: [8] })).toEqual([]);
+    for (const call of fetchMock.mock.calls.keys()) {
+      expect(params(call).get("with_watch_providers")).toBe("8");
+    }
+  });
+
   test("services limit titles to those in the region", async () => {
     await tmdb.fetchPool("movie", [], "GB", deadline(), { ...filters, services: [337, 8] });
     expect(params().get("with_watch_providers")).toBe("8|337");
@@ -194,14 +222,12 @@ describe("requests", () => {
     expect(params().get("with_watch_monetization_types")).toBe("flatrate|free|ads");
   });
 
-  test("regions share a pool unless services are chosen", async () => {
-    const services = [8];
+  test("each region has its own pool, since other titles stream there", async () => {
     await tmdb.fetchPool("movie", [], "GB", deadline(), filters);
     await tmdb.fetchPool("movie", [], "US", deadline(), filters);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    await tmdb.fetchPool("movie", [], "GB", deadline(), { ...filters, services });
-    await tmdb.fetchPool("movie", [], "US", deadline(), { ...filters, services });
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await tmdb.fetchPool("movie", [], "GB", deadline(), filters);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   test("lowers the rating floor, not the filters, when nothing is left", async () => {

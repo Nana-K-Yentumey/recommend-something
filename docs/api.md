@@ -43,7 +43,7 @@ curl -X POST "$API_URL/recommend" \
 | `types` | list of `movie`, `series`, `anime`, `manga`, `comic`, `book`; one is picked at random (default all) | 400 `Invalid type` |
 | `typeWeights` | how much each type is liked, 0.2 to 4, where 1 is neutral; liked ones are picked more often | unknown names dropped, numbers clamped |
 | `type` | one of those or `any`; from before `types`, which wins | 400 `Invalid type` |
-| `region` | two-letter country code, used for where-to-watch links | falls back to `US` |
+| `region` | two-letter country code; movies and series that stream there come first, and their links are for there | falls back to `US` |
 | `genres` | canonical names from `api/src/genres.ts`; the pick has one of them, unless its type has no such genre | unknown names dropped |
 | `weights` | how much each genre is liked, 0.25 to 2, where 1 is neutral | unknown names dropped, numbers clamped |
 | `exclude` | ids of titles never to return | first 500 kept |

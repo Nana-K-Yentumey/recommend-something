@@ -72,9 +72,15 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   to its genres, "seen it" adds 0.2, and "not for me" takes away 0.3. A weight
   stays between 0.25 and 2, so no genre disappears or takes over. Skipping
   changes no genre, because it doesn't say what was wrong with the title.
+- **Titles you can watch now come first.** Movies and series are searched among those
+  that stream in the region, with a subscription or free. Others come up only when
+  that leaves nothing. Before this, 15 of 30 picks for Ghana had nowhere to watch
+  them, and now none do. The price is that a film you could only rent hardly ever
+  comes up.
 - **Your choices are never dropped quietly.** When genres, services and hidden
-  titles leave nothing, the API tries another page, then lower rating floors,
-  then another of the chosen types, and then says so.
+  titles leave nothing, the API tries another page, then a lower rating floor,
+  then titles that don't stream (unless you chose services), then another of the
+  chosen types, and then says so.
 - **Canonical genres.** `api/src/genres.ts` maps one genre list to each
   source's own names, so the app can offer the same genres for every type. Open
   Library has free-form subjects instead, up to a hundred for one book, so

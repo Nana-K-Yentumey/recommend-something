@@ -11,8 +11,8 @@ const LOGO_BASE = "https://image.tmdb.org/t/p/w92";
 // Pool filters: well rated, with enough votes for the rating to mean something.
 // The second floor is for when the first leaves nothing.
 const FLOORS = [
-  { minAverage: "7", minVotes: "500" },
-  { minAverage: "6", minVotes: "100" },
+  { "vote_average.gte": "7", "vote_count.gte": "500" },
+  { "vote_average.gte": "6", "vote_count.gte": "100" },
 ];
 // Few series carry a genre's keyword, so they need fewer votes.
 const KEYWORD_MIN_VOTES = "100";
@@ -252,12 +252,14 @@ function genreParams(kind: TmdbKind, genre: string): Record<string, string> | nu
   };
 }
 
-function serviceParams(services: number[], region: string): Record<string, string> {
-  if (services.length === 0) return {};
+/** The /discover filters for titles that stream in a region, on certain services if given. */
+function streamingParams(services: number[], region: string): Record<string, string> {
   return {
-    with_watch_providers: [...services].sort((a, b) => a - b).join("|"),
     watch_region: region,
     with_watch_monetization_types: "flatrate|free|ads",
+    ...(services.length > 0 && {
+      with_watch_providers: [...services].sort((a, b) => a - b).join("|"),
+    }),
   };
 }
 
@@ -273,16 +275,18 @@ async function fetchPool(
   const supported = genres.filter((name) => genreParams(kind, name));
   const genre = pickName(supported, weights, Math.random);
 
-  for (const floor of FLOORS) {
+  // A title that streams nowhere is better than none, unless services were chosen.
+  const places = [streamingParams(services, region), ...(services.length > 0 ? [] : [{}])];
+  const searches = places.flatMap((place) => FLOORS.map((floor) => ({ ...floor, ...place })));
+
+  for (const search of searches) {
     const params = new URLSearchParams({
       sort_by: "popularity.desc",
-      "vote_average.gte": floor.minAverage,
-      "vote_count.gte": floor.minVotes,
       include_adult: "false",
       language: "en-US",
       ...(kind === "movie" && { without_keywords: BLOCKED_MOVIE_KEYWORDS }),
+      ...search,
       ...(genre && genreParams(kind, genre)),
-      ...serviceParams(services, region),
     });
     const loadPage = async (page: number, loadDeadline: number): Promise<LoadedPage> => {
       const list = await fetchJson<DiscoverResponse>(

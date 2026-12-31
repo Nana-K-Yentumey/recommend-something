@@ -198,6 +198,8 @@ and saved titles survive an app restart.
       complaint about similar apps. Needs `GET /services` in the API.
 - [x] Region: the phone's, changeable in the taste tab. The list of countries
       is in the app (`app/src/lib/regions.ts`), so no `GET /regions`.
+- [x] Movies and series that stream in the region come first, also without chosen
+      services. In smaller markets, half the picks had nowhere to watch them.
 - [x] Editing the taste drops ready picks that no longer fit.
 - [x] API accepts `types`; the app sends the taste with each request. The
       Lambda stays stateless; no accounts, no database.
@@ -226,9 +228,10 @@ survive an app restart.
 - [x] API picks at random, weighted by rating, genre weights and a little by
       popularity (`api/src/pick.ts`). Simpler than the ranked score first
       planned: there is too little feedback per person to tune one.
-- [x] When filtering leaves nothing: another page, then lower rating floors,
-      then another type. Chosen genres, services and hidden titles are never
-      dropped silently; the app says to choose fewer limits.
+- [x] When filtering leaves nothing: another page, then a lower rating floor,
+      then titles that don't stream, then another type. Chosen genres, services
+      and hidden titles are never dropped silently; the app says to choose fewer
+      limits.
 - [x] Tests for the scoring: excluded titles never return, a heavier genre wins
       more often, and the fallback runs.
 - [x] Test the picks on real film ratings (`npm run eval` in `api/`), against a
