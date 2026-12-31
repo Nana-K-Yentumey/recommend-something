@@ -165,7 +165,7 @@ three round buttons: `details`, `trailer` (only when there is one) and
 - [x] Opening message: the first card shows a different one of ten at each start,
       and none comes back before the others were shown.
 - [x] Moving posters behind the opening message, in two scenes that take turns:
-      blown onto the card by the wind, and columns sliding past each other. Both
+      columns sliding past each other, and rows doing the same. Both
       pause off screen and stand still when the phone asks for less motion.
 - [ ] Judge the opening messages and the posters on the phone, also for speed.
 

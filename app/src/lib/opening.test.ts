@@ -40,7 +40,7 @@ test("a message comes with the other scene the next time around", async () => {
   for (let start = 0; start < OPENINGS.length * 2; start++) scenes.push((await restart()).scene);
 
   const [first, second] = [scenes.slice(0, OPENINGS.length), scenes.slice(OPENINGS.length)];
-  expect(new Set(first)).toEqual(new Set(["wind", "columns"]));
+  expect(new Set(first)).toEqual(new Set(["columns", "rows"]));
   first.forEach((scene, index) => expect(second[index]).not.toBe(scene));
 });
 

@@ -19,8 +19,8 @@ export const OPENINGS = [
 
 const NONE_YET = -1;
 
-/** What moves behind the message: posters blown in by the wind, or sliding columns. */
-export type Scene = "wind" | "columns";
+/** What moves behind the message: columns or rows of posters, sliding past each other. */
+export type Scene = "columns" | "rows";
 
 export interface Opening {
   message: string;
@@ -46,7 +46,7 @@ async function next(): Promise<Opening> {
   return {
     message: OPENINGS[start % OPENINGS.length] ?? OPENINGS[0],
     // The other way around each round, so a message isn't tied to one scene.
-    scene: (start + round) % 2 === 0 ? "wind" : "columns",
+    scene: (start + round) % 2 === 0 ? "columns" : "rows",
     start,
   };
 }

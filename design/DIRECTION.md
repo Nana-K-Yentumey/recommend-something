@@ -46,9 +46,8 @@ compared.
   swipe starts there. It is off when the phone asks for less motion.
 - **Opening card:** fifteen well-known posters move behind the message, a little
   blurred and under a dark layer, so the text always comes first. Two scenes take
-  turns. In one the wind blows the posters in from far behind until they stick to
-  the card, and a gust now and then lifts them. In the other, three columns slide
-  into place and keep drifting past each other. A poster only appears once it has
+  turns: three columns, or three rows, slide into place and keep drifting past
+  each other. The middle one goes the other way. A poster only appears once it has
   loaded. It stops on other tabs, and stands still with reduced motion.
 - **Side buttons:** skip at the left side of the card and save at the right. A tap
   does what a swipe that way does, and sends the card off to that side. They stay
