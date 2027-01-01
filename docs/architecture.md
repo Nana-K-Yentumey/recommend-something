@@ -146,6 +146,14 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   take several times longer.
 - **A button for every swipe.** The buttons on the card do what the swipes do, so
   the app works with one hand and with a screen reader.
+- **The country comes from the phone's time zone.** What streams where depends on it.
+  Android's own answer is the country of the phone's language, so a phone set to
+  English (United States) was in the US wherever it was. The time zone needs no
+  permission, and phones set it by themselves. `app/src/lib/time-zones.ts` knows the
+  zones of the 139 countries with streaming information. For any other zone, the
+  language's country still counts. GPS was left out: a permission to see someone's
+  exact location is too much to ask for a country. Only the country's two letters are
+  sent, and another one can be chosen on the taste tab.
 - **The card only names a service that has the title in your country.** For movies and
   series, TMDB says which ones do, and a service you chose comes before the others.
   AniList knows that a service has an anime, but not in which countries, so those cards

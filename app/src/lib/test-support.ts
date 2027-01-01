@@ -16,7 +16,9 @@ export const storage = {
 };
 
 export const phone = {
-  region: "US",
+  /** The country of its language. */
+  region: "US" as string | null,
+  timeZone: "America/New_York" as string | null,
   appState: "active",
   appStateListeners: new Set<(state: string) => void>(),
 };
@@ -34,6 +36,7 @@ export function resetPhone() {
   storage.getItem.mockReset().mockImplementation(async (key) => disk.get(key) ?? null);
   storage.setItem.mockReset().mockImplementation(async (key, value) => void disk.set(key, value));
   phone.region = "US";
+  phone.timeZone = "America/New_York";
   phone.appState = "active";
   phone.appStateListeners.clear();
   fetchMock.mockReset();
@@ -53,6 +56,7 @@ export function startApp() {
   }));
   jest.doMock("expo-localization", () => ({
     getLocales: () => [{ regionCode: phone.region }],
+    getCalendars: () => [{ timeZone: phone.timeZone }],
   }));
   jest.doMock("expo-image", () => ({ Image: { prefetch: async () => true } }));
   jest.doMock("react-native", () => ({
