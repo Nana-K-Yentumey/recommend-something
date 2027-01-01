@@ -92,15 +92,26 @@ Resources:
     Condition: HasAlertEmail
     Properties:
       AlarmDescription: At least 5 requests failed within 15 minutes.
-      Namespace: AWS/Lambda
-      # Not Errors: the handler answers upstream failures itself, with a 503 or
-      # 504, and Lambda doesn't count those.
-      MetricName: Url5xxCount
-      Dimensions:
-        - Name: FunctionName
-          Value: !Ref RecommendFunction
-      Statistic: Sum
-      Period: 900
+      Metrics:
+        - Id: failed
+          ReturnData: false
+          MetricStat:
+            Metric:
+              Namespace: AWS/Lambda
+              # Not Errors: the handler answers upstream failures itself, with a 503
+              # or 504, and Lambda doesn't count those.
+              MetricName: Url5xxCount
+              Dimensions:
+                - Name: FunctionName
+                  Value: !Ref RecommendFunction
+            Stat: Sum
+            Period: 900
+        # Lambda reports failures, but never that there were none. Without these zeros,
+        # the alarm kept using the last failures it knew of and ended 30 minutes late.
+        - Id: failedOrZero
+          ReturnData: true
+          Label: Failed requests
+          Expression: FILL(failed, 0)
       EvaluationPeriods: 1
       Threshold: 5
       ComparisonOperator: GreaterThanOrEqualToThreshold

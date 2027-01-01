@@ -196,4 +196,6 @@ The look of the app has its own page: [design/DIRECTION.md](../design/DIRECTION.
   Function URL's 5xx responses instead of Lambda's own error count. The handler
   turns upstream failures into a 503 or 504 itself, and Lambda counts those runs
   as a success. Someone who has seen everything on the services they chose gets a
-  404, which doesn't count.
+  404, which doesn't count. Lambda never reports that there were no failures, so the
+  alarm fills in zeros. Without them it ended 30 minutes late, and a new problem in
+  that time sent no email.
