@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, MAX_FONT_SCALE, radius, space, type } from "@/lib/theme";
+import { colors, MAX_FONT_SCALE, radius, size, space, type } from "@/lib/theme";
 
 /** Small dark pill naming the kind of title, e.g. "Anime". */
 export function TypePill({ label }: { label: string }) {
@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.pill,
     borderRadius: radius.full,
     paddingVertical: space.sm,
-    paddingHorizontal: space.md,
+    paddingHorizontal: size.pillPadding,
   },
   text: { ...type.label, color: colors.text },
 });

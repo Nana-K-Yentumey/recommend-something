@@ -1,8 +1,9 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { interpolate, useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 
 import { Icon, type IconName } from "@/components/icon";
 import { PressSurface } from "@/components/press-surface";
+import { useRoom } from "@/lib/room";
 import { colors, MAX_FONT_SCALE, size, space, type } from "@/lib/theme";
 
 export type Side = "left" | "right";
@@ -10,9 +11,8 @@ export const signOf = (side: Side) => (side === "left" ? -1 : 1);
 
 // From here on the button fills in; full means that letting go does it.
 const FILL_FROM = 0.75;
-// With less height than this for the chosen text size, the title comes up to the
-// middle of the card.
-const ROOMY_HEIGHT = 720;
+// With less room than this, the title comes up to the middle of the card.
+const ROOM_AT_THE_MIDDLE = 640;
 
 /**
  * Skip at the left side of the deck and save at the right. They do what a swipe
@@ -35,8 +35,7 @@ export function SideButtons({
   waiting: Side | null;
   onPress: (side: Side) => void;
 }) {
-  const { height, fontScale } = useWindowDimensions();
-  const isTight = height / fontScale < ROOMY_HEIGHT;
+  const isTight = useRoom() < ROOM_AT_THE_MIDDLE;
   return (
     <View style={[styles.row, isTight && styles.rowTight]} pointerEvents="box-none">
       <SideButton
@@ -125,8 +124,8 @@ function SideButton({
 const styles = StyleSheet.create({
   row: {
     position: "absolute",
-    // Beside the poster, clear of the text below it.
-    top: "36%",
+    // Beside the poster, clear of the text below it even under a long title.
+    top: "30%",
     left: space.sm,
     right: space.sm,
     flexDirection: "row",

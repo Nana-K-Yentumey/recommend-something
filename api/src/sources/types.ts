@@ -57,8 +57,14 @@ export interface Source {
     filters: PoolFilters
   ): Promise<MediaItem[]>;
   /**
-   * Fills in length and links for the one item that was picked. Null means
-   * the title turned out to be unusable, so another should be picked.
+   * Fills in length and links for the one item that was picked. Links to the
+   * services someone chose come first. Null means the title turned out to be
+   * unusable, so another should be picked.
    */
-  hydrate(item: MediaItem, region: string, deadline: number): Promise<MediaItem | null>;
+  hydrate(
+    item: MediaItem,
+    region: string,
+    deadline: number,
+    services?: number[]
+  ): Promise<MediaItem | null>;
 }

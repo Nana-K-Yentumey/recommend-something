@@ -1,9 +1,10 @@
 import { cachedPool, type LoadedPage } from "../cache";
 import { ANILIST_BLOCKED, ANILIST_TAGS, sourceNames, toCanonical, withGenre } from "../genres";
 import { fetchJson, HttpError } from "../http";
-import { pickGenre } from "../pick";
+import { pickName } from "../pick";
 import { cleanText } from "../text";
 import { youtubeTrailer } from "../trailers";
+import { offerOf } from "./services";
 import type { MediaItem, MediaLink, MediaType, PoolFilters, Source } from "./types";
 
 const ENDPOINT = "https://graphql.anilist.co";
@@ -46,12 +47,27 @@ query ($page: Int, $perPage: Int, $type: MediaType, $genres: [String], $tags: [S
       countryOfOrigin
       trailer { id site }
       siteUrl
-      startDate { year }
+      startDate { year month }
       externalLinks { site url type isDisabled }
-      relations { edges { relationType(version: 2) node { type format } } }
+      relations { edges { relationType(version: 2) node { type format popularity startDate { year month } } } }
     }
   }
 }`;
+
+interface AniDate {
+  year: number | null;
+  month?: number | null;
+}
+
+interface AniRelation {
+  relationType: string | null;
+  node: {
+    type: string;
+    format: string | null;
+    popularity: number;
+    startDate: AniDate | null;
+  } | null;
+}
 
 export interface AniMedia {
   id: number;
@@ -69,13 +85,11 @@ export interface AniMedia {
   // site is "youtube" or "dailymotion"; only YouTube is played.
   trailer: { id: string | null; site: string | null } | null;
   siteUrl: string | null;
-  startDate: { year: number | null } | null;
+  startDate: AniDate | null;
   externalLinks:
     | { site: string; url: string | null; type: string | null; isDisabled: boolean | null }[]
     | null;
-  relations?: {
-    edges: { relationType: string | null; node: { type: string; format: string | null } | null }[];
-  } | null;
+  relations?: { edges: AniRelation[] } | null;
 }
 
 interface AniPage {
@@ -131,19 +145,27 @@ async function post(variables: Record<string, unknown>, deadline: number): Promi
   return page ?? {};
 }
 
+/** Months since year 0, to compare dates by. Null without a year. */
+function monthOf(date: AniDate | null): number | null {
+  return date?.year ? date.year * 12 + (date.month ?? 1) : null;
+}
+
 /**
- * Whether it carries on from an earlier title, so it is no place to start. An
- * extra such as an OVA that is set before a series doesn't make it a sequel.
+ * Whether it carries on from an earlier title, so it is no place to start.
+ * Goes by release: many a series got a prequel years later. A short trial
+ * chapter (ONE_SHOT) doesn't count, or One Piece would be left out.
  */
 function isSequel(media: AniMedia, type: MediaType): boolean {
-  // Some later seasons are only linked to the extra that came between.
   if (LATER_SEASON.test(media.title.english ?? media.title.romaji ?? "")) return true;
-  return (media.relations?.edges ?? []).some(
-    ({ relationType, node }) =>
-      relationType === "PREQUEL" &&
-      node?.type === aniType(type) &&
-      ["TV", "MOVIE", "MANGA"].includes(node.format ?? "")
-  );
+  const released = monthOf(media.startDate);
+  return (media.relations?.edges ?? []).some(({ relationType, node }) => {
+    if (node?.type !== aniType(type)) return false;
+    const relatedReleased = monthOf(node.startDate);
+    if (!released || !relatedReleased || relatedReleased > released) return false;
+    if (relationType === "PREQUEL") return node.format !== "ONE_SHOT";
+    // A film or side story of something better known.
+    return relationType === "PARENT" && node.popularity > media.popularity;
+  });
 }
 
 export function toItem(media: AniMedia, type: MediaType): MediaItem | null {
@@ -157,10 +179,11 @@ export function toItem(media: AniMedia, type: MediaType): MediaItem | null {
 
   const links: MediaLink[] = [];
   const seen = new Set<string>();
-  for (const link of media.externalLinks ?? []) {
-    if (link.type === "STREAMING" && link.url && !link.isDisabled && !seen.has(link.site)) {
-      seen.add(link.site);
-      links.push({ label: link.site, url: link.url, kind: "stream" });
+  for (const { site, url, type: linkType, isDisabled } of media.externalLinks ?? []) {
+    const { service } = offerOf(site);
+    if (linkType === "STREAMING" && url && !isDisabled && !seen.has(service)) {
+      seen.add(service);
+      links.push({ label: service, url, kind: "stream" });
     }
   }
   if (media.siteUrl) {
@@ -201,7 +224,7 @@ async function fetchPool(
 ): Promise<MediaItem[]> {
   // AniList's genre_in means ALL of the genres, but our contract is "any of",
   // so ask for one of them.
-  const genre = pickGenre(genres.filter(genreVariables), weights, Math.random);
+  const genre = pickName(genres.filter(genreVariables), weights, Math.random);
   const base = {
     perPage: PER_PAGE,
     type: aniType(type),

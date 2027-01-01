@@ -97,7 +97,16 @@ Library's subject tags are unreliable.
       picks of every type on December 26, 2026. Repeat every release.
 - [x] Add `comic` to the app's types, as one of the quick ones.
 - [x] Skip sequels and later seasons of anime and manga: they are no place to
-      start. TMDB and Open Library don't say which titles are sequels.
+      start. Now by release date, because a prequel made years later used to
+      hide Jujutsu Kaisen, Hunter x Hunter and Dragon Ball.
+- [x] Skip film sequels. This plan used to say that TMDB doesn't tell which films
+      are sequels, but it lists the films of each series. About 1 in 5 popular
+      films was a later part.
+- [x] Give books their real genres, from their subjects on Open Library. A book
+      used to carry only the genre that was searched for, so saving a Harry
+      Potter labelled "Comedy" taught the app that someone likes comedy.
+- [x] Skip later books of a series, where Open Library numbers them. In a
+      sample of 826 well-rated books, 158 were later parts.
 - [x] Fix the lookup of a book's English edition, which never worked: the
       request left out a field Open Library needs, so some books had a foreign
       title.
@@ -136,6 +145,14 @@ three round buttons: `details`, `trailer` (only when there is one) and
 - [x] Details screen: full synopsis, genres, rating, length, every link
       grouped by stream, rent, buy or read, the source link and its
       attribution.
+- [x] Service links open the service, looking for the title, instead of TMDB's
+      page (`api/src/sources/services.ts`). Each service is listed once, not
+      once for every plan and reseller.
+- [ ] Check on the phone that a tap on a service opens its app.
+- [x] The card says more: two lines of the synopsis, and the first service that
+      streams the title, which a tap opens. On small phones the synopsis makes way
+      for the poster.
+- [ ] Judge the new card on the phone.
 - [x] Trailer: plays in YouTube's own player (embedded, not downloaded).
 - [x] Trailer picture on Android: the player had no height, so only the sound
       came through. Fixed and seen working on the phone on December 26, 2026.
@@ -189,6 +206,8 @@ and saved titles survive an app restart.
       complaint about similar apps. Needs `GET /services` in the API.
 - [x] Region: the phone's, changeable in the taste tab. The list of countries
       is in the app (`app/src/lib/regions.ts`), so no `GET /regions`.
+- [x] Movies and series that stream in the region come first, also without chosen
+      services. In smaller markets, half the picks had nowhere to watch them.
 - [x] Editing the taste drops ready picks that no longer fit.
 - [x] API accepts `types`; the app sends the taste with each request. The
       Lambda stays stateless; no accounts, no database.
@@ -217,9 +236,10 @@ survive an app restart.
 - [x] API picks at random, weighted by rating, genre weights and a little by
       popularity (`api/src/pick.ts`). Simpler than the ranked score first
       planned: there is too little feedback per person to tune one.
-- [x] When filtering leaves nothing: another page, then lower rating floors,
-      then another type. Chosen genres, services and hidden titles are never
-      dropped silently; the app says to choose fewer limits.
+- [x] When filtering leaves nothing: another page, then a lower rating floor,
+      then titles that don't stream, then another type. Chosen genres, services
+      and hidden titles are never dropped silently; the app says to choose fewer
+      limits.
 - [x] Tests for the scoring: excluded titles never return, a heavier genre wins
       more often, and the fallback runs.
 - [x] Test the picks on real film ratings (`npm run eval` in `api/`), against a
@@ -229,8 +249,13 @@ survive an app restart.
       bar too, but gave over half of all picks to the same 50 films. The method and
       its limits are in [api/eval/README.md](api/eval/README.md).
 
+- [x] Learn which types someone likes (`app/src/lib/type-weights.ts`). Before, all
+      six came up equally often, however often one was skipped. In a simulation,
+      someone who only likes movies and series went from 16 liked picks in 100
+      to 34.
+
 Done when: 30 taps in a row give no repeats, and results lean toward liked
-genres.
+types and genres.
 
 ## Phase 6: Release readiness
 

@@ -24,7 +24,9 @@ npm run build       # esbuild bundle to dist/, same settings as sam build
 
 After changing how titles are scored, run `npm run eval`. It replays real film ratings
 through the scoring code in about a minute, and downloads 6 MB the first time.
-[api/eval/README.md](../api/eval/README.md) explains the test and its results.
+After changing how the app learns which types someone likes, run `npm run eval:types`,
+which takes a few seconds. [api/eval/README.md](../api/eval/README.md) explains both
+tests and their results.
 
 ### Deploy
 
@@ -135,19 +137,20 @@ api/
   vitest.config.ts           one setting, for the tests in eval/
   scripts/smoke.ts           live smoke test against the deployed API
   scripts/check-comics.ts    checks the comics list against Open Library
-  eval/                      the test of the picks on real film ratings
+  eval/                      offline tests of how titles and types are picked
     README.md, chart.svg     its question, method, results and limits
     run.ts                   the settings, the bar and the comparison
     movielens.ts             downloads the ratings and reads them
     methods.ts               the ways to pick that are compared
     replay.ts                replays one person, and measures the picks
+    types.ts                 learning types, on made-up people
     random.ts                seeded random numbers
     chart.ts                 draws chart.svg
     *.test.ts
   src/
     handler.ts               routing, fallback to another type, error boundary
     request.ts               request validation
-    pick.ts                  the weighted draw
+    pick.ts                  the weighted draws
     cache.ts                 candidate titles held for 10 minutes
     limiter.ts               requests per address
     http.ts                  fetchJson: deadline, timeout, one retry
@@ -159,6 +162,8 @@ api/
       tmdb.ts                movies and series
       anilist.ts             anime and manga
       books.ts               books: Open Library, then Google Books
+      subjects.ts            Open Library's subjects to canonical genres
+      services.ts            names and search pages of streaming services
       comics.ts, comics.json our own list of comics
     *.test.ts, sources/*.test.ts
 app/
@@ -190,11 +195,13 @@ app/
     lib/stored.ts            the store behind the next four
     lib/saved.ts, history.ts, taste.ts, ready-picks.ts
     lib/genre-weights.ts     how much each genre is liked, from saves and marks
+    lib/type-weights.ts      how much each type is liked, from the last 100 titles
     lib/regions.ts           countries with streaming information
     lib/column.ts            the app's width in a wide browser window
+    lib/room.ts              how much height the home screen has
     lib/covers.ts            how each cover is cached
     lib/current.ts           opens the details screen for a title
-    lib/links.ts             opens a web page in the in-app browser
+    lib/links.ts             opens pages on top of the app, and services outside it
     lib/labels.ts            type label (manhwa, manhua) and meta line
     lib/credits.ts           attribution text
     lib/drag-click.ts        ignores the click a browser adds after a drag

@@ -94,6 +94,32 @@ for series, anime and manga is a judgement: their ratings rest on many votes too
 The change is on the server, so every version of the app gets it, and the phone sends
 nothing new.
 
+## Learning types
+
+The replay has only films, so it says nothing about how often each of the six types
+should come up. The app learns that too ([type-weights.ts](../../app/src/lib/type-weights.ts)),
+and a simulation helped choose its numbers. It runs the app's real code on made-up
+people, for 100 picks each, a thousand times:
+
+| Someone who | Liked before | Liked now | Most shown type |
+|---|---|---|---|
+| Only likes movies and series | 16% | 34% | 44% |
+| Only likes manga | 10% | 34% | 53% |
+| Would rather watch than read | 21% | 28% | 35% |
+| Likes every type equally | 30% | 30% | 27% |
+| Likes every type equally, but rarely saves | 5% | 5% | 26% |
+
+"Liked" is the share of the last 50 picks. Before, every type had the same odds. The
+last two rows check that luck alone doesn't push the app towards one type: with equal
+odds, the most shown type had 21%.
+
+The numbers were chosen by comparing a few formulas on these people. One that compared
+plain shares of liked picks learned as fast, but gave 42% to a single type for the
+person who rarely saves.
+
+These people are invented, so this shows that the learning works as intended. It can't
+show how real tastes differ.
+
 ## Limits
 
 - **People rate films they chose to watch.** So even random picks do well, and the
@@ -114,12 +140,13 @@ nothing new.
 ```bash
 cd api
 npm ci
-npm run eval   # about a minute
+npm run eval         # the replay, about a minute
+npm run eval:types   # the simulation, a few seconds
 ```
 
-The first run downloads the ratings (6 MB) to `api/eval/data/`. Git ignores that
-folder, because the licence doesn't allow passing the data on. Each run prints the
-results and redraws the chart.
+The first run of the replay downloads the ratings (6 MB) to `api/eval/data/`. Git ignores that
+folder, because the licence doesn't allow passing the data on. Each run of it prints
+the results and redraws the chart.
 
 ## Credit
 

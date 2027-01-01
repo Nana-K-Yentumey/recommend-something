@@ -13,6 +13,7 @@ export const colors = {
   glassPressed: "rgba(255, 255, 255, 0.28)",
   // The "Pick one" button, and whatever is switched on.
   action: "#f2f0ea",
+  actionPressed: "#d8d5cb",
   actionText: "#111",
   // Two layers over the blurred poster. The second only darkens the lower part,
   // where the text is, so the poster's colour survives further up. Together
@@ -70,6 +71,8 @@ export const MAX_FONT_SCALE = 1.35;
 
 export const size = {
   roundButton: 56,
+  // At the sides of a pill. Three of them share a line on a narrow phone.
+  pillPadding: 12,
   nextButton: 76,
   // The smallest comfortable touch target on Android.
   touch: 48,

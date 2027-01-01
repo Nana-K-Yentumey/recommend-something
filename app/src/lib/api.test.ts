@@ -12,6 +12,7 @@ import type { RecommendRequest } from "@/lib/api";
 
 const REQUEST: RecommendRequest = {
   types: ["comic"],
+  typeWeights: { comic: 1.5 },
   region: "GB",
   genres: ["Drama"],
   weights: { Drama: 1.2 },

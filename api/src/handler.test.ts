@@ -172,6 +172,12 @@ describe("recommending", () => {
     });
   });
 
+  test("tells the source which services to link first", async () => {
+    tmdb.fetchPool.mockResolvedValue([item({})]);
+    await call(event({ types: ["movie"], services: [8] }));
+    expect(tmdb.hydrate.mock.calls[0]![3]).toEqual([8]);
+  });
+
   test("adds a web search after the source's link when there's nowhere to watch it", async () => {
     tmdb.fetchPool.mockResolvedValue([item({ title: "Heat & Dust", links: [info] })]);
     expect((await call(event({ type: "movie" }))).body.links).toEqual([
@@ -184,16 +190,26 @@ describe("recommending", () => {
     ]);
   });
 
-  test("picks another title when one turns out to be unusable, at most twice", async () => {
-    books.fetchPool.mockResolvedValue(["a", "b", "c", "d"].map((id) => item({ id })));
+  test("picks another title when one turns out to be unusable, at most four times", async () => {
+    books.fetchPool.mockResolvedValue(["a", "b", "c", "d", "e", "f"].map((id) => item({ id })));
     books.hydrate.mockResolvedValue(null);
     expect((await call(event({ type: "book" }))).status).toBe(503);
     const tried = books.hydrate.mock.calls.map(([book]) => book.id);
-    expect(new Set(tried).size).toBe(3);
-    expect(tried).toHaveLength(3);
+    expect(new Set(tried).size).toBe(5);
+    expect(tried).toHaveLength(5);
 
     books.hydrate.mockResolvedValueOnce(null).mockResolvedValueOnce(item({ id: "second" }));
     expect((await call(event({ type: "book" }))).body.id).toBe("second");
+  });
+
+  test("draws liked types more often", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.3);
+    const types = ["movie", "comic", "book"];
+    await call(event({ types }));
+    expect(tmdb.fetchPool).toHaveBeenCalledOnce();
+    await call(event({ types, typeWeights: { movie: 0.2, comic: 3 } }));
+    expect(tmdb.fetchPool).toHaveBeenCalledOnce();
+    expect(comics.fetchPool).toHaveBeenCalledOnce();
   });
 
   test("tries a type from another source when the first fails", async () => {

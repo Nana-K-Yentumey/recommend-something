@@ -16,6 +16,7 @@ import { marksStore, recordShown, shownStore, type Marks } from "@/lib/history";
 import { savedStore } from "@/lib/saved";
 import { createStored, useStored } from "@/lib/stored";
 import { activeRegion, allowedTypes, tasteStore, type Taste } from "@/lib/taste";
+import { typeWeights, variedTypes } from "@/lib/type-weights";
 
 // Picks are fetched before they are asked for, so a tap shows one at once.
 // Two hides a slow book unless someone taps every couple of seconds. More
@@ -33,10 +34,6 @@ const TASTE_SETTLE_MS = 800;
 
 // How many titles to ask for before giving up on getting one that is new.
 const MAX_ATTEMPTS = 3;
-
-// With fewer types than this, leaving one out would leave the API no other
-// type to turn to when a source is down.
-const MIN_TYPES_TO_VARY = 3;
 
 // The API keeps only the first 500.
 const MAX_EXCLUDED = 500;
@@ -68,12 +65,6 @@ function quickTypes(taste: Taste): MediaType[] {
   const allowed = allowedTypes(taste);
   const quick = allowed.filter((type) => type !== "book");
   return quick.length > 0 ? quick : allowed;
-}
-
-/** The types without that of the pick it will follow, so two in a row differ. */
-function variedTypes(types: MediaType[], before: MediaItem): MediaType[] {
-  if (types.length < MIN_TYPES_TO_VARY) return types;
-  return types.filter((type) => type !== before.type);
 }
 
 function isFresh(pick: ReadyPick): boolean {
@@ -148,10 +139,25 @@ function excludedIds(): string[] {
   return [...new Set([...marked, ...ready, ...shown])].slice(0, MAX_EXCLUDED);
 }
 
+/** How much each type is liked, going by which of the last titles were saved or seen. */
+function likedTypes(): RecommendRequest["typeWeights"] {
+  const marks = marksStore.get();
+  const saved = new Set(savedStore.get().map((item) => item.id));
+  // The one on screen is still being decided on.
+  const decided = shownStore.get().filter(({ item }) => item.id !== onScreenId);
+  return typeWeights(
+    decided.map(({ item: { id, type } }) => ({
+      type,
+      isLiked: saved.has(id) || marks[id]?.mark === "seen",
+    }))
+  );
+}
+
 function buildRequest(types: MediaType[]): RecommendRequest {
   const taste = tasteStore.get();
   return {
     types,
+    typeWeights: likedTypes(),
     region: activeRegion(taste),
     genres: taste.genres,
     weights: genreWeights(marksStore.get(), savedStore.get()),
@@ -213,7 +219,9 @@ async function refill() {
       const [inFlight] = loads;
       const taste = tasteStore.get();
       const last = usablePicks().at(-1);
-      const types = last ? variedTypes(allowedTypes(taste), last.item) : quickTypes(taste);
+      const types = last
+        ? variedTypes(allowedTypes(taste), last.item.type, likedTypes())
+        : quickTypes(taste);
       await (inFlight ?? startLoad(types)).done;
       failures = 0;
     }

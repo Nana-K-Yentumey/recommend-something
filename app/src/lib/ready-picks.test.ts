@@ -156,6 +156,7 @@ describe("a tap with nothing ready", () => {
 
     expect(sentRequests()[0]).toEqual({
       types: ["movie", "series", "anime"],
+      typeWeights: {},
       region: "US",
       genres: ["Horror"],
       weights: { Comedy: 1.2, Music: 1.3 },
@@ -227,6 +228,41 @@ describe("requests", () => {
       ["movie", "series", "anime", "manga", "comic"],
       ["series", "anime", "manga", "comic", "book"],
     ]);
+  });
+
+  test("say which types were liked, leaving out the title still on screen", async () => {
+    const { picks, history, saved } = startApp();
+    for (const id of ["m1", "m2", "m3", "m4"]) history.recordShown(title(id));
+    for (const id of ["c1", "c2", "c3", "c4"]) history.recordShown(title(id, { type: "comic" }));
+    saved.toggleSaved(title("m1"));
+    history.setMark(title("m2"), "seen");
+    history.setMark(title("c1", { type: "comic" }), "hidden");
+
+    await picks.takePick(); // t1, a movie
+    await settle();
+
+    // One like expected of each: (2 + 2) / (1 + 2) and (0 + 2) / (1 + 2), squared.
+    const typeWeights = { movie: 1.78, comic: 0.44 };
+    expect(sentRequests().map((request) => request.typeWeights)).toEqual([
+      typeWeights,
+      typeWeights,
+      typeWeights,
+    ]);
+  });
+
+  test("may repeat a type that is a clear favourite", async () => {
+    const { history, saved } = startApp();
+    for (let index = 0; index < 6; index++) {
+      const movie = title(`m${index}`);
+      history.recordShown(movie);
+      saved.toggleSaved(movie);
+      history.recordShown(title(`c${index}`, { type: "comic" }));
+    }
+    await settle();
+
+    await startWithDeck();
+
+    expect(sentRequests()[1]?.types).toContain("movie");
   });
 
   test("may repeat a type when only two are allowed", async () => {

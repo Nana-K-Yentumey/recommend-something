@@ -11,12 +11,14 @@ const MAX_GENRES = 24;
 const MAX_EXCLUDED = 500;
 const MAX_ID_LENGTH = 80;
 const MAX_SERVICES = 30;
-const MIN_WEIGHT = 0.25;
-const MAX_WEIGHT = 2;
+// How far liking can move the odds.
+const GENRE_WEIGHTS = { min: 0.25, max: 2 };
+const TYPE_WEIGHTS = { min: 0.2, max: 4 };
 
 export interface RecommendRequest {
   /** At least one, no duplicates. */
   types: MediaType[];
+  typeWeights: Record<string, number>;
   region: string;
   genres: string[];
   weights: Record<string, number>;
@@ -54,12 +56,17 @@ function parseTypes(types: unknown, type: unknown): MediaType[] | null {
   return isMediaType(type) ? [type] : null;
 }
 
-function parseWeights(weights: unknown): Record<string, number> {
+/** Weights by name, held within the limits. Unknown names and non-numbers are dropped. */
+function parseWeights(
+  weights: unknown,
+  isKnown: (name: string) => boolean,
+  { min, max }: { min: number; max: number }
+): Record<string, number> {
   if (typeof weights !== "object" || weights === null) return {};
   return Object.fromEntries(
     Object.entries(weights)
-      .filter(([genre, weight]) => isCanonicalGenre(genre) && Number.isFinite(weight))
-      .map(([genre, weight]) => [genre, Math.min(MAX_WEIGHT, Math.max(MIN_WEIGHT, weight))])
+      .filter(([name, weight]) => isKnown(name) && Number.isFinite(weight))
+      .map(([name, weight]) => [name, Math.min(max, Math.max(min, weight))])
   );
 }
 
@@ -89,9 +96,10 @@ export function parseRequest(
   if (!types) return { status: 400, error: "Invalid type" };
   return {
     types,
+    typeWeights: parseWeights(fields.typeWeights, isMediaType, TYPE_WEIGHTS),
     region: parseRegion(fields.region),
     genres: [...new Set(listOf(fields.genres).filter(isCanonicalGenre))].slice(0, MAX_GENRES),
-    weights: parseWeights(fields.weights),
+    weights: parseWeights(fields.weights, isCanonicalGenre, GENRE_WEIGHTS),
     exclude: new Set(
       listOf(fields.exclude)
         .slice(0, MAX_EXCLUDED)

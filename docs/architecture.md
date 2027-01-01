@@ -8,10 +8,10 @@ something fails. The API's fields and status codes are in [api.md](api.md).
 
 1. **The phone asks early.** `app/src/lib/ready-picks.ts` keeps two picks ready.
    When one is used, it asks for another. It sends the types, genres, region and
-   services to pick from, how much each genre is liked, and up to 500 ids of
-   titles to leave out.
+   services to pick from, how much each type and genre is liked, and up to 500
+   ids of titles to leave out.
 2. **The Lambda checks the request** (`api/src/request.ts`) and picks one of the
-   types at random.
+   types at random, liked ones more often.
 3. **It gets candidates.** That type's source returns well-rated titles from a
    search (`fetchPool`), or from memory if the same search ran in the last 10
    minutes.
@@ -61,17 +61,40 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   anime and manga, so a title rated 8.5 is 10 times as likely to come up as one
   rated 7. [A test on real film ratings](../api/eval/README.md) chose it. Books and
   comics use 2, because some of their ratings come from only a few people.
+- **Types follow what you save.** Over the last 100 titles, each type's saves and
+  "Seen it" marks are compared with what it would have if all types were liked
+  equally. A type's odds grow with the square of that, and stay between 0.2 and 4
+  times normal, so none disappears. Here a skip counts: skip every manga and
+  manga get rare. [A simulation](../api/eval/README.md#learning-types) chose the
+  numbers. Two picks in a row are of different types, unless one is a clear
+  favourite.
 - **Genre weights with limits.** Every genre starts at 1. Saving a title adds 0.3
   to its genres, "seen it" adds 0.2, and "not for me" takes away 0.3. A weight
   stays between 0.25 and 2, so no genre disappears or takes over. Skipping
-  changes nothing, because it says little about the title.
+  changes no genre, because it doesn't say what was wrong with the title.
+- **Titles you can watch now come first.** Movies and series are searched among those
+  that stream in the region, with a subscription or free. Others come up only when
+  that leaves nothing. Before this, 15 of 30 picks for Ghana had nowhere to watch
+  them, and now none do. The price is that a film you could only rent hardly ever
+  comes up.
 - **Your choices are never dropped quietly.** When genres, services and hidden
-  titles leave nothing, the API tries another page, then lower rating floors,
-  then another of the chosen types, and then says so.
+  titles leave nothing, the API tries another page, then a lower rating floor,
+  then titles that don't stream (unless you chose services), then another of the
+  chosen types, and then says so.
 - **Canonical genres.** `api/src/genres.ts` maps one genre list to each
-  source's own names, so the app can offer the same genres for every type.
-- **Sequels are skipped where the source says so.** AniList links a title to the
-  one before it. TMDB and Open Library don't in the calls we make.
+  source's own names, so the app can offer the same genres for every type. Open
+  Library has free-form subjects instead, up to a hundred for one book, so
+  `api/src/sources/subjects.ts` counts which genres they name and keeps the top
+  three. A book is passed over when the genre searched for isn't among them.
+- **Sequels are skipped where the source says so.** AniList links a title to its
+  prequel. It only counts when it was released first: Hunter x Hunter got one years
+  later, and is still the place to start. TMDB lists the films of a series, so a
+  film with an earlier part is passed over, unless it has at least 1.5 times the
+  votes of every part before it. Those are the ones people watch on their own, such
+  as The Dark Knight. About 1 in 5 popular films was a later part. Open Library
+  numbers some of the books in a series, and only first ones are kept. That also
+  loses a few that stand on their own, such as Murder on the Orient Express, and
+  lets through later ones that have no number.
 
 ### Sources
 
@@ -85,6 +108,16 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   4 s, sometimes more), so it gets 5 s before Google is asked, and the English
   title, cover and description are looked up only for the one book picked.
   Asking for editions in the search itself makes it 2 to 3 times slower.
+- **Service buttons open the service.** TMDB says where a title streams, but links
+  only to its own page about it. So `api/src/sources/services.ts` knows the search
+  pages of 20 services, and a tap on `Netflix` opens Netflix, looking for the title.
+  That is in its app if the phone has it and it takes the link, or else in the
+  browser. Other services keep TMDB's page, and come after those that open. For 300
+  popular titles in 12 countries, the first service was one that opens 83 to 100% of
+  the time. The table also joins the plans of a service, which TMDB lists one by one
+  (`Netflix Standard with Ads`), so each service is there once. A link to the title
+  itself would be better, but Wikidata, the free source of those, refused after a
+  handful of lookups.
 - **Comics: our own list.** `api/src/sources/comics.json` holds 102 series and
   graphic novels, always volume 1 or complete, with synopses we wrote and
   covers from Open Library. No free source of Western comics has a signal of
@@ -99,8 +132,9 @@ something fails. The API's fields and status codes are in [api.md](api.md).
 
 - **Taste and history live on the phone.** `app/src/lib/stored.ts` is a small
   store, used for everything the app keeps. It never writes before it has read,
-  so a slow or failed read can't wipe what was stored. Genre weights are worked
-  out from the marks each time, so undoing a mark undoes its effect.
+  so a slow or failed read can't wipe what was stored. What is sent about genres
+  and types is worked out from the marks each time, so undoing a mark undoes its
+  effect.
 - **Two picks kept ready.** `app/src/lib/ready-picks.ts` fetches picks and their
   covers ahead of time, so a tap doesn't wait for the API. It keeps two: enough
   to hide a slow book, without spending data and requests on picks nobody sees.
@@ -112,6 +146,10 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   take several times longer.
 - **A button for every swipe.** The buttons on the card do what the swipes do, so
   the app works with one hand and with a screen reader.
+- **The card only names a service that has the title in your country.** For movies and
+  series, TMDB says which ones do, and a service you chose comes before the others.
+  AniList knows that a service has an anime, but not in which countries, so those cards
+  name none. The links are on the details screen.
 
 The look of the app has its own page: [design/DIRECTION.md](../design/DIRECTION.md).
 
@@ -124,8 +162,8 @@ The look of the app has its own page: [design/DIRECTION.md](../design/DIRECTION.
   `googleItem` (`books.ts`). Items without a poster or title are dropped, as are
   those without a synopsis (except from Open Library, whose descriptions come
   later) and AniList items with adult genres.
-- **Optional data degrades, it doesn't fail.** The TMDB details call and the Open
-  Library lookups for a picked book are optional: if they fail, the item is
+- **Optional data degrades, it doesn't fail.** The TMDB calls for a picked title and
+  the Open Library lookups for a picked book are optional: if they fail, the item is
   returned without that data, and the failure is logged as a warning.
 - **Upstream failures** are caught once, in `handler`, and logged to CloudWatch
   with the cause and its kind (`timeout`, `upstream <status>`, `error`). A search

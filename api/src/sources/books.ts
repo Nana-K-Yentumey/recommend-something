@@ -1,8 +1,9 @@
 import { cachedPool, type LoadedPage } from "../cache";
 import { GENRES } from "../genres";
 import { fetchJson } from "../http";
-import { pickGenre } from "../pick";
+import { pickName } from "../pick";
 import { cleanText } from "../text";
+import { BOOK_GENRES, bookGenres } from "./subjects";
 import type { MediaItem, MediaType, PoolFilters, Source } from "./types";
 
 const OPEN_LIBRARY = "https://openlibrary.org";
@@ -24,8 +25,6 @@ const LOW_FLOOR = { minCount: 5, minRating: 7 };
 const meets = (floor: typeof FLOOR) => (item: MediaItem) =>
   item.popularity >= floor.minCount && (item.rating ?? 0) >= floor.minRating;
 
-const BOOK_GENRES = Object.keys(GENRES).filter((name) => GENRES[name]!.books.length > 0);
-
 export interface OpenLibraryDoc {
   key?: string;
   title?: string;
@@ -35,6 +34,8 @@ export interface OpenLibraryDoc {
   ratings_average?: number;
   ratings_count?: number;
   number_of_pages_median?: number;
+  subject?: string[];
+  series_position?: string[];
 }
 
 interface OpenLibrarySearch<Doc> {
@@ -130,6 +131,12 @@ export function looksForeign(title: string): boolean {
   return /[\u00C0-\u024F]/.test(title) || words.some((word) => COMMON_FOREIGN.has(word));
 }
 
+/** Whether a book comes after the first in its series. A set such as "1-3" doesn't. */
+export function isLaterPart(seriesPositions: string[] = []): boolean {
+  const places = seriesPositions.map((position) => parseFloat(position)).filter(Number.isFinite);
+  return places.length > 0 && places.every((place) => place > 1);
+}
+
 // Works whose record mixes up different books, so the title and cover are wrong.
 const BLOCKED_WORKS = ["OL17209694W"];
 
@@ -137,6 +144,11 @@ export function openLibraryItem(doc: OpenLibraryDoc, genre: string): MediaItem |
   const workId = doc.key?.match(/^\/works\/(OL\d+W)$/)?.[1];
   if (!workId || BLOCKED_WORKS.includes(workId)) return null;
   if (!doc.title || !isLatin(doc.title) || !doc.cover_i) return null;
+  if (isLaterPart(doc.series_position)) return null;
+  // The search also finds books that barely touch the genre, such as a Harry
+  // Potter with one subject about humor among a hundred.
+  const genres = bookGenres(doc.subject ?? [], genre);
+  if (!genres.includes(genre)) return null;
   const author = doc.author_name?.find(isLatin);
   return {
     id: `${OPEN_LIBRARY_ID}${workId}`,
@@ -145,7 +157,7 @@ export function openLibraryItem(doc: OpenLibraryDoc, genre: string): MediaItem |
     year: doc.first_publish_year ?? null,
     synopsis: author ? `By ${author}.` : "",
     posterUrl: coverUrl(doc.cover_i),
-    genres: [genre],
+    genres,
     rating: doc.ratings_average ? outOfTen(doc.ratings_average) : null,
     popularity: doc.ratings_count ?? 0,
     length: pageCount(doc.number_of_pages_median),
@@ -222,7 +234,7 @@ async function openLibraryPool(
         // Not "editions": it makes this search 2 to 3 times slower. hydrate
         // asks for it for the one book that was picked.
         fields:
-          "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,number_of_pages_median",
+          "key,title,author_name,first_publish_year,cover_i,ratings_average,ratings_count,number_of_pages_median,subject,series_position",
       },
       OPEN_LIBRARY_POOL_MS,
       loadDeadline
@@ -279,7 +291,7 @@ async function fetchPool(
   if (type !== "book") throw new Error(`Books source does not serve ${type}`);
   // One subject per search; any of the requested genres will do.
   const wanted = genres.filter((name) => BOOK_GENRES.includes(name));
-  const genre = pickGenre(wanted.length > 0 ? wanted : BOOK_GENRES, weights, Math.random)!;
+  const genre = pickName(wanted.length > 0 ? wanted : BOOK_GENRES, weights, Math.random)!;
   const subject = pickOne(GENRES[genre]!.books);
   try {
     const pool = await openLibraryPool(genre, subject, exclude, deadline);
