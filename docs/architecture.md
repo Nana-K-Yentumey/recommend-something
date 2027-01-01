@@ -40,15 +40,22 @@ something fails. The API's fields and status codes are in [api.md](api.md).
 - **Retries.** One retry on a network error, timeout or 5xx, if time is left.
   4xx (including 429) is never retried. After a 429, AniList isn't called again
   until the time it gives has passed.
-- **Abuse limits.** Each address gets 60 requests a minute, bodies are capped at
-  64 KB, and logs are deleted after 14 days. The count is kept in each Lambda's
-  own memory, so it blunts a flood rather than stopping one. CORS allows `GET`
-  and `POST` from any origin, for the web build. The template has a
-  `MaxConcurrency` parameter for a reserved-concurrency cap. It defaults to 0
-  (off) because this account's total Lambda quota is 10 and Lambda won't reserve
-  below that; the plan is to raise the quota and deploy with `MaxConcurrency=5`
-  ([PLAN.md](../PLAN.md), Phase 1). Until then, a flood of requests is limited by
-  the account quota of 10 concurrent runs.
+- **Abuse limits.** Each address gets 300 requests a minute, bodies are capped at
+  64 KB, and logs are deleted after 14 days. People on one Wi-Fi or mobile network
+  often share an address: with 60 a minute, a simulated ten people on one network
+  had a third of their requests refused. The count is kept in each Lambda's own
+  memory, so it blunts a flood rather than stopping one. CORS allows `GET` and
+  `POST` from any origin, for the web build.
+- **How many people at once.** AWS lets this account run 10 requests at the same
+  moment and refuses the rest, which also limits what a flood can cost. A request
+  takes half a second on average, so about 40 people can take a card every 5 seconds
+  before 1 in 100 requests is refused. The app loads picks ahead of time and tries a
+  refused one again by itself. To grow, raise the account's quota and deploy with
+  `MaxConcurrency=50`, which keeps a limit on the cost ([PLAN.md](../PLAN.md),
+  Phase 1). It is 0 (off) until then, because Lambda sets nothing aside for one
+  function while the whole account has only 10. After that, the sources' own limits
+  come first, such as 3 requests a second for Open Library. Each Lambda keeps its own
+  candidates in memory, so the next step would be a cache that they share.
 
 ### Choosing a title
 
