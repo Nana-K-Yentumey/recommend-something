@@ -112,11 +112,12 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   only to its own page about it. So `api/src/sources/services.ts` knows the search
   pages of 20 services, and a tap on `Netflix` opens Netflix, looking for the title.
   That is in its app if the phone has it and it takes the link, or else in the
-  browser. Other services keep TMDB's page. In 12 countries, 82 to 100% of 300 popular
-  titles streamed first on a service with a search page. The table also joins the
-  plans of a service, which TMDB lists one by one (`Netflix Standard with Ads`), so
-  each service is there once. A link to the title itself would be better, but
-  Wikidata, the free source of those, refused after a handful of lookups.
+  browser. Other services keep TMDB's page, and come after those that open. For 300
+  popular titles in 12 countries, the first service was one that opens 83 to 100% of
+  the time. The table also joins the plans of a service, which TMDB lists one by one
+  (`Netflix Standard with Ads`), so each service is there once. A link to the title
+  itself would be better, but Wikidata, the free source of those, refused after a
+  handful of lookups.
 - **Comics: our own list.** `api/src/sources/comics.json` holds 102 series and
   graphic novels, always volume 1 or complete, with synopses we wrote and
   covers from Open Library. No free source of Western comics has a signal of

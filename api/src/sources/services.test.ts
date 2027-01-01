@@ -44,8 +44,8 @@ describe("serviceLinks", () => {
   const labels = (names: string[], chosen?: number[]) =>
     links(names, chosen).map(({ label }) => label);
 
-  test("open the service's search for the title, or TMDB's page if it has none", () => {
-    expect(links(["Netflix", "Philo"])).toEqual([
+  test("open the service's search for the title, or else TMDB's page, after the others", () => {
+    expect(links(["Philo", "Netflix"])).toEqual([
       {
         label: "Netflix",
         url: "https://www.netflix.com/search?q=Lock%2C%20Stock%20%26%20Two",

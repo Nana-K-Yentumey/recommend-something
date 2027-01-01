@@ -85,7 +85,10 @@ interface Watched {
   chosen: number[];
 }
 
-/** One link for each service that has a title, the chosen ones first. */
+/**
+ * One link for each service that has a title. The chosen ones come first, then those
+ * with a search page, which a tap can open.
+ */
 export function serviceLinks(
   kind: Exclude<MediaLink["kind"], "info">,
   providers: Provider[],
@@ -99,10 +102,11 @@ export function serviceLinks(
   const links = offers.map(({ service, resoldIn, isChosen }) => {
     // Resold services are worth a mention only when that is the one way to watch.
     const shop = direct.has(service) ? null : resoldIn;
+    const page = searchPage(shop ?? service, title);
     return {
       label: shop ? `${service} via ${shop}` : service,
-      url: searchPage(shop ?? service, title) ?? tmdbPage,
-      rank: isChosen ? 0 : shop ? 2 : 1,
+      url: page ?? tmdbPage,
+      rank: isChosen ? 0 : shop ? 3 : page ? 1 : 2,
     };
   });
   const inOrder = links.sort((a, b) => a.rank - b.rank);
