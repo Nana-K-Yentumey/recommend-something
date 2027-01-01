@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Linking, useWindowDimensions } from "react-native";
+import { useSafeAreaFrame } from "react-native-safe-area-context";
 
 import { RecommendationCard } from "@/components/recommendation-card";
 import type { MediaItem } from "@/lib/api";
@@ -16,6 +17,7 @@ const apple = { label: "Apple TV", url: "https://tv.apple.com/search?term=Heat",
 
 function phone(size: { height: number; width?: number; fontScale?: number }) {
   jest.mocked(useWindowDimensions).mockReturnValue({ width: 360, fontScale: 1, scale: 3, ...size });
+  jest.mocked(useSafeAreaFrame).mockReturnValue({ x: 0, y: 0, width: 360, height: size.height });
 }
 
 async function show(item: Partial<MediaItem>) {
