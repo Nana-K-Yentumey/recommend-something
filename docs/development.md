@@ -117,6 +117,7 @@ put `MSYS_NO_PATHCONV=1` before it, or the path is rewritten.
 .github/workflows/
   ci.yml                     typecheck, test, build, lint
   web-demo.yml               publishes the web build on GitHub Pages
+.easignore                   what an Android build leaves out of the upload
 README.md                    what it is, and the main decisions
 PLAN.md                      MVP roadmap, phase by phase
 PRIVACY.md                   what leaves the phone, and why

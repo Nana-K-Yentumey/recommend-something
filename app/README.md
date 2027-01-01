@@ -34,7 +34,8 @@ Builds run on Expo's servers and need an Expo account. The profiles are in
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-`.env` isn't uploaded, so set `EXPO_PUBLIC_API_URL` once for each environment
+Only this folder is uploaded, without what Git ignores ([.easignore](../.easignore)).
+`.env` is left out too, so set `EXPO_PUBLIC_API_URL` once for each environment
 (`development`, `preview`, `production`) with `npx eas-cli@latest env:set`.
 
 ## Checks
