@@ -20,6 +20,7 @@ import { setMark, useMark, type Mark } from "@/lib/history";
 import { typeLabel } from "@/lib/labels";
 import { currentOpening, OPENINGS, type Opening } from "@/lib/opening";
 import { takePick, useReadyPicks } from "@/lib/ready-picks";
+import { useRoom } from "@/lib/room";
 import { toggleSaved, useSaved } from "@/lib/saved";
 import { isTasteSet, updateTaste, useTaste, type Mode } from "@/lib/taste";
 import { colors, MAX_FONT_SCALE, radius, space, type } from "@/lib/theme";
@@ -30,8 +31,8 @@ const DOUBLE_TAP_MS = 400;
 // Narrower than this, at the chosen text size, the back button loses its word.
 const ROOMY_WIDTH = 360;
 
-// Below this window height, four lines of the opening message need smaller text.
-const TALL_ENOUGH = 620;
+// With less room than this, four lines of the opening message need smaller text.
+const ROOM_FOR_LARGE_TEXT = 620;
 
 const MODES: readonly Mode[] = ["anything", "watch", "read"];
 
@@ -64,8 +65,9 @@ export default function HomeScreen() {
   const taste = useTaste();
   const { item, previous } = dealt;
   const mark = useMark(item?.id ?? "");
-  const { height, fontScale } = useWindowDimensions();
+  const { fontScale } = useWindowDimensions();
   const width = useColumnWidth();
+  const room = useRoom();
   const isItemSaved = saved.some((entry) => entry.id === item?.id);
   const deck = useRef<DeckHandle>(null);
   const startedAt = useRef(0);
@@ -222,7 +224,7 @@ export default function HomeScreen() {
                   style={[
                     styles.promptTitle,
                     // The web page is drawn ahead of time, before the height is known.
-                    opening !== null && height < TALL_ENOUGH && type.display,
+                    opening !== null && room < ROOM_FOR_LARGE_TEXT && type.display,
                     opening === null && styles.unseen,
                   ]}
                   accessibilityRole="header"
