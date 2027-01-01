@@ -193,7 +193,7 @@ describe("recommending", () => {
   test("picks another title when one turns out to be unusable, at most four times", async () => {
     books.fetchPool.mockResolvedValue(["a", "b", "c", "d", "e", "f"].map((id) => item({ id })));
     books.hydrate.mockResolvedValue(null);
-    expect((await call(event({ type: "book" }))).status).toBe(503);
+    expect((await call(event({ type: "book" }))).status).toBe(404);
     const tried = books.hydrate.mock.calls.map(([book]) => book.id);
     expect(new Set(tried).size).toBe(5);
     expect(tried).toHaveLength(5);
@@ -228,7 +228,7 @@ describe("recommending", () => {
     const { body } = await call(event({ types, exclude: ["tmdb:movie:1"] }));
     expect(body.id).toBe("comic:comic:maus");
     const exclude = ["tmdb:movie:1", "comic:comic:maus"];
-    expect((await call(event({ types, exclude }))).status).toBe(503);
+    expect((await call(event({ types, exclude }))).status).toBe(404);
   });
 
   test("keeps 2.5 s back for another type, and skips it when less is left", async () => {
@@ -255,9 +255,10 @@ describe("recommending", () => {
     expect(tmdb.fetchPool).not.toHaveBeenCalled();
   });
 
-  test("503 when the pool is empty, logged as a warning, not an error", async () => {
+  // The alarm counts every 5xx, so one that isn't a failure sets it off for nothing.
+  test("404 when nothing is left, logged as a warning, not an error", async () => {
     tmdb.fetchPool.mockResolvedValue([]);
-    expect((await call(event({ type: "movie" }))).status).toBe(503);
+    expect((await call(event({ type: "movie" }))).status).toBe(404);
     expect(console.warn).toHaveBeenCalledWith("recommend: nothing left", {
       type: "movie",
       genres: [],
@@ -284,6 +285,18 @@ describe("recommending", () => {
     tmdb.fetchPool.mockRejectedValue(new HttpError(500));
     expect((await call(event({ type: "movie" }))).status).toBe(503);
     expect(vi.mocked(console.error).mock.calls[0]![0]).toBe("recommend failed (upstream 500)");
+  });
+
+  test.each([
+    { failing: tmdb, empty: comics, order: "first" },
+    { failing: comics, empty: tmdb, order: "last" },
+  ])("still 503 when one source has nothing left and the one tried $order fails", async ({ failing, empty }) => {
+    vi.spyOn(Math, "random").mockReturnValue(0); // movie first
+    failing.fetchPool.mockRejectedValue(new HttpError(500));
+    empty.fetchPool.mockResolvedValue([]);
+    expect((await call(event({ types: ["movie", "comic"] }))).status).toBe(503);
+    expect(tmdb.fetchPool).toHaveBeenCalledOnce();
+    expect(comics.fetchPool).toHaveBeenCalledOnce();
   });
 
   test("504 when an upstream call timed out", async () => {

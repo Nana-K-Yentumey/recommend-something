@@ -284,6 +284,8 @@ types and genres.
 - [x] Monitoring: a CloudWatch dashboard and an email when requests fail. User
       counts and crashes come from Play Console. Nothing new is sent from the
       app; sharing what people save or skip was considered and left out.
+- [x] The alert counts only real failures. In the soak test a small streaming
+      service ran out of titles, and that set off a false alarm.
 - [x] README for people new to the project: a recorded demo, how it works, the
       problems worth talking about and what isn't done, with the detail moved to
       [docs/](docs/).
@@ -293,7 +295,8 @@ types and genres.
 - [x] Switch the demo on: live since December 30, 2026, at
       https://nana-k-yentumey.github.io/unbored/, and tested there in Edge.
 - [ ] Soak test: 50 taps on Wi-Fi and 50 on mobile data, with no crashes or
-      repeats.
+      repeats. Mobile data passed on January 1, 2027, with 56 titles in about a
+      minute. Wi-Fi is open.
 - [ ] Play listing: icon, feature graphic, screenshots and descriptions.
 - [ ] EAS build (AAB) to the internal testing track. Check that it targets
       Android 16 (API 36), which Play requires.

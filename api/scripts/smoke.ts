@@ -113,6 +113,13 @@ await check("services", async () => {
   return `${ms}ms  ${services.length} in GB; on ${first.name}: ${String(movie.title)}`;
 });
 
+await check("nothing left", async () => {
+  // No service has this id. A 5xx would count as a failure and set off the alarm.
+  const { res } = await post(url, { types: ["movie"], services: [999_999_999] });
+  if (res.status !== 404) throw new Error(`expected 404, got ${res.status}`);
+  return "404 as expected";
+});
+
 await check("invalid type", async () => {
   const { res } = await post(url, { types: ["podcast"] });
   if (res.status !== 400) throw new Error(`expected 400, got ${res.status}`);

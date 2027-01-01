@@ -122,7 +122,7 @@ Resources:
                 "region": "${AWS::Region}", "view": "timeSeries", "stat": "Sum", "period": 3600,
                 "metrics": [
                   ["AWS/Lambda", "UrlRequestCount", "FunctionName", "${RecommendFunction}", { "label": "All" }],
-                  [".", "Url4xxCount", ".", ".", { "label": "Refused (4xx)" }],
+                  [".", "Url4xxCount", ".", ".", { "label": "Refused or nothing left (4xx)" }],
                   [".", "Url5xxCount", ".", ".", { "label": "Failed (5xx)" }],
                   [".", "Throttles", ".", ".", { "label": "Over the concurrency limit" }]
                 ]
