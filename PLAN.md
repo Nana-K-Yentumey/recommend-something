@@ -295,7 +295,8 @@ types and genres.
 - [x] Switch the demo on: live since December 30, 2026, at
       https://nana-k-yentumey.github.io/unbored/, and tested there in Edge.
 - [ ] Soak test: 50 taps on Wi-Fi and 50 on mobile data, with no crashes or
-      repeats.
+      repeats. Mobile data passed on January 1, 2027, with 56 titles in about a
+      minute. Wi-Fi is open.
 - [ ] Play listing: icon, feature graphic, screenshots and descriptions.
 - [ ] EAS build (AAB) to the internal testing track. Check that it targets
       Android 16 (API 36), which Play requires.
