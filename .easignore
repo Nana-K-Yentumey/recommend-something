@@ -1,0 +1,33 @@
+# What "eas build" leaves out of the upload. It reads this instead of any .gitignore.
+
+# Only the app is needed to build it. Written as "/app/", it would be left out too.
+/*
+!/app
+
+# The same as .gitignore and app/.gitignore.
+.env
+.env*.local
+node_modules/
+.expo/
+dist/
+web-build/
+coverage/
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.idea/
+/app/ios
+/app/android
