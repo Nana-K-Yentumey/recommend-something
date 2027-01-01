@@ -148,11 +148,11 @@ three round buttons: `details`, `trailer` (only when there is one) and
 - [x] Service links open the service, looking for the title, instead of TMDB's
       page (`api/src/sources/services.ts`). Each service is listed once, not
       once for every plan and reseller.
-- [ ] Check on the phone that a tap on a service opens its app.
+- [x] Check on the phone that a tap on a service opens its app (January 1, 2027).
 - [x] The card says more: two lines of the synopsis, and the first service that
       streams the title, which a tap opens. On small phones the synopsis makes way
       for the poster.
-- [ ] Judge the new card on the phone.
+- [x] Judge the new card on the phone (January 1, 2027).
 - [x] Trailer: plays in YouTube's own player (embedded, not downloaded).
 - [x] Trailer picture on Android: the player had no height, so only the sound
       came through. Fixed and seen working on the phone on December 26, 2026.
@@ -185,7 +185,8 @@ three round buttons: `details`, `trailer` (only when there is one) and
       columns sliding past each other, and rows doing the same. The card
       is frosted glass in front of them, and the posters themselves stay sharp. Both
       pause off screen and stand still when the phone asks for less motion.
-- [ ] Judge the opening messages and the posters on the phone, also for speed.
+- [x] Judge the opening messages and the posters on the phone, also for speed
+      (January 1, 2027).
 
 Done when: every screen uses the tokens and shared components, with no
 one-off colours or sizes left in screen files; the card renders correctly
@@ -261,7 +262,8 @@ types and genres.
 
 - [x] Build setup: `expo-dev-client` and the profiles in `app/eas.json`.
 - [x] First preview APK, which runs without Expo Go: built, installed and
-      working on the phone on December 30, 2026.
+      working on the phone on December 30, 2026. A second one, for testers, passed
+      its check there on January 1, 2027.
 - [ ] Development build, for working on the app without Expo Go.
 - [x] App name, slug, scheme, icon and splash. Renamed from Recommend Something
       to Unbored on December 28, 2026, and the GitHub repo after it.
