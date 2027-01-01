@@ -56,6 +56,14 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   function while the whole account has only 10. After that, the sources' own limits
   come first, such as 3 requests a second for Open Library. Each Lambda keeps its own
   candidates in memory, so the next step would be a cache that they share.
+- **A deploy key with few rights.** The AWS key for deploys is on a developer's computer
+  and never expires. So it can only change what this project already has in AWS, and only
+  through a deploy ([development.md](development.md#what-the-deploy-key-may-do)). AWS
+  compares a deploy with the one before, not with what is really there, so it wouldn't
+  undo a change made directly. The key can't make or change any role, because a new role
+  is the usual way around such limits. AWS can also allow new roles up to a set limit,
+  but the API has never needed a second one. The price is a visit with the root user when
+  the project needs something new.
 
 ### Choosing a title
 

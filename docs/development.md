@@ -57,6 +57,65 @@ with `STACK_NAME` and `AWS_REGION`).
 npm run smoke
 ```
 
+### What the deploy key may do
+
+Deploys use an access key of the IAM user `recommender-deployer`. Its only policy,
+`recommender-api-deploy`, is a copy of [deploy-policy.json](../api/deploy-policy.json).
+The key can change what this project already has in AWS, and only through a deploy:
+
+| It can | It can't |
+|---|---|
+| deploy the stack `recommender-api` | create or delete a stack |
+| in a deploy, change the function, its address, the alarm, the dashboard and the alert topic | change those directly, or delete the function or its logs |
+| upload code to its own folder in SAM's bucket | download or delete uploads, or use other buckets |
+| cap the function at 0 requests in an emergency, and lift that cap | raise AWS's limits for the account |
+| send the alerts to an email address | send them anywhere else |
+| read the logs, metrics, alarms, budget and free-tier use | use Cost Explorer or `GetMetricData`, which cost money |
+| give the function its own role | touch users, roles or policies, so it can't give itself more rights |
+
+Someone who gets hold of the key could still replace or stop the API, run code there
+that costs money, and read the keys that the function holds.
+
+**If AWS refuses a deploy** with `not authorized to perform`, it puts the last version
+back, and the API keeps running. This happens when a change needs something new, such as
+another AWS service, or changes the function's role. After a change to the role, the stack
+can get stuck in `UPDATE_ROLLBACK_FAILED`. The key can free it again:
+
+```bash
+aws cloudformation continue-update-rollback --region eu-west-1 --stack-name recommender-api --resources-to-skip RecommendFunctionRole
+```
+
+Only the account's root user can change the rights:
+
+1. Add the action from the message to `deploy-policy.json`.
+2. Sign in at https://console.aws.amazon.com/ with "Sign in using root user email".
+3. Open IAM, "Policies", `recommender-api-deploy`, "Permissions", "Edit", "JSON". Paste
+   the whole file there, then choose "Next" and "Save changes". AWS can take a few
+   minutes to apply it.
+
+For something bigger, such as setting up the API from nothing, give the user all rights
+for a moment: IAM, "Users", `recommender-deployer`, "Add permissions", "Attach policies
+directly", `AdministratorAccess`. Remove it right after the deploy.
+
+**If the key gets out,** sign in as root, open IAM, "Users", and replace the user, not
+only the key. Sign-ins that someone made with the key can last 36 hours, and AWS doesn't
+say that they end with it.
+
+1. Deactivate the key under `recommender-deployer`, "Security credentials", and delete
+   the user.
+2. Create a user with the same name and no console access. Attach the policy
+   `recommender-api-deploy`, create an access key, and enter it with `aws configure`.
+3. Replace every key in `api/.env.local`, because the function's settings show them.
+4. Give `s3_prefix` in `samconfig.toml` a new ending, such as `recommender-api/2`.
+   Otherwise AWS may keep code that someone swapped.
+5. Deploy and run the smoke test. If AWS refuses every request, someone may have capped
+   the function at 0 requests. A deploy doesn't undo that, but this does, with the name
+   of `RecommendFunction` from the stack's resources:
+
+```bash
+aws lambda delete-function-concurrency --region eu-west-1 --function-name <name>
+```
+
 ### Dashboard and alerts
 
 Each deploy also makes a CloudWatch dashboard, at the stack's `DashboardUrl`
@@ -141,6 +200,7 @@ design/
 api/
   template.yaml              SAM: function, Function URL, dashboard, alarm
   package.json               scripts: test, typecheck, build, smoke, eval
+  deploy-policy.json         what the AWS key for deploys may do
   deploy.ps1                 build and deploy with the keys from .env.local
   tsconfig.json
   vitest.config.ts           one setting, for the tests in eval/
