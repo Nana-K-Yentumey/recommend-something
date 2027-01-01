@@ -286,6 +286,10 @@ types and genres.
       each address to 300 requests a minute, and delete logs after 14 days. It
       was 60 at first, which refused people who share a network.
 - [x] App tests (`npm test` in `app/`), run by CI.
+- [x] Update the build tools with known problems (`npm audit fix` in `app/`). On
+      January 1, 2027, that cleared 21 of the 26 on GitHub's list, among them all
+      11 rated high. The other 5, in `glob` and `minimatch`, wait for newer versions
+      of Jest and Expo. None of these packages is in the Android app or web demo.
 - [x] Monitoring: a CloudWatch dashboard and an email when requests fail. User
       counts and crashes come from Play Console. Nothing new is sent from the
       app; sharing what people save or skip was considered and left out.
