@@ -23,7 +23,8 @@ not documented), and our own list of comics.
       CORS, concurrency cap, Lambda timeout, dark-only UI, API URL check.
 - [x] Deploy (`sam build`, `sam deploy`) and test on the phone in Expo Go.
       Concurrency cap is off: the account's Lambda quota is 10. Request a
-      higher quota in Service Quotas, then deploy with `MaxConcurrency=50`.
+      higher quota in Service Quotas as the root user, then deploy with
+      `MaxConcurrency=50`.
 - [x] Upgrade to SDK 58 (pulled forward from release readiness). Expo Go for SDK 58
       is installed from expo.dev/go, because the Play Store version was
       still on 57.
@@ -285,6 +286,9 @@ types and genres.
 - [x] API hardening: reject bodies over 64 KB, cap the ids to leave out, limit
       each address to 300 requests a minute, and delete logs after 14 days. It
       was 60 at first, which refused people who share a network.
+- [x] The AWS key for deploys can only change this project's own parts, and only
+      through a deploy (`api/deploy-policy.json`). Before, it controlled the whole
+      AWS account.
 - [x] App tests (`npm test` in `app/`), run by CI.
 - [x] Update the build tools with known problems (`npm audit fix` in `app/`). On
       January 1, 2027, that cleared 21 of the 26 on GitHub's list, among them all

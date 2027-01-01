@@ -1,0 +1,175 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DeployThisStack",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:CancelUpdateStack",
+        "cloudformation:ContinueUpdateRollback",
+        "cloudformation:CreateChangeSet",
+        "cloudformation:DeleteChangeSet",
+        "cloudformation:Describe*",
+        "cloudformation:ExecuteChangeSet",
+        "cloudformation:Get*",
+        "cloudformation:List*"
+      ],
+      "Resource": "arn:aws:cloudformation:eu-west-1:*:stack/recommender-api/*"
+    },
+    {
+      "Sid": "SeeWhyADeployFailed",
+      "Effect": "Allow",
+      "Action": "cloudformation:DescribeEvents",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "eu-west-1"
+        }
+      }
+    },
+    {
+      "Sid": "ExpandTheSamTemplate",
+      "Effect": "Allow",
+      "Action": "cloudformation:CreateChangeSet",
+      "Resource": "arn:aws:cloudformation:eu-west-1:aws:transform/Serverless-2016-10-31"
+    },
+    {
+      "Sid": "FindTheUploadBucket",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DescribeStackResource",
+        "cloudformation:DescribeStacks",
+        "cloudformation:GetTemplate"
+      ],
+      "Resource": "arn:aws:cloudformation:eu-west-1:*:stack/aws-sam-cli-managed-default/*"
+    },
+    {
+      "Sid": "ReadTheUploadBucketsSettings",
+      "Effect": "Allow",
+      "Action": [
+        "s3:Get*Configuration",
+        "s3:GetBucket*",
+        "s3:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:s3:::aws-sam-cli-managed-default-samclisourcebucket-*"
+    },
+    {
+      "Sid": "UploadTheCode",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::aws-sam-cli-managed-default-samclisourcebucket-*/recommender-api/*"
+    },
+    {
+      "Sid": "ChangeTheApiOnlyThroughADeploy",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:DeleteAlarms",
+        "cloudwatch:DeleteDashboards",
+        "cloudwatch:PutDashboard",
+        "cloudwatch:PutMetricAlarm",
+        "cloudwatch:TagResource",
+        "lambda:UpdateFunctionCode",
+        "lambda:UpdateFunctionConfiguration",
+        "lambda:UpdateFunctionUrlConfig",
+        "logs:PutRetentionPolicy",
+        "s3:GetObject",
+        "sns:CreateTopic",
+        "sns:DeleteTopic",
+        "sns:TagResource",
+        "sns:Unsubscribe"
+      ],
+      "Resource": [
+        "arn:aws:cloudwatch:eu-west-1:*:alarm:recommender-api-*",
+        "arn:aws:cloudwatch::*:dashboard/recommender-api",
+        "arn:aws:lambda:eu-west-1:*:function:recommender-api-*",
+        "arn:aws:logs:eu-west-1:*:log-group:recommender-api-*",
+        "arn:aws:s3:::aws-sam-cli-managed-default-samclisourcebucket-*/recommender-api/*",
+        "arn:aws:sns:eu-west-1:*:recommender-api-*"
+      ],
+      "Condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:CalledVia": "cloudformation.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "HandTheRoleToTheFunction",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::*:role/recommender-api-RecommendFunctionRole-*",
+      "Condition": {
+        "StringEquals": {
+          "iam:PassedToService": "lambda.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "StopTheApiInAnEmergency",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:DeleteFunctionConcurrency",
+        "lambda:PutFunctionConcurrency"
+      ],
+      "Resource": "arn:aws:lambda:eu-west-1:*:function:recommender-api-*"
+    },
+    {
+      "Sid": "SendAlertsByEmailOnly",
+      "Effect": "Allow",
+      "Action": "sns:Subscribe",
+      "Resource": "arn:aws:sns:eu-west-1:*:recommender-api-*",
+      "Condition": {
+        "StringEquals": {
+          "sns:Protocol": "email"
+        }
+      }
+    },
+    {
+      "Sid": "ReadWhatTheStackHas",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:GetDashboard",
+        "cloudwatch:ListTagsForResource",
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListRolePolicies",
+        "lambda:Get*",
+        "lambda:List*",
+        "logs:Describe*",
+        "logs:FilterLogEvents",
+        "logs:Get*",
+        "logs:List*",
+        "logs:StartQuery",
+        "sns:Get*",
+        "sns:List*"
+      ],
+      "Resource": [
+        "arn:aws:cloudwatch:eu-west-1:*:alarm:recommender-api-*",
+        "arn:aws:cloudwatch::*:dashboard/recommender-api",
+        "arn:aws:iam::*:role/recommender-api-RecommendFunctionRole-*",
+        "arn:aws:lambda:eu-west-1:*:function:recommender-api-*",
+        "arn:aws:logs:eu-west-1:*:log-group:recommender-api-*",
+        "arn:aws:sns:eu-west-1:*:recommender-api-*"
+      ]
+    },
+    {
+      "Sid": "CheckMetricsAlarmsAndCosts",
+      "Effect": "Allow",
+      "Action": [
+        "budgets:ViewBudget",
+        "cloudwatch:DescribeAlarmHistory",
+        "cloudwatch:DescribeAlarms",
+        "cloudwatch:GetMetricStatistics",
+        "cloudwatch:ListDashboards",
+        "cloudwatch:ListMetrics",
+        "freetier:GetAccountPlanState",
+        "freetier:GetFreeTierUsage",
+        "lambda:GetAccountSettings",
+        "logs:DescribeIndexPolicies",
+        "logs:DescribeLogGroups",
+        "logs:DescribeResourcePolicies"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

@@ -13,7 +13,8 @@ if ($vals["ALERT_EMAIL"]) { $overrides += "AlertEmail=$($vals['ALERT_EMAIL'])" }
 Push-Location $PSScriptRoot
 sam build
 if ($LASTEXITCODE -ne 0) { Pop-Location; Write-Host "sam build failed - not deploying"; exit 1 }
-sam deploy --no-fail-on-empty-changeset --parameter-overrides $overrides
+# Uploads every file again: SAM would skip one that is there, even if someone replaced it.
+sam deploy --force-upload --no-fail-on-empty-changeset --parameter-overrides $overrides
 $code = $LASTEXITCODE
 Pop-Location
 exit $code
