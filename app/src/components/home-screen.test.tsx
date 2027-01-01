@@ -8,6 +8,7 @@ import { useMark } from "@/lib/history";
 import { feelChoice, feelNext } from "@/lib/haptics";
 import { takePick } from "@/lib/ready-picks";
 import { savedStore, toggleSaved } from "@/lib/saved";
+import { type } from "@/lib/theme";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
   jest.requireActual("@react-native-async-storage/async-storage/jest/async-storage-mock")
@@ -15,6 +16,10 @@ jest.mock("@react-native-async-storage/async-storage", () =>
 jest.mock("expo-router", () => ({ router: { push: jest.fn() }, useIsFocused: () => true }));
 jest.mock("@/lib/haptics", () => ({ feelNext: jest.fn(), feelChoice: jest.fn() }));
 jest.mock("@/lib/ready-picks", () => ({ takePick: jest.fn(), useReadyPicks: () => [] }));
+
+const PLENTY = 800;
+let mockRoom = PLENTY;
+jest.mock("@/lib/room", () => ({ useRoom: () => mockRoom }));
 
 const nextPick = jest.mocked(takePick);
 
@@ -64,6 +69,20 @@ async function startWith(...ids: string[]) {
   await tap("Pick one for me");
   await screen.findByText(`Film ${ids[0]}`);
 }
+
+describe("the opening message", () => {
+  afterEach(() => {
+    mockRoom = PLENTY;
+  });
+
+  it("gets smaller text when the phone's bars leave too little room", async () => {
+    mockRoom = 568;
+    await render(<HomeScreen />, { wrapper: GestureHandlerRootView });
+    await waitFor(() =>
+      expect(screen.getByRole("header")).toHaveStyle({ fontSize: type.display.fontSize })
+    );
+  });
+});
 
 describe("swiping", () => {
   beforeEach(() => {
