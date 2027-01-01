@@ -65,6 +65,14 @@ output: requests, speed and failures, and picks by type and source.
 To get an email when at least 5 requests fail within 15 minutes, add `ALERT_EMAIL`
 to `api/.env.local`, deploy, and click the link AWS sends to that address.
 
+Without that click AWS deletes the sign-up after 48 hours, and the alarm reaches
+nobody. Deploying again doesn't bring it back. This sends a new link, with the ARN of
+`AlertTopic` from the stack's resources:
+
+```bash
+aws sns subscribe --topic-arn <ARN> --protocol email --notification-endpoint <address>
+```
+
 ## App (`app/`)
 
 [app/README.md](../app/README.md) has the steps for running it and building it for Android. Checks
