@@ -145,6 +145,10 @@ something fails. The API's fields and status codes are in [api.md](api.md).
   take several times longer.
 - **A button for every swipe.** The buttons on the card do what the swipes do, so
   the app works with one hand and with a screen reader.
+- **The card only names a service that has the title in your country.** For movies and
+  series, TMDB says which ones do, and a service you chose comes before the others.
+  AniList knows that a service has an anime, but not in which countries, so those cards
+  name none. The links are on the details screen.
 
 The look of the app has its own page: [design/DIRECTION.md](../design/DIRECTION.md).
 

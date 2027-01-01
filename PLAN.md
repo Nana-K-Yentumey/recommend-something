@@ -149,6 +149,10 @@ three round buttons: `details`, `trailer` (only when there is one) and
       page (`api/src/sources/services.ts`). Each service is listed once, not
       once for every plan and reseller.
 - [ ] Check on the phone that a tap on a service opens its app.
+- [x] The card says more: two lines of the synopsis, and the first service that
+      streams the title, which a tap opens. On small phones the synopsis makes way
+      for the poster.
+- [ ] Judge the new card on the phone.
 - [x] Trailer: plays in YouTube's own player (embedded, not downloaded).
 - [x] Trailer picture on Android: the player had no height, so only the sound
       came through. Fixed and seen working on the phone on December 26, 2026.

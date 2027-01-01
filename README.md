@@ -23,9 +23,10 @@ runs on Android as its own install. It isn't in the Play Store yet. [PLAN.md](PL
 
 ## What it does
 
-- **One title at a time.** Swipe left to skip and right to save, or use the
-  buttons at the sides of the card. Open a title for its trailer and where to stream, rent, buy or
-  read it.
+- **One title at a time.** Swipe left to skip and right to save, or use the buttons at
+  the sides of the card. The card says what the title is about and which service
+  streams it, and a tap opens that service. The details list every place to stream,
+  rent, buy or read it.
 - **It learns, on your phone.** Saving a title, "Seen it" and "Not for me" change how
   often its genres come up, and types you keep skipping get rare. Titles you've marked
   never come back.

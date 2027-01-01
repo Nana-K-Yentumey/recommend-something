@@ -198,6 +198,7 @@ app/
     lib/type-weights.ts      how much each type is liked, from the last 100 titles
     lib/regions.ts           countries with streaming information
     lib/column.ts            the app's width in a wide browser window
+    lib/room.ts              how much height the home screen has
     lib/covers.ts            how each cover is cached
     lib/current.ts           opens the details screen for a title
     lib/links.ts             opens pages on top of the app, and services outside it

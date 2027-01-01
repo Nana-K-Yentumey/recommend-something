@@ -5,18 +5,29 @@ import { CardFrame } from "@/components/card-frame";
 import { GoogleCredit } from "@/components/google-credit";
 import { Icon } from "@/components/icon";
 import { RoundButton } from "@/components/round-button";
+import { ServicePill } from "@/components/service-pill";
 import { Tappable } from "@/components/tappable";
 import { TypePill } from "@/components/type-pill";
 import type { MediaItem } from "@/lib/api";
+import { useColumnWidth } from "@/lib/column";
 import { coverCache } from "@/lib/covers";
 import type { Mark } from "@/lib/history";
 import { genreLine, metaLine, typeLabel } from "@/lib/labels";
+import { streamingLink } from "@/lib/links";
+import { useRoom } from "@/lib/room";
 import { colors, MAX_FONT_SCALE, radius, size, space, type } from "@/lib/theme";
 
-// Below this window height the full-size title leaves no room for the poster.
-const SHORT_SCREEN = 720;
+// The text takes its height from the poster, so with less room than this, some of it
+// goes. In between, the title is smaller, and one that needs three lines takes the
+// place of the synopsis.
+const ROOM_FOR = { everything: 760, synopsis: 690, genres: 640 };
 // Longer titles than this don't fit three lines at full size.
 const LONG_TITLE = 24;
+// Longer ones than this don't fit two lines at the smaller size either.
+const VERY_LONG_TITLE = 32;
+// Narrower than this, at the chosen text size, the trailer button loses its word, so
+// that the name of the service fits.
+const ROOMY_WIDTH = 360;
 
 export function RecommendationCard({
   item,
@@ -33,13 +44,22 @@ export function RecommendationCard({
   onTrailer: () => void;
   onMark: (mark: Mark) => void;
 }) {
-  const short = useWindowDimensions().height < SHORT_SCREEN;
+  const room = useRoom();
+  const isWide = useColumnWidth() / useWindowDimensions().fontScale >= ROOMY_WIDTH;
+  const hasBigTitle = room >= ROOM_FOR.everything && item.title.length <= LONG_TITLE;
+  const showsSynopsis =
+    item.synopsis !== "" &&
+    room >= (item.title.length > VERY_LONG_TITLE ? ROOM_FOR.everything : ROOM_FOR.synopsis);
   const meta = metaLine(item);
   const genres = genreLine(item);
+  const service = streamingLink(item);
   return (
     <CardFrame colouredBy={item}>
       <View style={styles.topRow}>
-        <TypePill label={typeLabel(item)} />
+        <View style={styles.pills}>
+          <TypePill label={typeLabel(item)} />
+          {service && <ServicePill link={service} />}
+        </View>
         <GoogleCredit item={item} />
         {item.trailer && (
           <Tappable
@@ -47,20 +67,24 @@ export function RecommendationCard({
             accessibilityRole="button"
             accessibilityLabel="Watch the trailer"
             hitSlop={space.sm}
-            style={styles.trailer}
+            style={[styles.trailer, isWide && styles.trailerWithWord]}
             pressedStyle={styles.trailerPressed}
           >
             <Icon name="trailer" size={20} />
-            <Text style={styles.trailerText} maxFontSizeMultiplier={MAX_FONT_SCALE}>
-              Trailer
-            </Text>
+            {isWide && (
+              <Text style={styles.trailerText} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+                Trailer
+              </Text>
+            )}
           </Tappable>
         )}
       </View>
       <Pressable
         onPress={onDetails}
         accessibilityRole="button"
-        accessibilityLabel={[item.title, typeLabel(item), genres, meta].filter(Boolean).join(", ")}
+        accessibilityLabel={[item.title, typeLabel(item), genres, meta, item.synopsis]
+          .filter(Boolean)
+          .join(", ")}
         accessibilityHint="Opens the details and where to find it"
         style={styles.about}
       >
@@ -77,7 +101,7 @@ export function RecommendationCard({
             />
           )}
         </View>
-        {genres !== "" && !short && (
+        {genres !== "" && room >= ROOM_FOR.genres && (
           <Text style={styles.genres} maxFontSizeMultiplier={MAX_FONT_SCALE} numberOfLines={1}>
             {genres}
           </Text>
@@ -89,14 +113,19 @@ export function RecommendationCard({
         )}
         <View style={styles.titleRow}>
           <Text
-            style={[styles.title, (short || item.title.length > LONG_TITLE) && type.displaySmall]}
-            numberOfLines={short ? 2 : 3}
+            style={[styles.title, !hasBigTitle && type.displaySmall]}
+            numberOfLines={room >= ROOM_FOR.synopsis ? 3 : 2}
             maxFontSizeMultiplier={MAX_FONT_SCALE}
           >
             {item.title}
           </Text>
           <Icon name="details" color={colors.textSecondary} />
         </View>
+        {showsSynopsis && (
+          <Text style={styles.synopsis} maxFontSizeMultiplier={MAX_FONT_SCALE} numberOfLines={2}>
+            {item.synopsis}
+          </Text>
+        )}
       </Pressable>
       <View style={styles.actions}>
         <RoundButton
@@ -125,16 +154,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: space.sm,
   },
+  pills: { flexDirection: "row", gap: space.sm, flexShrink: 1 },
   trailer: {
     flexDirection: "row",
     alignItems: "center",
     gap: space.xs,
-    paddingVertical: space.sm,
-    paddingLeft: space.sm,
-    paddingRight: space.md,
+    padding: space.sm,
     borderRadius: radius.full,
     backgroundColor: colors.pill,
   },
+  trailerWithWord: { paddingRight: size.pillPadding },
   trailerPressed: { backgroundColor: colors.glassPressed },
   trailerText: { ...type.label, color: colors.text },
   about: { flex: 1 },
@@ -149,6 +178,7 @@ const styles = StyleSheet.create({
   meta: { ...type.meta, color: colors.textSecondary, marginBottom: space.xs },
   titleRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
   title: { ...type.display, color: colors.text, flex: 1 },
+  synopsis: { ...type.meta, color: colors.textSecondary, marginTop: space.sm },
   actions: {
     flexDirection: "row",
     justifyContent: "center",
