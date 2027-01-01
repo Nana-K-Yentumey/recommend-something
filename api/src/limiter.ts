@@ -1,5 +1,7 @@
 const WINDOW_MS = 60_000;
-const MAX_REQUESTS = 60;
+// Phones on one Wi-Fi or mobile network often share an address. This is enough for
+// about 25 people who each take a card every 5 seconds.
+const MAX_REQUESTS = 300;
 const MAX_CALLERS = 1000;
 
 const callers = new Map<string, { windowStart: number; requests: number }>();

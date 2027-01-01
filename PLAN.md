@@ -23,7 +23,7 @@ not documented), and our own list of comics.
       CORS, concurrency cap, Lambda timeout, dark-only UI, API URL check.
 - [x] Deploy (`sam build`, `sam deploy`) and test on the phone in Expo Go.
       Concurrency cap is off: the account's Lambda quota is 10. Request a
-      higher quota in Service Quotas, then deploy with `MaxConcurrency=5`.
+      higher quota in Service Quotas, then deploy with `MaxConcurrency=50`.
 - [x] Upgrade to SDK 58 (pulled forward from release readiness). Expo Go for SDK 58
       is installed from expo.dev/go, because the Play Store version was
       still on 57.
@@ -279,7 +279,8 @@ types and genres.
       and announcements; 48 dp touch targets; haptics on Android. No loading
       skeleton: a pick is nearly always ready, and otherwise the last card stays.
 - [x] API hardening: reject bodies over 64 KB, cap the ids to leave out, limit
-      each address to 60 requests a minute, and delete logs after 14 days.
+      each address to 300 requests a minute, and delete logs after 14 days. It
+      was 60 at first, which refused people who share a network.
 - [x] App tests (`npm test` in `app/`), run by CI.
 - [x] Monitoring: a CloudWatch dashboard and an email when requests fail. User
       counts and crashes come from Play Console. Nothing new is sent from the

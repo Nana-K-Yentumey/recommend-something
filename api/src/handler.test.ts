@@ -108,8 +108,8 @@ test("an invalid request is refused before any upstream call", async () => {
   }
 });
 
-test("429 after 60 requests from one address, before any upstream call", async () => {
-  for (let request = 0; request < 60; request++) {
+test("429 after 300 requests from one address, before any upstream call", async () => {
+  for (let request = 0; request < 300; request++) {
     expect((await call(event({ type: "movie" }, { ip: "192.0.2.1" }))).status).toBe(200);
   }
   tmdb.fetchPool.mockClear();

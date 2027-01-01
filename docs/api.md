@@ -62,11 +62,12 @@ narrow the pick, so bad values are dropped instead of failing the request.
 | 400 | body isn't JSON, isn't an object, or has an unknown type |
 | 404 | no title left that fits, or any other method or path |
 | 413 | body over 64 KB |
-| 429 | more than 60 requests in a minute from one address |
+| 429 | more than 300 requests in a minute from one address, or too many at once |
 | 503 | a source failed, and no other one had a title |
 | 504 | a source call timed out |
 
-Every answer other than 200 is `{ "error": "<message>" }`.
+Every answer other than 200 is `{ "error": "<message>" }`, except when too many
+requests arrive at once: AWS refuses those itself, with its own message.
 
 ## `GET /services`
 
