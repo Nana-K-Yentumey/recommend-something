@@ -99,7 +99,8 @@ async function recommend(
   const second = pickName(elsewhere.length > 0 ? elsewhere : others, typeWeights, Math.random);
   const attempts = second ? [first, second] : [first];
 
-  let status = 503;
+  // Only a failure is a 5xx, because the alarm in template.yaml counts those.
+  let status = 404;
   for (const [index, type] of attempts.entries()) {
     if (index > 0 && deadline - Date.now() < FALLBACK_MS) break;
     const isLast = index === attempts.length - 1;
@@ -111,7 +112,6 @@ async function recommend(
       const item = await recommendType(type, request, poolDeadline, deadline);
       logPick(type, item ? "ok" : "nothing left", startedAt, item ?? undefined);
       if (item) return json(200, item);
-      status = 503;
     } catch (error) {
       // The one place upstream failures are logged. The cause goes to
       // CloudWatch; the client only gets a status and a retry message.

@@ -284,6 +284,8 @@ types and genres.
 - [x] Monitoring: a CloudWatch dashboard and an email when requests fail. User
       counts and crashes come from Play Console. Nothing new is sent from the
       app; sharing what people save or skip was considered and left out.
+- [x] The alert counts only real failures. In the soak test a small streaming
+      service ran out of titles, and that set off a false alarm.
 - [x] README for people new to the project: a recorded demo, how it works, the
       problems worth talking about and what isn't done, with the detail moved to
       [docs/](docs/).

@@ -167,8 +167,8 @@ The look of the app has its own page: [design/DIRECTION.md](../design/DIRECTION.
   returned without that data, and the failure is logged as a warning.
 - **Upstream failures** are caught once, in `handler`, and logged to CloudWatch
   with the cause and its kind (`timeout`, `upstream <status>`, `error`). A search
-  that leaves nothing to pick from is logged as a warning. The client gets only a
-  status and a retry message.
+  that leaves nothing to pick from isn't a failure: it is logged as a warning and
+  answered with a 404. The client gets only a status and a retry message.
 - **In the app,** `recommend` in `app/src/lib/api.ts` turns every failure into one
   of three kinds (`offline`, `rate_limited`, `server`) and checks that the
   response has the fields the card reads. The home screen shows a message over
@@ -188,4 +188,5 @@ The look of the app has its own page: [design/DIRECTION.md](../design/DIRECTION.
 - **An email when at least 5 requests fail within 15 minutes.** It watches the
   Function URL's 5xx responses instead of Lambda's own error count. The handler
   turns upstream failures into a 503 or 504 itself, and Lambda counts those runs
-  as a success.
+  as a success. Someone who has seen everything on the services they chose gets a
+  404, which doesn't count.
