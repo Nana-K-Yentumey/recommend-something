@@ -271,6 +271,8 @@ types and genres.
       first Play upload.
 - [x] Android's Google Drive backup is off, so what the privacy policy says
       stays on the phone does.
+- [x] The app has no permission that it doesn't use. Expo's Android template adds
+      drawing over other apps and, up to Android 12, storage, so both are blocked.
 - [x] Privacy policy: [PRIVACY.md](PRIVACY.md).
 - [ ] Play Data safety form, matching the privacy policy.
 - [x] Saved Google Books titles are stored as little more than a title and a

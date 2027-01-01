@@ -3,7 +3,8 @@
 Unbored, last updated January 1, 2027.
 
 There are no accounts, no ads and no analytics in this app, and nothing it
-sends says who you are.
+sends says who you are. It never asks for access to anything on your phone, such
+as your location, files or contacts.
 
 ## What stays on your phone
 
