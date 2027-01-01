@@ -206,6 +206,7 @@ app/
     lib/genre-weights.ts     how much each genre is liked, from saves and marks
     lib/type-weights.ts      how much each type is liked, from the last 100 titles
     lib/regions.ts           countries with streaming information
+    lib/time-zones.ts        the time zones of those countries
     lib/column.ts            the app's width in a wide browser window
     lib/room.ts              how much height the home screen has
     lib/covers.ts            how each cover is cached

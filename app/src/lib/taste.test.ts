@@ -88,12 +88,32 @@ test("the mode alone doesn't count as a taste", async () => {
   expect(isTasteSet(result.current)).toBe(false);
 });
 
-test("uses the phone's region until another is chosen", async () => {
-  phone.region = "GH";
+test("uses the country of the phone's time zone until another is chosen", async () => {
+  // English (United States) is a common language setting far outside the US.
+  phone.region = "US";
+  phone.timeZone = "Africa/Nairobi";
   const { result, update, activeRegion } = await renderTaste();
-  expect(activeRegion(result.current)).toBe("GH");
+  expect(activeRegion(result.current)).toBe("KE");
   await update({ region: "GB" });
   expect(activeRegion(result.current)).toBe("GB");
+});
+
+test.each([null, "Etc/UTC"])("uses the country of its language if the time zone is %s", async (zone) => {
+  phone.region = "GH";
+  phone.timeZone = zone;
+  const { result, activeRegion } = await renderTaste();
+  expect(activeRegion(result.current)).toBe("GH");
+
+  phone.region = null;
+  expect(activeRegion(result.current)).toBe("US");
+});
+
+test("lets the language decide between countries with the same time zone", async () => {
+  phone.timeZone = "Europe/Belgrade";
+  const { result, activeRegion } = await renderTaste();
+  expect(activeRegion(result.current)).toBe("RS");
+  phone.region = "XK";
+  expect(activeRegion(result.current)).toBe("XK");
 });
 
 test("changing the region clears the services", async () => {

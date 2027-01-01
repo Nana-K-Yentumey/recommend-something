@@ -205,8 +205,10 @@ and saved titles survive an app restart.
 - [x] "Where do you watch?": movies and series only from the chosen services.
       New, because picks on services you don't have are the most common
       complaint about similar apps. Needs `GET /services` in the API.
-- [x] Region: the phone's, changeable in the taste tab. The list of countries
-      is in the app (`app/src/lib/regions.ts`), so no `GET /regions`.
+- [x] Region: the country of the phone's time zone, changeable in the taste tab.
+      At first it was the country of the phone's language, which put every phone
+      set to US English in the US. The list of countries is in the app
+      (`app/src/lib/regions.ts`), so no `GET /regions`.
 - [x] Movies and series that stream in the region come first, also without chosen
       services. In smaller markets, half the picks had nowhere to watch them.
 - [x] Editing the taste drops ready picks that no longer fit.

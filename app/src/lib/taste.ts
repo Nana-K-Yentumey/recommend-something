@@ -8,6 +8,7 @@ import {
   type StreamingService,
 } from "@/lib/api";
 import { createStored, useStored } from "@/lib/stored";
+import { countriesIn } from "@/lib/time-zones";
 
 export type Mode = "anything" | "watch" | "read";
 
@@ -15,7 +16,7 @@ export interface Taste {
   types: MediaType[];
   /** Empty means any genre. */
   genres: string[];
-  /** Null means the phone's own region. */
+  /** Null means the country the phone is in. */
   region: string | null;
   services: StreamingService[];
   onlyMyServices: boolean;
@@ -115,8 +116,20 @@ export function resetTaste(): void {
   tasteStore.update(() => DEFAULT_TASTE);
 }
 
+/**
+ * The country the phone is in, going by its time zone. That needs no permission, and
+ * phones set it by themselves. Android's own answer is the country of the phone's
+ * language, so English (United States) would put anyone in the US.
+ */
+function phoneRegion(): string {
+  const languageRegion = Localization.getLocales()[0]?.regionCode;
+  const countries = countriesIn(Localization.getCalendars()[0]?.timeZone ?? "");
+  if (languageRegion && countries.includes(languageRegion)) return languageRegion;
+  return countries[0] ?? languageRegion ?? DEFAULT_REGION;
+}
+
 export function activeRegion(taste: Taste): string {
-  return taste.region ?? Localization.getLocales()[0]?.regionCode ?? DEFAULT_REGION;
+  return taste.region ?? phoneRegion();
 }
 
 const neverChanges = () => () => {};

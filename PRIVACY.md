@@ -21,8 +21,9 @@ in your browser instead. Clearing the site's data deletes it.
 
 When the app fetches a pick, it sends:
 
-- the types, genres and streaming services you chose, and your region, so the
-  pick fits them;
+- the types, genres and streaming services you chose, and your country, so the
+  pick fits them. Unless you choose the country, the app goes by your phone's time
+  zone or language, not by its location;
 - how strongly you seem to like each genre and each type, worked out on your phone
   from what you saved, marked and skipped;
 - the ids of up to 500 titles to leave out, so you don't get repeats.
