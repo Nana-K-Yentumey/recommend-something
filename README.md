@@ -32,8 +32,8 @@ runs on Android as its own install. It isn't in the Play Store yet. [PLAN.md](PL
   never come back.
 - **No setup.** The first tap gives a pick. You can also limit picks to some types,
   genres or the streaming services you have.
-- **No accounts, ads or tracking.** Your list, history and taste are kept on the
-  phone. See [PRIVACY.md](PRIVACY.md).
+- **No accounts, no tracking and no ads of its own.** Your list, history and taste are
+  kept on the phone. See [PRIVACY.md](PRIVACY.md).
 
 ## How it works
 
