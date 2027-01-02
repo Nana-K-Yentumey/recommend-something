@@ -47,8 +47,11 @@ compared.
   when pressed (110 ms) and springs back slightly (260 ms), wide rows less than
   small buttons. Only opening the details from the card doesn't, because every
   swipe starts there. It is off when the phone asks for less motion.
-- **Opening card:** a window of dark, frosted glass, with fifteen well-known posters
-  moving behind it. The blur belongs to the glass and covers the whole scene, so the
+- **Opening card:** a window of dark, frosted glass, with fifteen old posters moving
+  behind it: films, comics, prints and books in the public domain, packed into the app
+  (`app/assets/posters/README.md`). Bright film posters take the spots that show first,
+  because dark pictures look muddy there, and each start shows other ones.
+  The blur belongs to the glass and covers the whole scene, so the
   posters are never blurred one by one and the text always comes first. Android 11
   and older can't draw the frost and show clear glass. Two scenes take
   turns: three columns, or three rows, slide into place and keep drifting past
