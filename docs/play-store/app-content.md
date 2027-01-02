@@ -20,7 +20,8 @@ Amazon CloudFront, the server's fixed address. Google's pages were read on Janua
 | [Government app](https://support.google.com/googleplay/android-developer/answer/9514050) | No |
 
 Google wants the privacy policy [inside the app](https://support.google.com/googleplay/android-developer/answer/10144311)
-as well. The app's "About and credits" screen doesn't link to it yet.
+as well. The app links to it on the "About and credits" screen, under "Your data"
+([about.tsx](../../app/src/app/about.tsx)).
 
 ## Data safety
 

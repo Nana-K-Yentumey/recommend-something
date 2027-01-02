@@ -46,7 +46,7 @@ doesn't store or log the address.
 - The web demo's pages are hosted on GitHub Pages, so GitHub sees the IP address
   of its visitors.
   [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
-  applies. The phone app doesn't contact GitHub.
+  applies. The phone app only opens GitHub when you tap its link to this policy.
 - Links open another website or app, and only when you tap them. A link to a
   streaming service, such as Netflix, searches it for the title, so the title is part
   of the address.
