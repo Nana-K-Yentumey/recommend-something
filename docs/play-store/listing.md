@@ -132,8 +132,6 @@ phone. Both are built from the same code and have the same layout. Some things w
 up for the pictures:
 
 - The titles were chosen for their artwork (see below). The app picks from any year.
-- Behind the opening card, the first picture shows other old posters than
-  [the app's own](../../app/assets/posters/README.md).
 - The saved titles and the favourite genres were filled in by a script.
 
 Ratings, descriptions and the list of services are real. They come from the app's own
@@ -150,11 +148,11 @@ so the pictures only show artwork that is in the public domain in the US.
 
 | Artwork | In pictures | Why it can be used |
 |---|---|---|
-| Poster of *The Phantom of the Opera* (1925) | feature graphic, 1, 2, 3, 6 | [published over 95 years ago](https://commons.wikimedia.org/wiki/File:The_Phantom_of_the_Opera_(1925_film).jpg) |
-| Poster of *Faust* (1926) | 1, 4, 6 | [published over 95 years ago](https://commons.wikimedia.org/wiki/File:Faust-1926-Poster-MGM.jpg) |
-| Poster of *The Cabinet of Dr. Caligari* (1920) | 1, 6 | [published over 95 years ago](https://commons.wikimedia.org/wiki/File:Das_Kabinett_des_Doktor_Caligari_1920_Poster.jpg), here with the title in English |
-| Covers of *Dracula*, *Around the World in Eighty Days* and *The Time Machine* | 1, 4, 6 | made by [Standard Ebooks](https://standardebooks.org/about) from old paintings, and given to the public domain |
-| Nine more covers by Standard Ebooks | 1, blurred | the same |
+| Poster of *The Phantom of the Opera* (1925) | feature graphic, 2, 3, 6 | [published over 95 years ago](https://commons.wikimedia.org/wiki/File:The_Phantom_of_the_Opera_(1925_film).jpg) |
+| Poster of *Faust* (1926) | 4, 6 | [published over 95 years ago](https://commons.wikimedia.org/wiki/File:Faust-1926-Poster-MGM.jpg) |
+| Poster of *The Cabinet of Dr. Caligari* (1920) | 6 | [published over 95 years ago](https://commons.wikimedia.org/wiki/File:Das_Kabinett_des_Doktor_Caligari_1920_Poster.jpg), here with the title in English |
+| Covers of *Dracula*, *Around the World in Eighty Days* and *The Time Machine* | 4, 6 | made by [Standard Ebooks](https://standardebooks.org/about) from old paintings, and given to the public domain |
+| Posters behind the app's opening card | 1, blurred | [a source for each](../../app/assets/posters/README.md) |
 
 ## Google's rules
 
