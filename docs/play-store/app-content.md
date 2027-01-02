@@ -87,9 +87,9 @@ Tick these two and nothing else:
   server ([limiter.ts](../../api/src/limiter.ts)). The address isn't stored or logged, and
   only CloudFront's totals per country are worked out from it.
 - **Trailers.** Google counts what a web page inside the app collects if the app controls
-  the page's code. This player is YouTube's own, and the app only tells it which video to
-  play ([player.tsx](../../app/src/components/player.tsx)). Google's page doesn't mention
-  YouTube's player, so this is a reading of the rule, not a quote.
+  the page's code. This player is YouTube's own, and the app only tells it its own id and
+  which video to play ([player.tsx](../../app/src/components/player.tsx)). Google's page
+  doesn't mention YouTube's player, so this is a reading of the rule, not a quote.
 
 ## Content rating
 

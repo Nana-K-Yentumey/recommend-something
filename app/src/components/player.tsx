@@ -4,8 +4,10 @@ import { WebView } from "react-native-webview";
 import { colors } from "@/lib/theme";
 
 // YouTube's own embedded player. It refuses to play without a referrer, so
-// the page is loaded with a base URL that gives the iframe one.
-const PLAYER_BASE_URL = "https://recommend-something.local";
+// the page is loaded with a base URL that gives the iframe one. YouTube wants
+// the app's store id there:
+// https://developers.google.com/youtube/terms/required-minimum-functionality
+const PLAYER_BASE_URL = "https://com.nanakyentumey.unbored";
 
 function playerPage(videoId: string): string {
   return `<!doctype html>
