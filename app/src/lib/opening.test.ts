@@ -44,8 +44,33 @@ test("a message comes with the other scene the next time around", async () => {
   first.forEach((scene, index) => expect(second[index]).not.toBe(scene));
 });
 
-test("a collage has no poster twice, and the next start has others", () => {
-  const { collagePosters, COLLAGE_SIZE } = startApp().collage;
+test("a collage has no poster twice, and the next start shows others first", () => {
+  const { collagePosters, COLLAGE_SIZE, TOP_SPOTS } = startApp().collage;
+  const shownFirst = (start: number) =>
+    collagePosters(start).filter((_, spot) => TOP_SPOTS.has(spot));
+
   expect(new Set(collagePosters(3)).size).toBe(COLLAGE_SIZE);
-  expect(collagePosters(4)).not.toEqual(collagePosters(3));
+  expect(shownFirst(4).filter((poster) => shownFirst(3).includes(poster))).toEqual([]);
+});
+
+test("the posters that show first are never among the others", () => {
+  const { collagePosters, TOP_SPOTS } = startApp().collage;
+  const [first, others] = [new Set<number>(), new Set<number>()];
+  for (let start = 0; start < 20; start++) {
+    collagePosters(start).forEach((poster, spot) =>
+      (TOP_SPOTS.has(spot) ? first : others).add(poster)
+    );
+  }
+
+  expect([...others].filter((poster) => first.has(poster))).toEqual([]);
+});
+
+test("eight starts in a row begin with eight posters, in both lists", () => {
+  const { collagePosters } = startApp().collage;
+  const starts = Array.from({ length: 8 }, (_, start) => collagePosters(start));
+
+  // Spot 0 shows first, spot 1 doesn't.
+  for (const spot of [0, 1]) {
+    expect(new Set(starts.map((posters) => posters[spot])).size).toBe(8);
+  }
 });

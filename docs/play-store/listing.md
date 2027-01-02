@@ -132,7 +132,8 @@ phone. Both are built from the same code and have the same layout. Some things w
 up for the pictures:
 
 - The titles were chosen for their artwork (see below). The app picks from any year.
-- Behind the opening card, the app shows newer posters. Here, old ones stand in for them.
+- Behind the opening card, the first picture shows other old posters than
+  [the app's own](../../app/assets/posters/README.md).
 - The saved titles and the favourite genres were filled in by a script.
 
 Ratings, descriptions and the list of services are real. They come from the app's own

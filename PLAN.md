@@ -188,6 +188,9 @@ three round buttons: `details`, `trailer` (only when there is one) and
       pause off screen and stand still when the phone asks for less motion.
 - [x] Judge the opening messages and the posters on the phone, also for speed
       (January 1, 2027).
+- [x] Old posters in the public domain behind the opening message, in place of
+      modern ones that belong to studios and publishers. They are packed into the
+      app, so they show at once and without a connection.
 
 Done when: every screen uses the tokens and shared components, with no
 one-off colours or sizes left in screen files; the card renders correctly

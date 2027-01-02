@@ -46,15 +46,6 @@ export function PosterCollage({ scene, start }: { scene: Scene; start: number })
   const clock = useSharedValue(isStill ? SETTLED_MS : 0);
   const posters = collagePosters(start);
 
-  useEffect(() => {
-    // So that the next start doesn't have to wait for its posters.
-    const timer = setTimeout(
-      () => void Image.prefetch(collagePosters(start + 1), "memory-disk").catch(() => false),
-      SETTLED_MS
-    );
-    return () => clearTimeout(timer);
-  }, [start]);
-
   const { setActive } = useFrameCallback(({ timeSincePreviousFrame }) => {
     clock.set(clock.get() + Math.min(timeSincePreviousFrame ?? 0, LONGEST_FRAME_MS));
   }, false);
@@ -84,11 +75,12 @@ export function PosterCollage({ scene, start }: { scene: Scene; start: number })
   );
 }
 
-function Poster({ uri, size, onLoad }: { uri: string; size: Size; onLoad: () => void }) {
+function Poster({ source, size, onLoad }: { source: number; size: Size; onLoad: () => void }) {
   return (
     <Image
-      source={{ uri }}
-      cachePolicy="memory-disk"
+      source={source}
+      // It is already on the phone, so the disk needs no second copy.
+      cachePolicy="memory"
       style={[styles.poster, size]}
       contentFit="cover"
       transition={200}
@@ -113,14 +105,14 @@ function Lanes({
   clock,
 }: {
   scene: Scene;
-  posters: string[];
+  posters: number[];
   area: Size;
   /** Milliseconds since the scene began, not counting the time it was off screen. */
   clock: SharedValue<number>;
 }) {
   // When they started, by the clock. Null while too few posters are there.
   const [startedAt, setStartedAt] = useState<number | null>(null);
-  const loaded = useRef(new Set<string>());
+  const loaded = useRef(new Set<number>());
 
   useEffect(() => {
     const timer = setTimeout(
@@ -130,8 +122,8 @@ function Lanes({
     return () => clearTimeout(timer);
   }, [clock]);
 
-  function countLoaded(uri: string) {
-    loaded.current.add(uri);
+  function countLoaded(poster: number) {
+    loaded.current.add(poster);
     if (loaded.current.size >= ENOUGH_POSTERS) setStartedAt((current) => current ?? clock.get());
   }
 
@@ -141,7 +133,7 @@ function Lanes({
         <Lane
           key={lane}
           scene={scene}
-          uris={posters.filter((_, index) => index % LANES === lane)}
+          posters={posters.filter((_, index) => index % LANES === lane)}
           lane={lane}
           area={area}
           clock={clock}
@@ -156,7 +148,7 @@ function Lanes({
 /** A column or row that slides into place, then keeps going slowly without an end. */
 function Lane({
   scene,
-  uris,
+  posters,
   lane,
   area,
   clock,
@@ -164,23 +156,23 @@ function Lane({
   onLoad,
 }: {
   scene: Scene;
-  uris: string[];
+  posters: number[];
   lane: number;
   area: Size;
   clock: SharedValue<number>;
   startedAt: number | null;
-  onLoad: (uri: string) => void;
+  onLoad: (poster: number) => void;
 }) {
   const isStill = useReducedMotion();
   const isColumn = scene === "columns";
   const across = ((isColumn ? area.width : area.height) - GAP * (LANES - 1)) / LANES;
-  const poster: Size = isColumn
+  const posterSize: Size = isColumn
     ? { width: across, height: across * 1.5 }
     : { width: across / 1.5, height: across };
   // Along the way it slides.
   const areaLength = isColumn ? area.height : area.width;
-  const posterLength = isColumn ? poster.height : poster.width;
-  const round = uris.length * (posterLength + GAP);
+  const posterLength = isColumn ? posterSize.height : posterSize.width;
+  const round = posters.length * (posterLength + GAP);
   // Enough rounds to still cover the area after a whole one has slid past.
   const rounds = Math.ceil(areaLength / round) + 1;
   // Down or to the right. The lanes beside it go the other way.
@@ -201,8 +193,13 @@ function Lane({
   return (
     <Animated.View style={[styles.lane, !isColumn && styles.sideBySide, style]}>
       {Array.from({ length: rounds }, (_, round) =>
-        uris.map((uri) => (
-          <Poster key={`${round} ${uri}`} uri={uri} size={poster} onLoad={() => onLoad(uri)} />
+        posters.map((poster) => (
+          <Poster
+            key={`${round} ${poster}`}
+            source={poster}
+            size={posterSize}
+            onLoad={() => onLoad(poster)}
+          />
         ))
       )}
     </Animated.View>

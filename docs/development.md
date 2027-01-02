@@ -250,7 +250,7 @@ app/
   AGENTS.md                  Expo's guidance file from the project template
   LICENSE                    Expo template licence
   .vscode/                   recommended extension and on-save actions
-  assets/                    icons, splash, TMDB logo
+  assets/                    icons, splash, TMDB logo, posters of the opening card
   src/
     app/+html.tsx            the page around the web build
     app/_layout.tsx          root stack, fonts, splash, keeps picks ready
