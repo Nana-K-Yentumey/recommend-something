@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import type {
   APIGatewayProxyEventV2,
   APIGatewayProxyStructuredResultV2,
@@ -72,6 +73,10 @@ afterEach(() => {
 });
 
 const loggedPicks = () => vi.mocked(console.log).mock.calls.map(([line]) => JSON.parse(line));
+const everythingLogged = () =>
+  inspect([console.log, console.warn, console.error].map((log) => vi.mocked(log).mock.calls), {
+    depth: null,
+  });
 
 test("logs how a pick went, without the title or who asked", async () => {
   await call(event({ types: ["movie"], genres: ["Drama"] }));
@@ -136,9 +141,11 @@ describe("GET /services", () => {
     expect(fetchServices.mock.calls.map(([region]) => region)).toEqual(["ZZ", "US"]);
   });
 
-  test("503 when TMDB fails", async () => {
+  test("503 when TMDB fails, logged without the country", async () => {
     fetchServices.mockRejectedValue(new HttpError(500));
     expect((await call(servicesEvent("GB"))).status).toBe(503);
+    expect(everythingLogged()).toContain("services failed (upstream 500)");
+    expect(everythingLogged()).not.toContain("GB");
   });
 });
 
@@ -256,15 +263,22 @@ describe("recommending", () => {
   });
 
   // The alarm counts every 5xx, so one that isn't a failure sets it off for nothing.
-  test("404 when nothing is left, logged as a warning, not an error", async () => {
+  test("404 when nothing is left, which isn't logged as an error", async () => {
     tmdb.fetchPool.mockResolvedValue([]);
     expect((await call(event({ type: "movie" }))).status).toBe(404);
-    expect(console.warn).toHaveBeenCalledWith("recommend: nothing left", {
-      type: "movie",
-      genres: [],
-      services: [],
-    });
+    expect(loggedPicks()).toMatchObject([{ type: "movie", outcome: "nothing left" }]);
     expect(console.error).not.toHaveBeenCalled();
+  });
+
+  // PRIVACY.md and the answers for Google Play promise this.
+  test.each([
+    { name: "nothing is left", fetchPool: async () => [] },
+    { name: "the source fails", fetchPool: async () => Promise.reject(new HttpError(500)) },
+  ])("doesn't log what someone chose when $name", async ({ fetchPool }) => {
+    tmdb.fetchPool.mockImplementation(fetchPool);
+    await call(event({ types: ["movie"], genres: ["War"], region: "GB", services: [4321] }));
+    expect(everythingLogged()).toContain("movie");
+    expect(everythingLogged()).not.toMatch(/War|GB|4321/);
   });
 
   test("503 when the source fails, with the cause logged", async () => {
@@ -276,7 +290,7 @@ describe("recommending", () => {
     });
     expect(console.error).toHaveBeenCalledWith(
       "recommend failed (error)",
-      { type: "series", genres: [] },
+      { type: "series" },
       cause
     );
   });

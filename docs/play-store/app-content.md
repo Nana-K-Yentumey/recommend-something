@@ -9,7 +9,7 @@ Amazon CloudFront, the server's fixed address. Google's pages were read on Janua
 | Declaration | Answer |
 |---|---|
 | Privacy policy | `https://github.com/Nana-K-Yentumey/unbored/blob/main/PRIVACY.md` |
-| [Data safety](#data-safety) | Two types of data are collected, and none are shared |
+| [Data safety](#data-safety) | Two types of data are collected, one of them only ephemerally, and none are shared |
 | [Content rating](#content-rating) | A questionnaire. The facts for it are below |
 | [Target audience](#target-audience) | 18 and over |
 | [Ads](#ads) | No |
@@ -52,27 +52,29 @@ Tick these two and nothing else:
 | Question | Approximate location | Other actions |
 |---|---|---|
 | Collected, shared or both? | Collected | Collected |
-| Processed ephemerally? | No | No |
+| Processed ephemerally? | No | Yes |
 | Required, or can people choose? | Required | Required |
-| Purposes | App functionality, Analytics | App functionality, Personalisation, Analytics |
+| Purposes | App functionality, Analytics | App functionality, Personalisation |
 
 - **App functionality:** the country decides which streaming services are shown. The
   other choices decide what can come up.
 - **Personalisation:** liked genres and types come up more often.
 - **Required:** the app sends both whenever it fetches a title, and there is no switch
   for it.
-- **Analytics** and **not ephemeral:** see the next section.
+- **Ephemeral** and **Analytics:** see the next section. Google Play doesn't show data
+  that is only processed ephemerally, so the store page lists the location alone.
 
 ### Where another answer is possible
 
-- **Not ephemeral.** The server doesn't store requests. But when one fails, its log says
-  what was being looked for: the genres and streaming services, or the country. That
-  stays for 14 days ([handler.ts](../../api/src/handler.ts)), and "ephemeral" means kept
-  in memory only. Without those details in the log, "Other actions" could be marked as
-  ephemeral, and Google Play wouldn't show it.
-- **Analytics.** The app has no analytics library, and nobody can be followed with this
-  data. But Google's meaning of the word includes finding and fixing failures, which is
-  what the log is for. CloudFront also shows totals, such as requests per country.
+- **Ephemeral.** Google means kept in memory only, and no longer than the request needs.
+  The server doesn't store requests, and its log never holds the genres, streaming
+  services or country, not even when one fails ([handler.ts](../../api/src/handler.ts)).
+  Two things remain. The log has the type of each title, which the server draws from the
+  chosen ones. And a search stays in memory to answer the next ones faster, for about 10
+  minutes ([cache.ts](../../api/src/cache.ts)). Neither says who asked, so this is a
+  reading of the rule, not a quote. The stricter answer is "No".
+- **Analytics, and a location that isn't ephemeral.** The app has no analytics library.
+  But once requests go through CloudFront, it shows totals, such as requests per country.
 - **No "App interactions".** That is about taps, visits and screens, and the app doesn't
   send any. For choices and likes, Google names "Other actions".
 - **Nothing shared.** AWS runs the server for us, which Google calls a service provider.

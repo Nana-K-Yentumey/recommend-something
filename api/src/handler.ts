@@ -67,7 +67,6 @@ async function recommendType(
     if (item) return withSearchLink(item);
     exclude.add(pick.id);
   }
-  console.warn("recommend: nothing left", { type, genres, services });
   return null;
 }
 
@@ -114,10 +113,10 @@ async function recommend(
       if (item) return json(200, item);
     } catch (error) {
       // The one place upstream failures are logged. The cause goes to
-      // CloudWatch; the client only gets a status and a retry message.
+      // CloudWatch; the client only gets a status and a retry message. What
+      // the person chose stays out, as PRIVACY.md promises.
       const failure = upstreamFailure(error);
-      const context = { type, genres: request.genres };
-      console.error(`recommend failed (${failure.kind})`, context, error);
+      console.error(`recommend failed (${failure.kind})`, { type }, error);
       logPick(type, failure.kind, startedAt);
       status = failure.status;
     }
@@ -133,7 +132,7 @@ async function listServices(region: string, deadline: number): Promise<APIGatewa
     return json(200, { services });
   } catch (error) {
     const failure = upstreamFailure(error);
-    console.error(`services failed (${failure.kind})`, { region }, error);
+    console.error(`services failed (${failure.kind})`, error);
     return json(failure.status, { error: "Couldn't load streaming services. Try again." });
   }
 }

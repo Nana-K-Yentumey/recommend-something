@@ -294,6 +294,8 @@ types and genres.
 - [x] API hardening: reject bodies over 64 KB, cap the ids to leave out, limit
       each address to 300 requests a minute, and delete logs after 14 days. It
       was 60 at first, which refused people who share a network.
+- [x] The server's logs never hold the genres, streaming services or country of a
+      request, not even when it fails. It needs a deploy.
 - [x] The AWS key for deploys can only change this project's own parts, and only
       through a deploy (`api/deploy-policy.json`). Before, it controlled the whole
       AWS account.

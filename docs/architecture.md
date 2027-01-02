@@ -190,8 +190,8 @@ The look of the app has its own page: [design/DIRECTION.md](../design/DIRECTION.
   returned without that data, and the failure is logged as a warning.
 - **Upstream failures** are caught once, in `handler`, and logged to CloudWatch
   with the cause and its kind (`timeout`, `upstream <status>`, `error`). A search
-  that leaves nothing to pick from isn't a failure: it is logged as a warning and
-  answered with a 404. The client gets only a status and a retry message.
+  that leaves nothing to pick from isn't a failure: only its line per pick says so,
+  and the answer is a 404. The client gets only a status and a retry message.
 - **In the app,** `recommend` in `app/src/lib/api.ts` turns every failure into one
   of three kinds (`offline`, `rate_limited`, `server`) and checks that the
   response has the fields the card reads. The home screen shows a message over
@@ -203,8 +203,9 @@ The look of the app has its own page: [design/DIRECTION.md](../design/DIRECTION.
 ## Monitoring
 
 - **One line per pick** is logged: the type, how it went, which source answered
-  and how long it took. Never the title or who asked. [PRIVACY.md](../PRIVACY.md)
-  lists everything the server logs.
+  and how long it took. Never the title or who asked. No line, not even for a
+  failure, holds the genres, streaming services or country of a request.
+  [PRIVACY.md](../PRIVACY.md) lists everything the server logs.
 - **A CloudWatch dashboard** shows requests, response times, picks by type and
   source, and attempts that gave nothing. It is part of the stack
   (`api/template.yaml`), so a new deployment has it from the start.

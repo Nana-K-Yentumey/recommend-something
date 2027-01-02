@@ -296,7 +296,7 @@ async function fetchPool(
   try {
     const pool = await openLibraryPool(genre, subject, exclude, deadline);
     if (pool.length > 0) return pool;
-    console.warn(`books: nothing rated on Open Library for ${subject}, using Google Books`);
+    console.warn("books: nothing rated on Open Library, using Google Books");
   } catch (error) {
     console.warn("books: Open Library search failed, using Google Books", error);
   }
