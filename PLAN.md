@@ -317,7 +317,11 @@ types and genres.
 - [ ] Soak test: 50 taps on Wi-Fi and 50 on mobile data, with no crashes or
       repeats. Mobile data passed on January 1, 2027, with 56 titles in about a
       minute. Wi-Fi is open.
-- [ ] Play listing: icon, feature graphic, screenshots and descriptions.
+- [x] Play listing: icon, feature graphic, screenshots and descriptions are in
+      [docs/play-store/listing.md](docs/play-store/listing.md), ready to upload. The
+      email address that Play shows to everyone is still to be chosen.
+- [ ] Compare the listing's screenshots with the app on the phone. They come from the
+      web build.
 - [ ] EAS build (AAB) to the internal testing track. Check that it targets
       Android 16 (API 36), which Play requires.
 
