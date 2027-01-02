@@ -21,7 +21,7 @@ const warnAbout = (url: string) => (error: unknown) => {
   if (__DEV__) console.warn(`Couldn't open ${url}`, error);
 };
 
-/** Opens a page about a title on top of the app, so closing it leads back. */
+/** Opens a web page on top of the app, so closing it leads back. */
 export function openLink(url: string): void {
   WebBrowser.openBrowserAsync(url).catch(warnAbout(url));
 }

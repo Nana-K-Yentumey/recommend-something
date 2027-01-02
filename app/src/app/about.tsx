@@ -1,10 +1,15 @@
 import { Image } from "expo-image";
 import { ScrollView, StyleSheet, Text } from "react-native";
 
+import { ListLink } from "@/components/list-link";
 import { CREDITS } from "@/lib/credits";
+import { openLink } from "@/lib/links";
 import { colors, space, type } from "@/lib/theme";
 
 const LOGO = { width: 96, height: 64 };
+
+// Every installed app keeps this address, so PRIVACY.md can't move.
+const PRIVACY_POLICY_URL = "https://github.com/Nana-K-Yentumey/unbored/blob/main/PRIVACY.md";
 
 export default function AboutScreen() {
   return (
@@ -27,9 +32,11 @@ export default function AboutScreen() {
         Your data
       </Text>
       <Text style={styles.text}>
-        There is no account. What you save, hide and choose stays on this device. To find a pick, the
-        app sends your choices and the ids of titles to skip, and nothing that says who you are.
+        There is no account. What you save, hide and choose is kept on this device. To find a pick,
+        the app sends our server what you like, your country and which titles to skip, but nothing
+        that says who you are.
       </Text>
+      <ListLink label="Privacy policy" icon="open" onPress={() => openLink(PRIVACY_POLICY_URL)} />
     </ScrollView>
   );
 }

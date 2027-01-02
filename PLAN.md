@@ -280,7 +280,7 @@ types and genres.
 - [x] The app has no permission that it doesn't use. Expo's Android template adds
       drawing over other apps and, up to Android 12, storage, so both are blocked.
 - [x] Privacy policy: [PRIVACY.md](PRIVACY.md).
-- [ ] Link the privacy policy on the app's About screen. Google wants it there as well
+- [x] Link the privacy policy on the app's About screen. Google wants it there as well
       as on the listing.
 - [x] Play Data safety form, matching the privacy policy. Every answer, with its reason
       and where to check it, is in
