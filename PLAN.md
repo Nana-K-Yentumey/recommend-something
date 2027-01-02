@@ -277,7 +277,12 @@ types and genres.
 - [x] The app has no permission that it doesn't use. Expo's Android template adds
       drawing over other apps and, up to Android 12, storage, so both are blocked.
 - [x] Privacy policy: [PRIVACY.md](PRIVACY.md).
-- [ ] Play Data safety form, matching the privacy policy.
+- [ ] Link the privacy policy on the app's About screen. Google wants it there as well
+      as on the listing.
+- [x] Play Data safety form, matching the privacy policy. Every answer, with its reason
+      and where to check it, is in
+      [docs/play-store/app-content.md](docs/play-store/app-content.md), together with
+      the other declarations. They can be entered once there is a Play Console account.
 - [x] Saved Google Books titles are stored as little more than a title and a
       link, because Google limits how long its results may be kept.
 - [x] Errors keep the card on screen and say what to do; accessibility labels
