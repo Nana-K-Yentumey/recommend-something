@@ -158,6 +158,7 @@ and a Google Books key, then start the app in Expo Go.
 | [api/eval/README.md](api/eval/README.md) | how the picks were tested on real ratings: method, results, limits |
 | [docs/api.md](docs/api.md) | the API's fields, answers and status codes |
 | [docs/development.md](docs/development.md) | setup, tests, deploying, the folder layout |
+| [docs/play-store/listing.md](docs/play-store/listing.md) | the Google Play listing, with its pictures and the answers on data safety |
 | [design/DIRECTION.md](design/DIRECTION.md) | the look and motion, with the [research](design/RESEARCH.md) behind it |
 | [PLAN.md](PLAN.md) | the roadmap, phase by phase |
 

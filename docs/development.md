@@ -194,6 +194,9 @@ docs/
   api.md                     the API's fields and status codes
   development.md             this page
   images/                    pictures in the README
+  play-store/                the Google Play listing
+    listing.md               texts and pictures, and where they go
+    app-content.md           Data safety and the other declarations
 design/
   DIRECTION.md               the look: layout, colour, type, motion
   RESEARCH.md                evidence for it, and the design tools compared
