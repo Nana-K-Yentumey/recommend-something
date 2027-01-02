@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { clearPools } from "../cache";
 import {
@@ -204,6 +205,8 @@ describe("requests", () => {
       const pool = await books.fetchPool("book", ["Western"], "US", deadline(), filters);
       expect(pool[0]!.id).toBe("gbooks:book:abc123");
       expect(console.warn).toHaveBeenCalled();
+      // The subject would give away the chosen genre.
+      expect(inspect(vi.mocked(console.warn).mock.calls)).not.toMatch(/western/i);
     }
   });
 

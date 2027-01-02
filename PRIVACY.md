@@ -28,21 +28,20 @@ encrypted connections (HTTPS). When the app fetches a pick, it sends:
 - the types, genres and streaming services you chose, so the pick fits them;
 - your country, because what streams where depends on it. Unless you choose it, the
   app goes by your phone's time zone or language, not by its location. The taste tab
-  sends it too, to list the services there, and the server logs it if that fails;
+  sends it too, to list the services there;
 - how strongly you seem to like each genre and each type, worked out on your phone
   from what you saved, marked and skipped;
 - the ids of up to 500 titles to leave out, so you don't get repeats.
 
 The server uses these to choose one title and doesn't store them. For each
 pick, it logs the type, whether one was found, which source it came from and how
-long it took. When something goes wrong, it also logs what was being looked for:
-the genres and streaming services, or the title whose details didn't load. The
+long it took. When something goes wrong, it also logs the cause, or the title whose
+details didn't load. It never logs your genres, streaming services or country. The
 logs never say who asked, and are deleted after 14 days. Like any web server, it
 sees your IP address with each request. It counts requests by address, in memory only, to stop one device from flooding it. It
 doesn't store or log the address.
 
-Google Play has its own names for this: your country is an "approximate location",
-the rest of the list above is "other actions", and logging what fails is "analytics".
+Google Play calls your country an "approximate location".
 
 ## Other services the app contacts
 
