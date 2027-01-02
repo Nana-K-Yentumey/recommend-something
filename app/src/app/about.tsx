@@ -32,8 +32,9 @@ export default function AboutScreen() {
         Your data
       </Text>
       <Text style={styles.text}>
-        There is no account. What you save, hide and choose stays on this device. To find a pick, the
-        app sends your choices and the ids of titles to skip, and nothing that says who you are.
+        There is no account. What you save, hide and choose is kept on this device. To find a pick,
+        the app sends our server what you like, your country and which titles to skip, but nothing
+        that says who you are.
       </Text>
       <ListLink label="Privacy policy" icon="open" onPress={() => openLink(PRIVACY_POLICY_URL)} />
     </ScrollView>
